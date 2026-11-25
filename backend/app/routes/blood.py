@@ -21,12 +21,28 @@ SYNTHETIC_LOCATIONS = [
     {"label": "Synthetic Clinic B", "district": "Chittagong"},
     {"label": "Synthetic Ward C", "district": "Sylhet"},
     {"label": "Synthetic Ward D", "district": "Rajshahi"},
+    {"label": "Synthetic Center E", "district": "Khulna"},
+    {"label": "Synthetic Center F", "district": "Barishal"},
+    {"label": "Synthetic Unit G", "district": "Rangpur"},
+    {"label": "Synthetic Unit H", "district": "Mymensingh"},
 ]
 STATIC_DONORS = [
-    {"id": "synthetic-1", "name": "Synthetic Donor A", "blood_group": "O+", "district": "Dhaka", "location_label": "Synthetic Clinic A", "availability": "available", "synthetic": True},
-    {"id": "synthetic-2", "name": "Synthetic Donor B", "blood_group": "A+", "district": "Chittagong", "location_label": "Synthetic Clinic B", "availability": "limited", "synthetic": True},
-    {"id": "synthetic-3", "name": "Synthetic Donor C", "blood_group": "B+", "district": "Sylhet", "location_label": "Synthetic Ward C", "availability": "unavailable", "synthetic": True},
-    {"id": "synthetic-4", "name": "Synthetic Donor D", "blood_group": "AB-", "district": "Rajshahi", "location_label": "Synthetic Ward D", "availability": "available", "synthetic": True},
+    {"id": "synthetic-1", "name": "Synthetic Donor A", "blood_group": "O+", "district": "Dhaka", "location_label": "Synthetic Clinic A", "availability": "available", "last_simulated_window": "120+ days ago", "synthetic": True},
+    {"id": "synthetic-2", "name": "Synthetic Donor B", "blood_group": "A+", "district": "Chittagong", "location_label": "Synthetic Clinic B", "availability": "limited", "last_simulated_window": "95 days ago", "synthetic": True},
+    {"id": "synthetic-3", "name": "Synthetic Donor C", "blood_group": "B+", "district": "Sylhet", "location_label": "Synthetic Ward C", "availability": "unavailable", "last_simulated_window": "Cooldown (<90d)", "synthetic": True},
+    {"id": "synthetic-4", "name": "Synthetic Donor D", "blood_group": "AB-", "district": "Rajshahi", "location_label": "Synthetic Ward D", "availability": "available", "last_simulated_window": "140+ days ago", "synthetic": True},
+    {"id": "synthetic-5", "name": "Synthetic Donor E", "blood_group": "O-", "district": "Dhaka", "location_label": "Synthetic Clinic A", "availability": "available", "last_simulated_window": "150+ days ago", "synthetic": True},
+    {"id": "synthetic-6", "name": "Synthetic Donor F", "blood_group": "B+", "district": "Dhaka", "location_label": "Synthetic Clinic A", "availability": "available", "last_simulated_window": "110+ days ago", "synthetic": True},
+    {"id": "synthetic-7", "name": "Synthetic Donor G", "blood_group": "AB+", "district": "Dhaka", "location_label": "Synthetic Clinic A", "availability": "available", "last_simulated_window": "130+ days ago", "synthetic": True},
+    {"id": "synthetic-8", "name": "Synthetic Donor H", "blood_group": "A-", "district": "Chittagong", "location_label": "Synthetic Clinic B", "availability": "available", "last_simulated_window": "125+ days ago", "synthetic": True},
+    {"id": "synthetic-9", "name": "Synthetic Donor I", "blood_group": "O+", "district": "Sylhet", "location_label": "Synthetic Ward C", "availability": "available", "last_simulated_window": "105+ days ago", "synthetic": True},
+    {"id": "synthetic-10", "name": "Synthetic Donor J", "blood_group": "B-", "district": "Khulna", "location_label": "Synthetic Center E", "availability": "available", "last_simulated_window": "135+ days ago", "synthetic": True},
+    {"id": "synthetic-11", "name": "Synthetic Donor K", "blood_group": "A+", "district": "Khulna", "location_label": "Synthetic Center E", "availability": "limited", "last_simulated_window": "92 days ago", "synthetic": True},
+    {"id": "synthetic-12", "name": "Synthetic Donor L", "blood_group": "O+", "district": "Barishal", "location_label": "Synthetic Center F", "availability": "available", "last_simulated_window": "120+ days ago", "synthetic": True},
+    {"id": "synthetic-13", "name": "Synthetic Donor M", "blood_group": "AB+", "district": "Barishal", "location_label": "Synthetic Center F", "availability": "available", "last_simulated_window": "115+ days ago", "synthetic": True},
+    {"id": "synthetic-14", "name": "Synthetic Donor N", "blood_group": "B+", "district": "Rangpur", "location_label": "Synthetic Unit G", "availability": "available", "last_simulated_window": "128+ days ago", "synthetic": True},
+    {"id": "synthetic-15", "name": "Synthetic Donor O", "blood_group": "O-", "district": "Mymensingh", "location_label": "Synthetic Unit H", "availability": "limited", "last_simulated_window": "96 days ago", "synthetic": True},
+    {"id": "synthetic-16", "name": "Synthetic Donor P", "blood_group": "A+", "district": "Rajshahi", "location_label": "Synthetic Ward D", "availability": "available", "last_simulated_window": "118+ days ago", "synthetic": True},
 ]
 STATUS_LABELS = {
     "draft": "Draft",
@@ -116,6 +132,23 @@ def _serialize_request(row: BloodRequest, staff: bool) -> dict:
     }
 
 
+_DISTRICT_EQUIV = {
+    "chittagong": {"chittagong", "chattogram"},
+    "chattogram": {"chittagong", "chattogram"},
+    "barisal": {"barisal", "barishal"},
+    "barishal": {"barisal", "barishal"},
+}
+
+
+def _district_matches(row_district: str, selected: str) -> bool:
+    if not selected or selected == "ALL":
+        return True
+    s = selected.strip().lower()
+    r = (row_district or "").strip().lower()
+    allowed = _DISTRICT_EQUIV.get(s, {s})
+    return r in allowed
+
+
 def _staff(user: Optional[User]) -> bool:
     return bool(user) and (user.role or "").lower() in {"admin", "doctor"}
 
@@ -143,7 +176,7 @@ def get_blood_requests(
     for row in rows:
         if blood_group and blood_group != "ALL" and row.blood_group != blood_group.strip().upper():
             continue
-        if district and district != "ALL" and row.district != district.strip():
+        if district and district != "ALL" and not _district_matches(row.district or "", district):
             continue
         if status and status != "ALL" and _normalize_status(row.status or "") != _normalize_status(status):
             continue
@@ -366,7 +399,7 @@ def get_available_donors(
     if blood_group and blood_group != "ALL":
         donors = [item for item in donors if item["blood_group"] == blood_group.strip().upper()]
     if district and district != "ALL":
-        donors = [item for item in donors if item["district"] == district.strip()]
+        donors = [item for item in donors if _district_matches(item["district"], district)]
     return {
         "donors": donors,
         "demo": True,

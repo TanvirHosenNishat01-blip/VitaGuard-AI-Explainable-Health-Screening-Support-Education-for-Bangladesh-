@@ -89,41 +89,59 @@ GRAPH = {
     "version": KNOWLEDGE_VERSION,
     "causal_claims": False,
     "nodes": [
-        {"id": "diabd", "label": "DiaBD screening score", "kind": "pathway", "description": "Uncalibrated Bangladesh screening score. Not a diagnosis.", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
-        {"id": "who", "label": "WHO South Asia chart", "kind": "lookup", "description": "Deterministic chart lookup. Not a trained model.", "source": "backend/app/services/bd_cvd_chart.py", "license": "NOT VERIFIED"},
-        {"id": "cleveland", "label": "Cleveland historical model", "kind": "pathway", "description": "1984 catheterization cohort. Global coefficients, not local SHAP.", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
-        {"id": "pima", "label": "Pima research pathway", "kind": "restricted", "description": "Research-table screening with a stated cohort limit. Not a diagnosis.", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
-        {"id": "consent", "label": "Screening consent v1", "kind": "governance", "description": "Stores pathway, version, language, and time. Not measurements.", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md", "license": "Project documentation"},
-        {"id": "human", "label": "Human clinician review", "kind": "oversight", "description": "A screening score does not replace a clinician.", "source": "docs/governance/DATA_CARDS.md", "license": "Project documentation"},
+        {"id": "diabd", "label": "DiaBD screening score", "label_bn": "ডায়াবিডি স্ক্রিনিং স্কোর", "kind": "pathway", "description": "Uncalibrated Bangladesh screening score (0–100) using 6 non-invasive inputs. Not a diagnosis.", "description_bn": "৬টি বাহ্যিক তথ্যে তৈরি বাংলাদেশের আনক্যালিব্রেটেড স্ক্রিনিং সূচক (০–১০০)। রোগ নির্ণয় নয়।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
+        {"id": "who", "label": "WHO South Asia chart", "label_bn": "ডব্লিউএইচও দক্ষিণ এশিয়া চার্ট", "kind": "lookup", "description": "Deterministic 10-year non-laboratory CVD chart lookup for ages 40–74. Not a trained model.", "description_bn": "৪০–৭৪ বছর বয়সীদের জন্য প্রকাশিত ১০-বছরের নন-ল্যাবরেটরি সিভিডি চার্ট খোঁজ। প্রশিক্ষিত মডেল নয়।", "source": "backend/app/services/bd_cvd_chart.py", "license": "NOT VERIFIED"},
+        {"id": "cleveland", "label": "Cleveland historical model", "label_bn": "ক্লিভল্যান্ড ঐতিহাসিক মডেল", "kind": "pathway", "description": "1984 catheterization referral cohort (297 rows). Global coefficients, not local SHAP.", "description_bn": "১৯৮৪ সালের ক্যাথেটারাইজেশন রেফারাল দল (২৯৭ সারি)। গ্লোবাল সহগ দেখায়, লোকাল SHAP নয়।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
+        {"id": "pima", "label": "Pima research pathway", "label_bn": "পিমা গবেষণা পাথওয়ে", "kind": "restricted", "description": "Historical Phoenix-area women cohort (ages 21–81) with stated cohort limits. Not a diagnosis.", "description_bn": "নির্দিষ্ট কোহর্ট সীমাসহ ফিনিক্স অঞ্চলের ঐতিহাসিক গবেষণা টেবিল (বয়স ২১–৮১)। রোগ নির্ণয় নয়।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
+        {"id": "treeshap", "label": "Local TreeSHAP attributions", "label_bn": "লোকাল TreeSHAP ব্যাখ্যা", "kind": "governance", "description": "Explains mathematical feature shifts on DiaBD trees. Reflects model behavior, never biological causation.", "description_bn": "ডায়াবিডি ট্রি মডেলের গাণিতিক ফিচার অবদান দেখায়। এটি জৈবিক কারণ প্রমাণ করে না।", "source": "SHAP_EXPLAINABILITY_AUDIT.md", "license": "Project documentation"},
+        {"id": "safety_gates", "label": "Input & prior-event safety gates", "label_bn": "ইনপুট ও পূর্ব-ইতিহাস সেফটি গেট", "kind": "governance", "description": "Halts out-of-range ages, inverted BP, or prior heart attack/stroke on primary risk charts.", "description_bn": "বয়সসীমার বাইরে, উল্টো রক্তচাপ বা পূর্ববর্তী হার্ট অ্যাটাক/স্ট্রোক থাকলে গণনা থামিয়ে দেয়।", "source": "backend/app/services/bd_cvd_chart.py", "license": "Project documentation"},
+        {"id": "consent", "label": "Screening consent v1", "label_bn": "স্ক্রিনিং সম্মতি সংস্করণ ১", "kind": "governance", "description": "Stores pathway, version, language, and time. Raw measurements are not stored on consent rows.", "description_bn": "পাথওয়ে, সংস্করণ, ভাষা ও সময় সংরক্ষণ করে; সম্মতি সারিতে শারীরিক মাপ থাকে না।", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md", "license": "Project documentation"},
+        {"id": "human", "label": "Human clinician & lab review", "label_bn": "মানব চিকিৎসক ও ল্যাব মূল্যায়ন", "kind": "oversight", "description": "Laboratory tests and a qualified clinician are required for diagnosis and treatment decisions.", "description_bn": "রোগ নির্ণয় ও চিকিৎসার সিদ্ধান্তের জন্য ল্যাব পরীক্ষা এবং নিবন্ধিত চিকিৎসকের মূল্যায়ন অপরিহার্য।", "source": "docs/governance/DATA_CARDS.md", "license": "Project documentation"},
     ],
     "edges": [
         {"from": "diabd", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
         {"from": "who", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
         {"from": "cleveland", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
         {"from": "pima", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
+        {"from": "diabd", "to": "treeshap", "relation": "explained_by", "relation_code": "DESCRIBED_BY", "source": "SHAP_EXPLAINABILITY_AUDIT.md"},
+        {"from": "who", "to": "safety_gates", "relation": "guarded_by", "relation_code": "LIMITED_BY", "source": "backend/app/services/bd_cvd_chart.py"},
+        {"from": "diabd", "to": "safety_gates", "relation": "guarded_by", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_CARDS.md"},
         {"from": "diabd", "to": "human", "relation": "does_not_replace", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_CARDS.md"},
         {"from": "cleveland", "to": "human", "relation": "does_not_replace", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_CARDS.md"},
         {"from": "who", "to": "human", "relation": "does_not_replace", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_CARDS.md"},
+        {"from": "pima", "to": "human", "relation": "does_not_replace", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_CARDS.md"},
     ],
 }
 
 
 def _tokens(text: str):
-    return {part for part in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(part) > 2}
+    lowered = (text or "").lower()
+    en_parts = {part for part in re.findall(r"[a-z0-9]+", lowered) if len(part) > 2}
+    bn_parts = {part for part in re.findall(r"[\u0980-\u09ff]+", lowered) if len(part) >= 2}
+    return en_parts | bn_parts
 
 
 def _catalog_chunks():
     rows = []
     for item in catalog_articles():
+        tags_blob = " ".join(item.get("tags_en", []) + item.get("tags_bn", []))
         rows.append({
             "id": item["id"],
             "title": item["title_en"],
+            "title_bn": item["title_bn"],
+            "summary_en": item["summary_en"],
+            "summary_bn": item["summary_bn"],
             "source": item["source"],
             "license": item["license"],
-            "text": item["body_en"] + " " + item["body_bn"],
+            "text": f"{item['body_en']} {item['body_bn']} {tags_blob}".strip(),
+            "preview_en": item["lead_en"][:300],
+            "preview_bn": item["lead_bn"][:300],
             "publisher": item["author"],
             "published": item["last_reviewed"],
             "category": item["category"],
+            "category_label_en": item.get("category_label_en", item["category"]),
+            "category_label_bn": item.get("category_label_bn", item["category"]),
+            "reading_minutes": item.get("reading_minutes", 4),
         })
     return rows
 
@@ -132,7 +150,7 @@ def search_knowledge(query: str, limit: int = 5) -> dict:
     asked = _tokens(query)
     ranked = []
     for chunk in CHUNKS + _catalog_chunks():
-        hay = _tokens(chunk["title"] + " " + chunk["text"])
+        hay = _tokens(f"{chunk['title']} {chunk.get('title_bn', '')} {chunk['text']}")
         score = len(asked & hay)
         if not asked:
             score = 1
@@ -144,7 +162,8 @@ def search_knowledge(query: str, limit: int = 5) -> dict:
                 "relevance_meaning": "Shared-word count. Not a clinical confidence score.",
                 "publisher": chunk.get("publisher", "TriNexus project documentation"),
                 "published": chunk.get("published", "2026-11-19"),
-                "preview": chunk["text"][:280],
+                "preview": chunk.get("preview_en") or chunk["text"][:280],
+                "preview_bn": chunk.get("preview_bn") or chunk["text"][:280],
                 "integrity_sha256": hashlib.sha256(chunk["text"].encode("utf-8")).hexdigest(),
                 "exists_on_disk": (ROOT / chunk["source"]).exists() if "/" in chunk["source"] or chunk["source"].endswith(".md") else False,
             })

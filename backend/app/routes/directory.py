@@ -24,7 +24,8 @@ def knowledge_categories():
 
 @router.get("/knowledge/articles")
 def knowledge_articles(category: str = "", q: str = ""):
-    rows = articles()
+    all_rows = articles()
+    rows = all_rows
     if category and category != "ALL":
         rows = [item for item in rows if item["category"] == category]
     text = (q or "").strip().lower()
@@ -32,22 +33,42 @@ def knowledge_articles(category: str = "", q: str = ""):
         rows = [
             item for item in rows
             if text in item["title_en"].lower()
-            or text in item["title_bn"]
+            or text in item["title_bn"].lower()
             or text in item["summary_en"].lower()
+            or text in item["summary_bn"].lower()
             or text in item["body_en"].lower()
+            or text in item["body_bn"].lower()
+            or any(text in tag.lower() for tag in item.get("tags_en", []) + item.get("tags_bn", []))
         ]
     public = []
     for item in rows:
         public.append({
             "id": item["id"],
             "category": item["category"],
+            "category_label_en": item.get("category_label_en", item["category"]),
+            "category_label_bn": item.get("category_label_bn", item["category"]),
             "title_en": item["title_en"],
             "title_bn": item["title_bn"],
             "summary_en": item["summary_en"],
             "summary_bn": item["summary_bn"],
+            "lead_en": item.get("lead_en", item["summary_en"]),
+            "lead_bn": item.get("lead_bn", item["summary_bn"]),
             "popular": item["popular"],
             "faq": item["faq"],
+            "featured": item.get("featured", False),
+            "article_type": item.get("article_type", "guide"),
+            "reading_minutes": item.get("reading_minutes", 4),
+            "key_points_en": item.get("key_points_en", []),
+            "key_points_bn": item.get("key_points_bn", []),
+            "myth_vs_fact": item.get("myth_vs_fact"),
+            "when_to_seek_care_en": item.get("when_to_seek_care_en", ""),
+            "when_to_seek_care_bn": item.get("when_to_seek_care_bn", ""),
+            "tags_en": item.get("tags_en", []),
+            "tags_bn": item.get("tags_bn", []),
+            "related_pathway": item.get("related_pathway"),
+            "section_count": len(item.get("sections", [])),
             "source": item["source"],
+            "author": item.get("author", "TriNexus project documentation"),
             "last_reviewed": item["last_reviewed"],
             "status": item["status"],
             "disclaimer_en": item["disclaimer_en"],
@@ -56,6 +77,7 @@ def knowledge_articles(category: str = "", q: str = ""):
     return {
         "articles": public,
         "count": len(public),
+        "total_catalog_count": len(all_rows),
         "answer_mode": "catalog_filter",
         "semantic_embeddings": "NOT INSTALLED",
     }
@@ -81,8 +103,8 @@ def knowledge_article(article_id: str, current_user: Optional[User] = Depends(ge
 
 
 @router.get("/knowledge/suggestions")
-def knowledge_suggestions(q: str = ""):
-    return {"suggestions": suggestions(q)}
+def knowledge_suggestions(q: str = "", lang: str = "en"):
+    return {"suggestions": suggestions(q, lang=lang)}
 
 
 @router.post("/knowledge/articles")
@@ -105,13 +127,22 @@ def hospitals(
     hospital: str = "",
     branch: str = "",
     specialty: str = "",
+    network: str = "",
+    emergency_only: str = "",
 ):
-    return list_hospitals(q, division, district, thana, area, hospital, branch, specialty)
+    return list_hospitals(q, division, district, thana, area, hospital, branch, specialty, network, emergency_only)
 
 
 @router.get("/hospitals/filters")
-def hospital_filters(division: str = "", district: str = "", thana: str = "", hospital: str = ""):
-    return filter_options(division, district, thana, hospital)
+def hospital_filters(
+    division: str = "",
+    district: str = "",
+    thana: str = "",
+    area: str = "",
+    hospital: str = "",
+    network: str = "",
+):
+    return filter_options(division, district, thana, area, hospital, network)
 
 
 @router.get("/hospitals/{hospital_id}")
