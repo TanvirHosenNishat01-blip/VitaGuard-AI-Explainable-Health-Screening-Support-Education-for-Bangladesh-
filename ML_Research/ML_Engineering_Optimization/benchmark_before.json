@@ -1,0 +1,32 @@
+{
+  "app_import_ms": 2584.2665999998644,
+  "/api/evaluation": {
+    "samples": 150,
+    "cold_ms": 28.655600000092818,
+    "p50_ms": 3.014600000142309,
+    "p95_ms": 4.768639999929292,
+    "p99_ms": 5.221971999917514,
+    "files_read_on_first_request": [
+      "bd_diabetes_metrics.json",
+      "cardio_metrics.json",
+      "ML_ARTIFACT_BASELINE.json",
+      "ML_ARTIFACT_BASELINE.json",
+      "ML_ARTIFACT_BASELINE.json",
+      "pabna_external.json"
+    ],
+    "response_sha256": "880877e6a9b78d134736c44be9c4e9f5172c79c8d7e3c066d00d1cdd40262fdd"
+  },
+  "/api/ai/lineage": {
+    "samples": 150,
+    "cold_ms": 26.65019999994911,
+    "p50_ms": 1.9559500001378183,
+    "p95_ms": 2.6354150000315695,
+    "p99_ms": 3.4466149999616373,
+    "files_read_on_first_request": [
+      "ML_ARTIFACT_BASELINE.json",
+      "ML_ARTIFACT_BASELINE.json",
+      "ML_ARTIFACT_BASELINE.json"
+    ],
+    "response_sha256": "8129f80fc83779df3c2c226af5f5854566f88cf0a9a473b5c50209b158fd774b"
+  }
+}

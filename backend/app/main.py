@@ -47,9 +47,13 @@ from app.security_config import cors_origins, signing_key
 # Refuse to boot with a missing, short, or previously leaked signing secret.
 signing_key()
 
-# Create existing tables. Phase 2 tables stay off this database unless explicitly approved.
+# Create existing tables. Phase 2 tables run in local development unless explicitly disabled ("0"),
+# and stay off in production unless explicitly approved ("1").
 Base.metadata.create_all(bind=engine)
-if os.environ.get("VITAGUARD_APPLY_PHASE2_SCHEMA") == "1":
+_phase2_flag = os.environ.get("VITAGUARD_APPLY_PHASE2_SCHEMA")
+if _phase2_flag == "1" or (
+    _phase2_flag is None and os.environ.get("VITAGUARD_ENV", "").lower() == "development"
+):
     from app.models.phase2 import Phase2Base
     Phase2Base.metadata.create_all(bind=engine)
 
@@ -72,7 +76,6 @@ app = FastAPI(title="VitaGuard AI Backend", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins(),
-    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

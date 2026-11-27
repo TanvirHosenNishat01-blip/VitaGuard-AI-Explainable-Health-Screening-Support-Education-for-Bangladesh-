@@ -248,16 +248,16 @@ class PhaseASecurityTests(unittest.TestCase):
         token_a = self.token_for(self.doctor_a, "doctora", "doctor")
         created = client.post("/api/doctor/assign-guideline", headers={"Authorization": f"Bearer {token_a}"}, json={
             "patient_id": self.patient_a,
-            "assessment_type": "Diabetes Assessment",
-            "assessment_id": "d_shared",
+            "assessment_type": "General consultation",
+            "assessment_id": "general_shared",
             "guideline": "First clinician note",
         })
         self.assertEqual(created.status_code, 200)
         token_b = self.token_for(self.doctor_b, "doctorb", "doctor")
         blocked = client.post("/api/doctor/assign-guideline", headers={"Authorization": f"Bearer {token_b}"}, json={
             "patient_id": self.patient_a,
-            "assessment_type": "Diabetes Assessment",
-            "assessment_id": "d_shared",
+            "assessment_type": "General consultation",
+            "assessment_id": "general_shared",
             "guideline": "Second clinician overwrite",
         })
         self.assertEqual(blocked.status_code, 403)

@@ -15,7 +15,7 @@ import {
   ShieldAlert,
   Stethoscope,
 } from 'lucide-react';
-import API, { getApiError } from '../services/api';
+import API from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import PageContainer from '../components/ui/PageContainer';
 import ClinicalCard from '../components/ui/ClinicalCard';
@@ -55,24 +55,31 @@ function HospitalDetail() {
   const isBn = lang === 'bn';
   const [row, setRow] = useState(null);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [copyStatus, setCopyStatus] = useState('');
 
   useEffect(() => {
+    const controller = new AbortController();
     setError('');
     setRow(null);
-    API.get(`/api/hospitals/${hospitalId}`)
+    setCopyStatus('');
+    API.get(`/api/hospitals/${hospitalId}`, { signal: controller.signal })
       .then((response) => setRow(response.data))
-      .catch((err) => setError(getApiError(err, isBn ? 'হাসপাতালটি পাওয়া যায়নি।' : 'Hospital not found.')));
-  }, [hospitalId]);
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.response?.status === 404 ? 'missing' : 'unavailable');
+      });
+    return () => controller.abort();
+  }, [hospitalId, retry]);
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!row) return;
     const text = `${row.hospital_name} (${row.branch_name})\nAddress: ${row.address}\nPhone: ${row.phone}`;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('error');
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
   };
 
   if (error) {
@@ -82,8 +89,15 @@ function HospitalDetail() {
           <ArrowLeft className="w-4 h-4" />
           {isBn ? 'হাসপাতাল তালিকায় ফিরুন' : 'Back to Hospital Directory'}
         </Link>
-        <ClinicalCard tone="critical" title={isBn ? 'শাখা পাওয়া যায়নি' : 'Branch Not Found'}>
-          <p className="text-sm text-[#B91C1C]">{error}</p>
+        <ClinicalCard headingAs="h1" tone="warning" title={error === 'missing' ? (isBn ? 'শাখা পাওয়া যায়নি' : 'Branch Not Found') : (isBn ? 'তথ্য আনা যায়নি' : 'Unable to load this page')}>
+          <p role="alert" className="text-sm text-slate-700">
+            {error === 'missing'
+              ? (isBn ? 'তালিকায় ফিরে অন্য একটি বেছে নিন।' : 'Return to the directory to choose another entry.')
+              : (isBn ? 'সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।' : 'Check your connection and try again.')}
+          </p>
+          {error === 'unavailable' && <button type="button" className="mt-3 rounded-lg border px-4 py-2" onClick={() => setRetry((value) => value + 1)}>
+            {isBn ? 'আবার চেষ্টা করুন' : 'Retry'}
+          </button>}
         </ClinicalCard>
       </PageContainer>
     );
@@ -92,7 +106,7 @@ function HospitalDetail() {
   if (!row) {
     return (
       <PageContainer className="py-8 max-w-4xl">
-        <p className="text-sm text-[#64748B]">{isBn ? 'শাখার তথ্য লোড হচ্ছে...' : 'Loading branch profile...'}</p>
+        <p role="status" className="text-sm text-[#64748B]">{isBn ? 'শাখার তথ্য লোড হচ্ছে...' : 'Loading branch profile...'}</p>
       </PageContainer>
     );
   }
@@ -125,6 +139,7 @@ function HospitalDetail() {
 
       {/* 1. MAIN BRANCH PROFILE CARD */}
       <ClinicalCard
+        headingAs="h1"
         tone="teal"
         icon={Building2}
         title={isBn && row.hospital_name_bn ? `${row.hospital_name_bn} (${row.hospital_name})` : row.hospital_name}
@@ -173,9 +188,12 @@ function HospitalDetail() {
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#334155] border border-[#CBD5E1] hover:bg-[#F8FAFC]"
           >
-            {copied ? <Check className="w-4 h-4 text-[#16A34A]" /> : <Copy className="w-4 h-4" />}
-            {copied ? (isBn ? 'ঠিকানা ও নম্বর কপি হয়েছে' : 'Address & Phone Copied') : (isBn ? 'ঠিকানা ও নম্বর কপি করুন' : 'Copy Address & Phone')}
+            {copyStatus === 'copied' ? <Check className="w-4 h-4 text-[#16A34A]" /> : <Copy className="w-4 h-4" />}
+            {copyStatus === 'copied' ? (isBn ? 'ঠিকানা ও নম্বর কপি হয়েছে' : 'Address & Phone Copied') : (isBn ? 'ঠিকানা ও নম্বর কপি করুন' : 'Copy Address & Phone')}
           </button>
+          {copyStatus === 'error' && <span role="status" className="text-sm text-slate-700">
+            {isBn ? 'কপি করা যায়নি। ঠিকানা বা নম্বর নির্বাচন করে কপি করুন।' : 'Copy failed. Select the address or phone number to copy it manually.'}
+          </span>}
           {row.website && (
             <a
               href={row.website}

@@ -1,0 +1,13 @@
+candidate_id,calibration_method,mean_predicted_prob,observed_prevalence,cox_calibration_in_the_large_mle,calibration_slope_mle,brier_score,brier_ci95_low,brier_ci95_high,log_loss,pr_auc_ap,pr_auc_ci95_low,pr_auc_ci95_high,roc_auc,roc_auc_ci95_low,roc_auc_ci95_high,gate4_cox_mle_pass
+C0_baseline_xgb,uncalibrated,0.3806,0.0632,-2.5396,0.7949,0.1871,0.1815,0.1927,0.5455,0.1463,0.1249,0.1762,0.721,0.6889,0.7518,False
+C0_baseline_xgb,platt_sigmoid,0.0628,0.0632,0.0086,1.1442,0.0568,0.0562,0.0575,0.2172,0.1436,0.1245,0.172,0.7247,0.6932,0.7546,True
+C0_baseline_xgb,isotonic,0.0627,0.0632,0.0105,0.9914,0.0568,0.056,0.0576,0.2175,0.1432,0.1238,0.1717,0.7244,0.6916,0.755,True
+C1_l2_logistic_reg,uncalibrated,0.432,0.0632,-2.705,0.9126,0.2127,0.2076,0.2184,0.615,0.1419,0.1218,0.1725,0.7204,0.6885,0.7513,False
+C1_l2_logistic_reg,platt_sigmoid,0.0629,0.0632,0.0069,1.0489,0.057,0.0562,0.0578,0.2178,0.1428,0.1224,0.174,0.7204,0.6885,0.7516,True
+C1_l2_logistic_reg,isotonic,0.0631,0.0632,0.0022,0.852,0.0571,0.0562,0.058,0.2207,0.1333,0.1161,0.1579,0.7135,0.6825,0.7438,True
+C3_spline_gam_reg,uncalibrated,0.4189,0.0632,-2.688,0.8329,0.211,0.2055,0.2168,0.6037,0.1477,0.1251,0.1801,0.72,0.687,0.7502,False
+C3_spline_gam_reg,platt_sigmoid,0.0628,0.0632,0.0081,1.0585,0.0569,0.0562,0.0576,0.2185,0.1474,0.1254,0.1785,0.7202,0.6873,0.7503,True
+C3_spline_gam_reg,isotonic,0.0624,0.0632,0.0144,0.7791,0.0573,0.0563,0.0583,0.2236,0.1374,0.1189,0.1612,0.7171,0.6851,0.7477,False
+C4_monotonic_histgb_reg,uncalibrated,0.3955,0.0632,-2.6013,0.8359,0.1967,0.1912,0.2022,0.5671,0.1459,0.1257,0.1761,0.7273,0.6955,0.7568,False
+C4_monotonic_histgb_reg,platt_sigmoid,0.0628,0.0632,0.0076,1.2013,0.0567,0.0561,0.0574,0.217,0.1537,0.131,0.1875,0.7281,0.6961,0.7584,False
+C4_monotonic_histgb_reg,isotonic,0.0625,0.0632,0.0134,0.9903,0.0569,0.0561,0.0577,0.2179,0.138,0.1197,0.1615,0.7182,0.6851,0.7499,True

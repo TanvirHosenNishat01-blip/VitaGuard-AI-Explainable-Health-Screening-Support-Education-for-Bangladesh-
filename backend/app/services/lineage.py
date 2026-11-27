@@ -29,18 +29,20 @@ PATHWAYS = {
         "engine": "trained_model",
         "artifact": "backend/app/ml_models/cardio_model.joblib",
         "shap": "global_coefficients",
-        "meaning": "Historical catheterization cohort. Not general-population screening.",
-        "saved": True,
+        "meaning": "Historical referral cohort. Only invented profiles can run. General-population suitability is unverified.",
+        "patient_access": "synthetic_demo_only",
+        "saved": False,
     },
     "pima": {
         "id": "pima",
-        "label": "Pima research pathway",
+        "label": "Pima synthetic historical demonstration",
         "engine": "trained_model",
         "artifact": "ML_Model/models/best_model.pkl",
         "shap": "restricted",
-        "meaning": "Kept so eight historical measurements can be read by the existing model. The cohort is women aged 21 to 81 near Phoenix. Not a diagnosis, and not a model for men, children, or patients in Bangladesh.",
-        "saved": True,
-        "patient_access": "allowed_with_stated_limits",
+        "meaning": "Only fixed synthetic profiles can run. The historical Phoenix-area cohort included women aged 21 to 81. Outcome-conditioned insulin imputation invalidates the legacy score for personal screening.",
+        "saved": False,
+        "artifact_status": "HISTORICAL_COMPROMISED",
+        "patient_access": "synthetic_demo_only",
     },
 }
 
@@ -49,23 +51,19 @@ def artifact_baseline() -> dict:
     return json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
 
 
-def hash_for(path: str) -> dict | None:
-    data = artifact_baseline()
-    for group in ("production_runtime", "research_not_loaded_by_api"):
-        for item in data.get(group, []):
-            if item.get("path") == path:
-                return item
-    return None
-
-
 def pathway_lineage(pathway: str | None = None) -> dict:
     selected = PATHWAYS.get(pathway or "")
     items = [selected] if selected else list(PATHWAYS.values())
+    artifacts = {}
+    if any(item["engine"] == "trained_model" for item in items):
+        manifest = artifact_baseline()
+        artifacts = {entry["path"]: entry for group in ("production_runtime", "research_not_loaded_by_api")
+                     for entry in manifest.get(group, [])}
     rows = []
     for item in items:
         if not item:
             continue
-        artifact = hash_for(item["artifact"]) if item["engine"] == "trained_model" else None
+        artifact = artifacts.get(item["artifact"]) if item["engine"] == "trained_model" else None
         rows.append({**item, "artifact_sha256": (artifact or {}).get("sha256"), "artifact_bytes": (artifact or {}).get("bytes")})
     return {
         "governance": "NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED",
@@ -74,7 +72,7 @@ def pathway_lineage(pathway: str | None = None) -> dict:
             "Scores are screening support, not diagnoses.",
             "DiaBD is not a calibrated personal probability.",
             "Cleveland is a historical referral cohort.",
-            "Pima stays available as a research-table estimate with a stated cohort limit. It is not a diagnosis.",
+            "Pima demonstrates a compromised historical model using server-controlled synthetic profiles only.",
             "Dataset redistribution licenses remain NOT VERIFIED.",
         ],
     }

@@ -1,0 +1,534 @@
+{
+  "date": "2026-11-27",
+  "scope": "Local research demonstration, production frontend build on loopback and isolated synthetic databases",
+  "status_definitions": {
+    "PASS": "Observed requirement met",
+    "FAIL": "Observed unmet requirement",
+    "BLOCKED": "Missing prerequisite",
+    "NOT RUN": "Not performed",
+    "NOT APPLICABLE": "Outside the purpose of the check"
+  },
+  "checks": {
+    "backend_and_research_tests": {
+      "status": "PASS",
+      "suite_results": [
+        {
+          "file": "test_final_model_safety.py",
+          "exit": 0,
+          "result": "Ran 9 tests in 3.267s OK"
+        },
+        {
+          "file": "test_phase_a_security.py",
+          "exit": 0,
+          "result": "Ran 14 tests in 4.723s OK"
+        },
+        {
+          "file": "test_phase_b_privacy.py",
+          "exit": 0,
+          "result": "Ran 6 tests in 3.185s OK"
+        },
+        {
+          "file": "test_phase_c_platform.py",
+          "exit": 0,
+          "result": "Ran 8 tests in 2.370s OK"
+        },
+        {
+          "file": "test_phase_d_coordination.py",
+          "exit": 0,
+          "result": "Ran 5 tests in 1.678s OK"
+        },
+        {
+          "file": "test_phase_e_intelligence.py",
+          "exit": 0,
+          "result": "Ran 8 tests in 0.713s OK"
+        },
+        {
+          "file": "test_phase_f_readiness.py",
+          "exit": 0,
+          "result": "Ran 4 tests in 0.795s OK"
+        },
+        {
+          "file": "test_phase_g_ecosystem.py",
+          "exit": 0,
+          "result": "Ran 4 tests in 0.986s OK"
+        }
+      ],
+      "research_regression_tests": 5,
+      "combined_count": 63,
+      "live_http_smoke_entrypoints": 2
+    },
+    "historical_model_controls": {
+      "status": "PASS",
+      "models": [
+        "Pima",
+        "Cleveland"
+      ],
+      "legacy_personal_endpoints": 410,
+      "extra_demo_features": 422,
+      "accepted_profiles": [
+        "example_a",
+        "example_b"
+      ],
+      "verified": [
+        "guest and authenticated role restrictions",
+        "no demo persistence",
+        "historical access control",
+        "no score-linked booking, review or guideline",
+        "original archived scores preserved"
+      ]
+    },
+    "experimental_and_chart_pathways": {
+      "status": "PASS",
+      "diabd_artifact": "protected",
+      "diabd_http": 200,
+      "who_http": 200,
+      "prior_event_exclusion": true,
+      "who_reference_cells": 700
+    },
+    "appointments": {
+      "status": "PASS",
+      "no_screening_required": true,
+      "simultaneous_requests_per_scenario": 4,
+      "per_scenario_http_statuses": [
+        200,
+        409,
+        409,
+        409
+      ],
+      "collision_scenarios": [
+        "duplicate",
+        "doctor overlap",
+        "patient overlap"
+      ],
+      "slot_measurement": {
+        "samples": 100,
+        "queries_min": 5,
+        "queries_max": 5,
+        "p50_ms": 5.408149999766465,
+        "p95_ms": 6.827980000070966,
+        "p99_ms": 10.445282999626397
+      }
+    },
+    "protected_files": {
+      "status": "PASS",
+      "baseline": "ML_Research/Advanced_Validation_Reliability/protected.json",
+      "matched": 440,
+      "production_database_sha256": "14b7d540d7097146907265724924b88839e1ed0f75703dfb189429ca463b9cb8",
+      "registry_entries_verified": 7
+    },
+    "archived_database_fixture": {
+      "status": "BLOCKED",
+      "candidate_count": 11,
+      "expected_sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+      "reason": "Matching original snapshot unavailable"
+    },
+    "apply_archived_database_pin_to_current_database": {
+      "status": "NOT APPLICABLE",
+      "reason": "Pins represent different snapshots"
+    },
+    "presentation_logins": {
+      "status": "PASS",
+      "synthetic_accounts_checked": 9,
+      "roles_exercised_on_disposable_copy": [
+        "patient",
+        "doctor",
+        "administrator with TOTP"
+      ]
+    },
+    "frontend_build": {
+      "status": "PASS",
+      "vite_entry_kB": {
+        "before": 979.56,
+        "after": 240.47
+      },
+      "vite_entry_gzip_kB": {
+        "before": 313.34,
+        "after_approx": 78.7
+      },
+      "chunks_above_500_kB": {
+        "before": 1,
+        "after": 0
+      },
+      "home_navigation_single_local_observation": {
+        "domContentLoadedMs": 78.5,
+        "js": [
+          {
+            "file": "index-y9lWfFx0.js",
+            "bytes": 257411
+          },
+          {
+            "file": "Home-C-itJ-k-.js",
+            "bytes": 44853
+          },
+          {
+            "file": "SectionLinks-Db4VaY-j.js",
+            "bytes": 480
+          },
+          {
+            "file": "PageContainer-Cvnzsrpo.js",
+            "bytes": 342
+          },
+          {
+            "file": "ClinicalCard-B3-qqFJd.js",
+            "bytes": 2456
+          },
+          {
+            "file": "MedicalButton-Dm_KQB3_.js",
+            "bytes": 2452
+          },
+          {
+            "file": "SectionHeader-BYOJrLft.js",
+            "bytes": 1007
+          },
+          {
+            "file": "StatusBadge-HFN_qfNQ.js",
+            "bytes": 2501
+          },
+          {
+            "file": "octagon-alert-kz0jpUBm.js",
+            "bytes": 1386
+          },
+          {
+            "file": "clock-D5D-6JOq.js",
+            "bytes": 374
+          },
+          {
+            "file": "AlertBanner-BrB1yPR_.js",
+            "bytes": 2803
+          },
+          {
+            "file": "arrow-right-DKmFx1ld.js",
+            "bytes": 370
+          },
+          {
+            "file": "heart-pulse-Vmsx2tkJ.js",
+            "bytes": 538
+          },
+          {
+            "file": "lock-Dl8HU7Ms.js",
+            "bytes": 411
+          },
+          {
+            "file": "chevron-down-4gzAVzV-.js",
+            "bytes": 333
+          }
+        ]
+      }
+    },
+    "browser": {
+      "status": "PASS",
+      "public_route_language_checks": 76,
+      "public_coverage": [
+        "en /",
+        "en /login",
+        "en /register",
+        "en /awareness",
+        "en /bangladesh",
+        "en /bangladesh-screen",
+        "en /blood",
+        "en /notices",
+        "en /evaluation",
+        "en /knowledge",
+        "en /knowledge/articles/screening-not-diagnosis",
+        "en /hospitals",
+        "en /hospitals/square-hospitals",
+        "en /devices",
+        "en /health-devices",
+        "en /knowledge/graph",
+        "en /explain",
+        "en /fairness",
+        "en /presentation",
+        "en /architecture",
+        "en /security",
+        "en /data",
+        "en /governance",
+        "en /audit",
+        "en /pitchdeck",
+        "en /app",
+        "en /demo-user",
+        "en /demo-doctor",
+        "en /demo-admin",
+        "en /messages",
+        "en /doctors",
+        "en /assessment",
+        "en /predict/diabetes",
+        "en /predict/cardio",
+        "en /dashboard",
+        "en /doctor/dashboard",
+        "en /admin/dashboard",
+        "en /ux-example",
+        "bn /",
+        "bn /login",
+        "bn /register",
+        "bn /awareness",
+        "bn /bangladesh",
+        "bn /bangladesh-screen",
+        "bn /blood",
+        "bn /notices",
+        "bn /evaluation",
+        "bn /knowledge",
+        "bn /knowledge/articles/screening-not-diagnosis",
+        "bn /hospitals",
+        "bn /hospitals/square-hospitals",
+        "bn /devices",
+        "bn /health-devices",
+        "bn /knowledge/graph",
+        "bn /explain",
+        "bn /fairness",
+        "bn /presentation",
+        "bn /architecture",
+        "bn /security",
+        "bn /data",
+        "bn /governance",
+        "bn /audit",
+        "bn /pitchdeck",
+        "bn /app",
+        "bn /demo-user",
+        "bn /demo-doctor",
+        "bn /demo-admin",
+        "bn /messages",
+        "bn /doctors",
+        "bn /assessment",
+        "bn /predict/diabetes",
+        "bn /predict/cardio",
+        "bn /dashboard",
+        "bn /doctor/dashboard",
+        "bn /admin/dashboard",
+        "bn /ux-example"
+      ],
+      "role_views": {
+        "patient en /dashboard": {
+          "route": "/dashboard",
+          "lang": "en",
+          "content": 3511,
+          "overflow": []
+        },
+        "patient en /messages": {
+          "route": "/messages",
+          "lang": "en",
+          "content": 424,
+          "overflow": []
+        },
+        "patient en /doctors": {
+          "route": "/doctors",
+          "lang": "en",
+          "content": 354,
+          "overflow": []
+        },
+        "patient bn /dashboard": {
+          "route": "/dashboard",
+          "lang": "bn",
+          "content": 3449,
+          "overflow": []
+        },
+        "patient bn /messages": {
+          "route": "/messages",
+          "lang": "bn",
+          "content": 441,
+          "overflow": []
+        },
+        "patient bn /doctors": {
+          "route": "/doctors",
+          "lang": "bn",
+          "content": 297,
+          "overflow": []
+        },
+        "doctor en /doctor/dashboard": {
+          "route": "/doctor/dashboard",
+          "lang": "en",
+          "content": 1721,
+          "overflow": []
+        },
+        "doctor en /messages": {
+          "route": "/messages",
+          "lang": "en",
+          "content": 428,
+          "overflow": []
+        },
+        "doctor bn /doctor/dashboard": {
+          "route": "/doctor/dashboard",
+          "lang": "bn",
+          "content": 1661,
+          "overflow": []
+        },
+        "doctor bn /messages": {
+          "route": "/messages",
+          "lang": "bn",
+          "content": 432,
+          "overflow": []
+        },
+        "admin en /admin/dashboard": {
+          "route": "/admin/dashboard",
+          "lang": "en",
+          "content": 1513,
+          "overflow": []
+        },
+        "admin en /admin/dashboard?tab=governance": {
+          "route": "/admin/dashboard",
+          "lang": "en",
+          "content": 636,
+          "overflow": []
+        },
+        "admin en /admin/dashboard?tab=privacy": {
+          "route": "/admin/dashboard",
+          "lang": "en",
+          "content": 504,
+          "overflow": []
+        },
+        "admin en /admin/dashboard?tab=audits": {
+          "route": "/admin/dashboard",
+          "lang": "en",
+          "content": 925,
+          "overflow": []
+        },
+        "admin bn /admin/dashboard": {
+          "route": "/admin/dashboard",
+          "lang": "bn",
+          "content": 1468,
+          "overflow": []
+        },
+        "admin bn /admin/dashboard?tab=governance": {
+          "route": "/admin/dashboard",
+          "lang": "bn",
+          "content": 617,
+          "overflow": []
+        },
+        "admin bn /admin/dashboard?tab=privacy": {
+          "route": "/admin/dashboard",
+          "lang": "bn",
+          "content": 488,
+          "overflow": []
+        },
+        "admin bn /admin/dashboard?tab=audits": {
+          "route": "/admin/dashboard",
+          "lang": "bn",
+          "content": 909,
+          "overflow": []
+        }
+      },
+      "widths_px": [
+        320,
+        360,
+        390,
+        414,
+        768,
+        1024,
+        1280,
+        1440,
+        1920
+      ],
+      "runtime_errors": [],
+      "interaction_evidence": {
+        "pima-en-explained": true,
+        "pima-en-personal-inputs": 0,
+        "pima-en-labelTargets": [
+          {
+            "height": 50.796875,
+            "associated": true
+          },
+          {
+            "height": 50.796875,
+            "associated": true
+          }
+        ],
+        "pima-en-headingColors": {
+          "foreground": "rgb(18, 48, 74)",
+          "background": "rgb(246, 249, 252)"
+        },
+        "pima-en-http": 200,
+        "pima-en-announced": true,
+        "pima-en-details": true,
+        "cleveland-en-explained": true,
+        "cleveland-en-personal-inputs": 0,
+        "cleveland-en-labelTargets": [
+          {
+            "height": 50.796875,
+            "associated": true
+          },
+          {
+            "height": 50.796875,
+            "associated": true
+          }
+        ],
+        "cleveland-en-headingColors": {
+          "foreground": "rgb(18, 48, 74)",
+          "background": "rgb(246, 249, 252)"
+        },
+        "cleveland-en-http": 200,
+        "cleveland-en-announced": true,
+        "cleveland-en-details": true,
+        "pima-bn-explained": true,
+        "pima-bn-personal-inputs": 0,
+        "pima-bn-labelTargets": [
+          {
+            "height": 52.390625,
+            "associated": true
+          },
+          {
+            "height": 52.390625,
+            "associated": true
+          }
+        ],
+        "pima-bn-headingColors": {
+          "foreground": "rgb(18, 48, 74)",
+          "background": "rgb(246, 249, 252)"
+        },
+        "pima-bn-http": 200,
+        "pima-bn-announced": true,
+        "pima-bn-details": true,
+        "cleveland-bn-explained": true,
+        "cleveland-bn-personal-inputs": 0,
+        "cleveland-bn-labelTargets": [
+          {
+            "height": 52.390625,
+            "associated": true
+          },
+          {
+            "height": 52.390625,
+            "associated": true
+          }
+        ],
+        "cleveland-bn-headingColors": {
+          "foreground": "rgb(18, 48, 74)",
+          "background": "rgb(246, 249, 252)"
+        },
+        "cleveland-bn-http": 200,
+        "cleveland-bn-announced": true,
+        "cleveland-bn-details": true,
+        "disclosureKeyboard": true,
+        "drawerEscape": true,
+        "graphKeyboard": true,
+        "noticeRetry": true,
+        "dialogFocus": true,
+        "dialogTabWrap": true,
+        "dialogRestore": true
+      }
+    },
+    "human_screen_reader_audit": {
+      "status": "NOT RUN"
+    },
+    "qualified_bengali_clinical_wording_review": {
+      "status": "NOT RUN"
+    },
+    "external_deployment": {
+      "status": "NOT RUN"
+    },
+    "independent_scientific_validation": {
+      "status": "BLOCKED",
+      "reason": "Independent outcome-labelled cohort and qualified review required"
+    },
+    "institutional_authorization": {
+      "status": "BLOCKED",
+      "governance": "NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED."
+    }
+  },
+  "readiness": {
+    "local_software_engineering": "Verified within tested scope",
+    "research_demonstration": "Ready locally using synthetic examples",
+    "competition_presentation": "Ready for supervised synthetic walkthrough",
+    "independent_scientific_validation": "Outstanding",
+    "clinical_use": "Not ready",
+    "institutional_authorization": "Not submitted or approved",
+    "external_deployment": "Not evaluated or performed"
+  }
+}

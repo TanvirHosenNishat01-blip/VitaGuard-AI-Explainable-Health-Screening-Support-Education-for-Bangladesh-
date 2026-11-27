@@ -50,6 +50,8 @@ def signing_key() -> str:
 def cors_origins() -> list:
     load_local_env()
     raw = os.getenv("CORS_ORIGINS", "").strip()
+    if app_env() == "production" and not any(item.strip() for item in raw.split(",")):
+        raise RuntimeError("Production requires an explicit CORS_ORIGINS allowlist.")
     if raw:
         origins = [item.strip() for item in raw.split(",") if item.strip()]
     else:

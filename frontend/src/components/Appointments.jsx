@@ -1,5 +1,8 @@
+import ArchivedPima from '../components/ArchivedPima';
+import LoadFeedback from './ui/LoadFeedback';
 import React, { useEffect, useState } from 'react';
-import { Calendar, Clock, Stethoscope, XCircle, CheckCircle2 } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Calendar, Clock, Stethoscope, XCircle, CheckCircle2, MessageSquare } from 'lucide-react';
 import API, { getApiError } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import ClinicalCard from './ui/ClinicalCard';
@@ -30,47 +33,83 @@ const STATUS_TONE = {
   reschedule_requested: 'moderate',
 };
 
-function Appointments({ mode = 'patient' }) {
+const HALF_HOUR_SLOTS = Array.from({ length: 16 }, (_, idx) => {
+  const hour = String(9 + Math.floor(idx / 2)).padStart(2, '0');
+  const minute = idx % 2 === 0 ? '00' : '30';
+  return `${hour}:${minute}`;
+});
+
+function Appointments({ mode = 'patient', onChanged }) {
   const { lang, t } = useLanguage();
   const isBn = lang === 'bn';
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   const [doctors, setDoctors] = useState([]);
   const [mine, setMine] = useState([]);
   const [queue, setQueue] = useState([]);
   const [slots, setSlots] = useState([]);
   const [bounds, setBounds] = useState({ min_date: '', max_date: '' });
   const [form, setForm] = useState({
-    kind: 'diabetes',
-    doctor_id: '',
+    kind: 'general',
+    doctor_id: searchParams.get('doctor') || '',
     date: '',
     time: '',
     note: '',
   });
+  const [timeDraftId, setTimeDraftId] = useState(null);
+  const [timeDraft, setTimeDraft] = useState({ date: '', time: '10:00', note: '' });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [listState, setListState] = useState('loading');
   const loadPatient = () => {
+    setListState('loading');
     API.get('/api/appointments/doctors')
-      .then((res) => setDoctors(res.data.doctors || []))
+      .then((res) => {
+        const list = res.data.doctors || [];
+        setDoctors(list);
+        const paramDoc = searchParams.get('doctor');
+        if (paramDoc && list.some((d) => String(d.id) === String(paramDoc))) {
+          setForm((prev) => ({ ...prev, doctor_id: String(paramDoc) }));
+        }
+      })
       .catch(() => setDoctors([]));
     API.get('/api/appointments/mine')
-      .then((res) => setMine(res.data.appointments || []))
-      .catch(() => setMine([]));
+      .then((res) => {
+        setMine(res.data.appointments || []);
+        setListState('ready');
+      })
+      .catch(() => setListState('error'));
     API.get('/api/appointments/meta')
       .then((res) => setBounds(res.data || {}))
       .catch(() => {});
   };
 
   const loadDoctor = () => {
+    setListState('loading');
     API.get('/api/doctor/appointments')
-      .then((res) => setQueue(res.data.appointments || []))
-      .catch(() => setQueue([]));
+      .then((res) => {
+        setQueue(res.data.appointments || []);
+        setListState('ready');
+      })
+      .catch(() => setListState('error'));
   };
 
   useEffect(() => {
     if (mode === 'doctor') loadDoctor();
     else loadPatient();
   }, [mode]);
+
+  useEffect(() => {
+    if (mode !== 'patient') return;
+    const paramDoc = searchParams.get('doctor');
+    setForm((prev) => ({
+      ...prev,
+      doctor_id: paramDoc || prev.doctor_id,
+    }));
+  }, [mode, searchParams]);
 
   useEffect(() => {
     if (mode !== 'patient' || !form.doctor_id || !form.date) {
@@ -100,6 +139,7 @@ function Appointments({ mode = 'patient' }) {
       setMessage(t('apptSent'));
       setForm((current) => ({ ...current, time: '', note: '' }));
       loadPatient();
+      onChanged?.();
     } catch (err) {
       setError(getApiError(err, 'The time was not held.'));
     } finally {
@@ -112,18 +152,62 @@ function Appointments({ mode = 'patient' }) {
     try {
       await API.post(`/api/appointments/${id}/cancel`);
       loadPatient();
+      onChanged?.();
     } catch (err) {
       setError(getApiError(err, 'The time was not cancelled.'));
     }
   };
 
+  const acceptSuggestion = async (id) => {
+    setError('');
+    setMessage('');
+    try {
+      await API.post(`/api/appointments/${id}/accept-suggestion`);
+      setMessage(isBn ? 'প্রস্তাবিত সময় নিশ্চিত করা হয়েছে।' : 'Suggested appointment time confirmed.');
+      loadPatient();
+      onChanged?.();
+    } catch (err) {
+      setError(getApiError(err, 'Could not accept the suggested time.'));
+    }
+  };
+
   const decide = async (id, action) => {
     setError('');
+    setMessage('');
     try {
       await API.post(`/api/doctor/appointments/${id}/${action}`);
       loadDoctor();
+      onChanged?.();
     } catch (err) {
       setError(getApiError(err, 'The request was not updated.'));
+    }
+  };
+
+  const submitTimeChange = async (id, isDoctorMode) => {
+    if (!timeDraft.date || !timeDraft.time) return;
+    setError('');
+    setMessage('');
+    try {
+      if (isDoctorMode) {
+        await API.post(`/api/doctor/appointments/${id}/suggest`, {
+          date: timeDraft.date,
+          time: timeDraft.time,
+          note: timeDraft.note || 'Simulated alternative time',
+        });
+        loadDoctor();
+      } else {
+        await API.post(`/api/appointments/${id}/reschedule`, {
+          date: timeDraft.date,
+          time: timeDraft.time,
+          note: timeDraft.note || 'Simulated reschedule',
+        });
+        loadPatient();
+      }
+      setTimeDraftId(null);
+      setTimeDraft({ date: '', time: '10:00', note: '' });
+      onChanged?.();
+    } catch (err) {
+      setError(getApiError(err, 'The alternative time could not be saved.'));
     }
   };
 
@@ -134,9 +218,13 @@ function Appointments({ mode = 'patient' }) {
           <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <div>
               <h3 className="text-base font-bold text-[#12304A]">{t('apptQueue')}</h3>
-              <p className="text-xs text-[#64748B] mt-0.5">{t('apptDoctorNote')}</p>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                {isBn
+                  ? 'সময় নিশ্চিত (Confirm) করলে রোগীর স্ক্রিনিং রেকর্ড ও সমন্বয় বার্তা সক্রিয় হবে।'
+                  : 'Confirming an appointment unlocks Care Access to that patient’s saved screenings and coordination chat.'}
+              </p>
             </div>
-            <StatusBadge tone="info" size="sm" label={`${queue.length}`} />
+            <StatusBadge tone="info" size="sm" label={listState === 'ready' ? String(queue.length) : '—'} />
           </div>
 
           {error && (
@@ -145,92 +233,164 @@ function Appointments({ mode = 'patient' }) {
             </AlertBanner>
           )}
 
-          {queue.length === 0 ? (
+          {listState !== 'ready' ? <LoadFeedback failed={listState === 'error'} retry={loadDoctor} /> : queue.length === 0 ? (
             <p className="text-xs text-[#64748B] py-3">{t('apptQueueEmpty')}</p>
           ) : (
             <div className="space-y-3">
               {queue.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-[#E2E8F0] bg-[#F6F9FC] rounded-xl p-4"
+                  className="border border-[#E2E8F0] bg-[#F6F9FC] rounded-xl p-4 space-y-3"
                 >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-bold text-[#12304A]">
-                        {item.patient_name} ·{' '}
-                        {item.kind === 'heart' ? t('apptHeart') : t('apptDiabetes')}
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-[#12304A]">
+                          {item.patient_name} ·{' '}
+                          {item.kind === 'general' ? (isBn ? 'সাধারণ পরামর্শ' : 'General appointment') : item.kind === 'heart' ? 'Cleveland' : (isBn ? 'পুরোনো পিমা রেকর্ড' : 'Archived Pima record')}
+                        </p>
+                        <StatusBadge
+                          tone={STATUS_TONE[item.status] || 'neutral'}
+                          size="sm"
+                          label={t(STATUS_KEY[item.status] || 'apptPending')}
+                        />
+                      </div>
+                      <p className="text-xs font-mono text-[#64748B]">
+                        {item.date} · {item.time} {item.historical_only ? '' : `· ${item.screening_risk || '—'}`}
                       </p>
-                      <StatusBadge
-                        tone={STATUS_TONE[item.status] || 'neutral'}
-                        size="sm"
-                        label={t(STATUS_KEY[item.status] || 'apptPending')}
-                      />
+                      {item.note && (
+                        <p className="text-xs text-[#334155] bg-white p-2 rounded-lg border border-[#E2E8F0] mt-1">
+                          {item.note}
+                        </p>
+                      )}
+                      {item.historical_only && <ArchivedPima record={item} isBn={isBn} />}
+                      {item.suggested_date && (
+                        <p className="text-xs font-semibold text-[#0F766E]">
+                          {isBn ? 'প্রস্তাবিত নতুন সময়:' : 'Requested / Suggested:'}{' '}
+                          {item.suggested_date} · {item.suggested_time}
+                          {item.reschedule_note ? ` (${item.reschedule_note})` : ''}
+                        </p>
+                      )}
                     </div>
-                    <p className="text-xs font-mono text-[#64748B]">
-                      {item.date} · {item.time} · Risk: {item.screening_risk || '—'}
-                    </p>
-                    {item.note && (
-                      <p className="text-xs text-[#334155] bg-white p-2 rounded-lg border border-[#E2E8F0] mt-1">
-                        {item.note}
-                      </p>
-                    )}
-                    {item.suggested_date && (
-                      <p className="text-xs text-[#0F766E]">
-                        {isBn ? 'প্রস্তাবিত' : 'Suggested'} {item.suggested_date} · {item.suggested_time}
-                      </p>
-                    )}
-                  </div>
-                  {item.status === 'pending' && (
+
                     <div className="flex flex-wrap gap-2 shrink-0">
+                      {item.status === 'pending' && (
+                        <>
+                          <MedicalButton
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            onClick={() => decide(item.id, 'confirm')}
+                            leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                          >
+                            {t('apptConfirm')}
+                          </MedicalButton>
+                          <MedicalButton
+                            type="button"
+                            variant="danger"
+                            size="sm"
+                            onClick={() => decide(item.id, 'decline')}
+                            leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                          >
+                            {t('apptDecline')}
+                          </MedicalButton>
+                        </>
+                      )}
+                      {item.status === 'reschedule_requested' && (
+                        <MedicalButton
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          onClick={() => decide(item.id, 'confirm')}
+                        >
+                          {isBn ? 'প্রস্তাবিত সময় নিশ্চিত করুন' : 'Confirm New Time'}
+                        </MedicalButton>
+                      )}
+                      {item.status === 'confirmed' && (
+                        <>
+                          <MedicalButton
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
+                            onClick={() => navigate(`/messages?patient=${item.patient_id}`)}
+                          >
+                            {isBn ? 'বার্তা' : 'Message'}
+                          </MedicalButton>
+                          <MedicalButton
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => decide(item.id, 'complete')}
+                          >
+                            {isBn ? 'সম্পন্ন' : 'Complete'}
+                          </MedicalButton>
+                        </>
+                      )}
+                      {(item.status === 'pending' ||
+                        item.status === 'confirmed' ||
+                        item.status === 'reschedule_requested') && (
+                        <MedicalButton
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setTimeDraftId(timeDraftId === item.id ? null : item.id);
+                            setTimeDraft({ date: item.date || '', time: item.time || '10:00', note: '' });
+                          }}
+                        >
+                          {isBn ? 'অন্য সময় দিন' : 'Suggest time'}
+                        </MedicalButton>
+                      )}
+                    </div>
+                  </div>
+
+                  {timeDraftId === item.id && (
+                    <div className="bg-white border border-[#CBD5E1] rounded-xl p-3 flex flex-wrap items-end gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                          {isBn ? 'প্রস্তাবিত তারিখ' : 'Suggested date'}
+                        </label>
+                        <input
+                          type="date"
+                          value={timeDraft.date}
+                          onChange={(e) => setTimeDraft({ ...timeDraft, date: e.target.value })}
+                          className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                          {isBn ? 'সময় (৩০ মিনিট)' : '30-min slot'}
+                        </label>
+                        <select
+                          value={timeDraft.time}
+                          onChange={(e) => setTimeDraft({ ...timeDraft, time: e.target.value })}
+                          className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs bg-white"
+                        >
+                          {HALF_HOUR_SLOTS.map((tSlot) => (
+                            <option key={tSlot} value={tSlot}>
+                              {tSlot}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <input
+                        type="text"
+                        maxLength={120}
+                        value={timeDraft.note}
+                        onChange={(e) => setTimeDraft({ ...timeDraft, note: e.target.value })}
+                        placeholder={isBn ? 'সংক্ষিপ্ত নোট (ঐচ্ছিক)' : 'Short note (optional)'}
+                        className="flex-1 min-w-[160px] rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs"
+                      />
                       <MedicalButton
                         type="button"
                         variant="primary"
                         size="sm"
-                        onClick={() => decide(item.id, 'confirm')}
-                        leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                        onClick={() => submitTimeChange(item.id, true)}
                       >
-                        {t('apptConfirm')}
-                      </MedicalButton>
-                      <MedicalButton
-                        type="button"
-                        variant="danger"
-                        size="sm"
-                        onClick={() => decide(item.id, 'decline')}
-                        leftIcon={<XCircle className="w-3.5 h-3.5" />}
-                      >
-                        {t('apptDecline')}
+                        {isBn ? 'পাঠান' : 'Send Suggestion'}
                       </MedicalButton>
                     </div>
-                  )}
-                  {item.status === 'reschedule_requested' && (
-                    <MedicalButton type="button" variant="primary" size="sm" onClick={() => decide(item.id, 'confirm')}>
-                      {t('apptConfirm')}
-                    </MedicalButton>
-                  )}
-                  {item.status === 'confirmed' && (
-                    <MedicalButton type="button" variant="outline" size="sm" onClick={() => decide(item.id, 'complete')}>
-                      {isBn ? 'সম্পন্ন' : 'Complete'}
-                    </MedicalButton>
-                  )}
-                  {(item.status === 'pending' || item.status === 'confirmed' || item.status === 'reschedule_requested') && (
-                    <MedicalButton
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={async () => {
-                        const date = window.prompt(isBn ? 'প্রস্তাবিত তারিখ YYYY-MM-DD' : 'Suggested date YYYY-MM-DD');
-                        const time = window.prompt(isBn ? 'প্রস্তাবিত সময় HH:MM' : 'Suggested time HH:MM');
-                        if (!date || !time) return;
-                        try {
-                          await API.post(`/api/doctor/appointments/${item.id}/suggest`, { date, time, note: 'Simulated alternative time' });
-                          loadDoctor();
-                        } catch (err) {
-                          setError(getApiError(err, 'The time was not suggested.'));
-                        }
-                      }}
-                    >
-                      {isBn ? 'অন্য সময়' : 'Suggest time'}
-                    </MedicalButton>
                   )}
                 </div>
               ))}
@@ -259,8 +419,8 @@ function Appointments({ mode = 'patient' }) {
             size="sm"
             label={
               isBn
-                ? `${mine.length}টি অ্যাপয়েন্টমেন্ট`
-                : `${mine.length} Scheduled / Requested`
+                ? `${listState === 'ready' ? mine.length : '—'}টি অ্যাপয়েন্টমেন্ট`
+                : `${listState === 'ready' ? mine.length : '—'} Scheduled / Requested`
             }
           />
         </div>
@@ -289,8 +449,7 @@ function Appointments({ mode = 'patient' }) {
               value={form.kind}
               onChange={(e) => setForm({ ...form, kind: e.target.value })}
               options={[
-                { value: 'diabetes', label: t('apptDiabetes') },
-                { value: 'heart', label: t('apptHeart') },
+                { value: 'general', label: isBn ? 'সাধারণ পরামর্শ' : 'General appointment' },
               ]}
             />
 
@@ -369,14 +528,14 @@ function Appointments({ mode = 'patient' }) {
             {t('apptMine')}
           </h4>
 
-          {mine.length === 0 ? (
+          {listState !== 'ready' ? <LoadFeedback failed={listState === 'error'} retry={loadPatient} /> : mine.length === 0 ? (
             <EmptyState
               icon={Calendar}
               title={t('apptEmpty')}
               description={
                 isBn
-                  ? 'আপনার সেভ করা ডায়াবেটিস বা হৃদরোগ স্ক্রিনিং নিয়ে অনুমোদিত ডাক্তারের সাথে কথা বলতে উপরের ফর্ম থেকে সময় নির্বাচন করুন।'
-                  : 'Select an approved doctor, date, and 30-minute time slot above to discuss your saved screening.'
+                  ? 'সাধারণ পরামর্শের জন্য উপরের ফর্ম থেকে চিকিৎসক ও সময় বেছে নিন।'
+                  : 'Select an approved doctor, date, and 30-minute time slot above for a general appointment.'
               }
             />
           ) : (
@@ -384,51 +543,133 @@ function Appointments({ mode = 'patient' }) {
               {mine.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-3 border border-[#E2E8F0] bg-[#F6F9FC] rounded-xl p-4"
+                  className="border border-[#E2E8F0] bg-[#F6F9FC] rounded-xl p-4 space-y-3"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <Stethoscope className="w-4 h-4 text-[#0D9488]" aria-hidden="true" />
-                      <p className="text-sm font-bold text-[#12304A]">
-                        {item.doctor_name} ·{' '}
-                        {item.kind === 'heart' ? t('apptHeart') : t('apptDiabetes')}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Stethoscope className="w-4 h-4 text-[#0D9488]" aria-hidden="true" />
+                        <p className="text-sm font-bold text-[#12304A]">
+                          {item.doctor_name} ·{' '}
+                          {item.kind === 'general' ? (isBn ? 'সাধারণ পরামর্শ' : 'General appointment') : item.kind === 'heart' ? 'Cleveland' : (isBn ? 'পুরোনো পিমা রেকর্ড' : 'Archived Pima record')}
+                        </p>
+                      </div>
+                      <p className="text-xs font-mono text-[#64748B]">
+                        {item.date} · {item.time}
                       </p>
+                      {item.historical_only && <ArchivedPima record={item} isBn={isBn} />}
+                      {item.suggested_date && (
+                        <p className="text-xs font-semibold text-[#0F766E]">
+                          {isBn ? 'প্রস্তাবিত সময়:' : 'Suggested slot:'} {item.suggested_date} ·{' '}
+                          {item.suggested_time}
+                        </p>
+                      )}
+                      {item.doctor_note && (
+                        <p className="text-xs text-[#334155] bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E8F0]">
+                          {isBn ? 'ডাক্তারের নোট:' : 'Doctor note:'} {item.doctor_note}
+                        </p>
+                      )}
+                      <div className="pt-1">
+                        <StatusBadge
+                          tone={STATUS_TONE[item.status] || 'neutral'}
+                          size="sm"
+                          label={t(STATUS_KEY[item.status] || 'apptPending')}
+                        />
+                      </div>
                     </div>
-                    <p className="text-xs font-mono text-[#64748B]">
-                      {item.date} · {item.time}
-                    </p>
-                    <div className="pt-1">
-                      <StatusBadge
-                        tone={STATUS_TONE[item.status] || 'neutral'}
-                        size="sm"
-                        label={t(STATUS_KEY[item.status] || 'apptPending')}
-                      />
-                    </div>
-                  </div>
-                  {(item.status === 'pending' || item.status === 'confirmed' || item.status === 'reschedule_requested') && (
-                    <div className="flex flex-wrap gap-2">
-                      {item.status === 'confirmed' && (
+
+                    {(item.status === 'pending' ||
+                      item.status === 'confirmed' ||
+                      item.status === 'reschedule_requested') && (
+                      <div className="flex flex-wrap gap-2">
+                        {item.status === 'confirmed' && (
+                          <>
+                            <MedicalButton
+                              type="button"
+                              variant="primary"
+                              size="sm"
+                              leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
+                              onClick={() => navigate(`/messages?doctor=${item.doctor_id}`)}
+                            >
+                              {isBn ? 'সমন্বয় বার্তা' : 'Message Doctor'}
+                            </MedicalButton>
+                            <MedicalButton
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setTimeDraftId(timeDraftId === item.id ? null : item.id);
+                                setTimeDraft({
+                                  date: item.date || bounds.min_date || '',
+                                  time: item.time || '10:00',
+                                  note: '',
+                                });
+                              }}
+                            >
+                              {isBn ? 'সময় পরিবর্তন' : 'Reschedule'}
+                            </MedicalButton>
+                          </>
+                        )}
+                        {item.status === 'reschedule_requested' && item.suggested_date && (
+                          <MedicalButton
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            onClick={() => acceptSuggestion(item.id)}
+                          >
+                            {isBn ? 'সময় গ্রহণ করুন' : 'Accept Suggested Time'}
+                          </MedicalButton>
+                        )}
                         <MedicalButton
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={async () => {
-                            const date = window.prompt(isBn ? 'নতুন তারিখ YYYY-MM-DD' : 'New date YYYY-MM-DD');
-                            const time = window.prompt(isBn ? 'নতুন সময় HH:MM' : 'New time HH:MM');
-                            if (!date || !time) return;
-                            try {
-                              await API.post(`/api/appointments/${item.id}/reschedule`, { date, time, note: 'Simulated reschedule' });
-                              loadPatient();
-                            } catch (err) {
-                              setError(getApiError(err, 'The time was not changed.'));
-                            }
-                          }}
+                          onClick={() => cancel(item.id)}
                         >
-                          {isBn ? 'সময় পরিবর্তন' : 'Reschedule'}
+                          {t('apptCancel')}
                         </MedicalButton>
-                      )}
-                      <MedicalButton type="button" variant="outline" size="sm" onClick={() => cancel(item.id)}>
-                        {t('apptCancel')}
+                      </div>
+                    )}
+                  </div>
+
+                  {timeDraftId === item.id && (
+                    <div className="bg-white border border-[#CBD5E1] rounded-xl p-3 flex flex-wrap items-end gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                          {isBn ? 'নতুন তারিখ' : 'New date'}
+                        </label>
+                        <input
+                          type="date"
+                          min={bounds.min_date}
+                          max={bounds.max_date}
+                          value={timeDraft.date}
+                          onChange={(e) => setTimeDraft({ ...timeDraft, date: e.target.value })}
+                          className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                          {isBn ? 'নতুন সময়' : 'New time'}
+                        </label>
+                        <select
+                          value={timeDraft.time}
+                          onChange={(e) => setTimeDraft({ ...timeDraft, time: e.target.value })}
+                          className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs bg-white"
+                        >
+                          {HALF_HOUR_SLOTS.map((tSlot) => (
+                            <option key={tSlot} value={tSlot}>
+                              {tSlot}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <MedicalButton
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => submitTimeChange(item.id, false)}
+                      >
+                        {isBn ? 'অনুরোধ পাঠান' : 'Request Change'}
                       </MedicalButton>
                     </div>
                   )}

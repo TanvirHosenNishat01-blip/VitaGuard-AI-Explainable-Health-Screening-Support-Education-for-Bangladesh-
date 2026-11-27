@@ -11,7 +11,7 @@ const isLocalhost = Boolean(
 
 const defaultBaseUrl = isLocalhost
   ? 'http://127.0.0.1:8000'
-  : 'https://vitaguard-ai-explainable-health.onrender.com';
+  : '';
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || defaultBaseUrl,

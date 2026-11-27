@@ -18,7 +18,7 @@ from sqlalchemy.pool import StaticPool
 from app.auth import create_access_token, get_password_hash
 from app.database.database import Base, get_db
 from app.main import app
-from app.models.models import AuditLog, PredictionRecord, User
+from app.models.models import AuditLog, CardioPredictionRecord, User
 from app.models.phase2 import Phase2Base
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -79,12 +79,12 @@ class Phase2CoordinationTests(unittest.TestCase):
         cls.doctor = add_user("doctor", "coord-doctor")
         cls.admin = add_user("admin", "coord-admin")
         db = Session()
-        db.add(PredictionRecord(
-            user_id=cls.patient, prediction=0, risk_level="Low Risk", risk_probability_percentage=10,
-        ))
-        db.add(PredictionRecord(
-            user_id=cls.other, prediction=0, risk_level="Low Risk", risk_probability_percentage=11,
-        ))
+        for user_id, score in [(cls.patient, 10), (cls.other, 11)]:
+            db.add(CardioPredictionRecord(
+                user_id=user_id, prediction=0, risk_level="Low Risk", risk_probability_percentage=score,
+                age=45, sex=1, cp=3, trestbps=120, chol=230, fbs=0, restecg=1, thalach=150,
+                exang=0, oldpeak=1.5, slope=2, ca=0, thal=2,
+            ))
         db.commit()
         db.close()
         cls.patient_headers = headers(cls.patient, "coord-patient", "patient")
@@ -136,7 +136,7 @@ class Phase2CoordinationTests(unittest.TestCase):
     def test_pending_appointment_does_not_open_records_or_messages(self):
         date, time = future_slot()
         booked = client.post("/api/appointments", json={
-            "doctor_id": self.doctor, "kind": "diabetes", "date": date, "time": time, "note": "",
+            "doctor_id": self.doctor, "kind": "general", "date": date, "time": time, "note": "",
         }, headers=self.patient_headers)
         self.assertEqual(booked.status_code, 200, booked.text)
         records = client.get("/api/doctor/records", headers=self.doctor_headers)
@@ -172,7 +172,7 @@ class Phase2CoordinationTests(unittest.TestCase):
     def test_reschedule_and_notifications_stay_on_the_right_account(self):
         date, time = future_slot()
         booked = client.post("/api/appointments", json={
-            "doctor_id": self.doctor, "kind": "diabetes", "date": date, "time": "11:00", "note": "",
+            "doctor_id": self.doctor, "kind": "general", "date": date, "time": "11:00", "note": "",
         }, headers=self.other_headers)
         self.assertEqual(booked.status_code, 200, booked.text)
         client.post(f"/api/doctor/appointments/{booked.json()['id']}/confirm", headers=self.doctor_headers)
@@ -192,6 +192,51 @@ class Phase2CoordinationTests(unittest.TestCase):
         self.assertEqual(marked.status_code, 200)
         self.assertEqual(client.get("/api/notifications", headers=self.doctor_headers).json()["unread"], 0)
         self.assertGreater(other_notes["unread"], 0)
+
+    def test_doctor_suggested_time_acceptance_and_bidirectional_coordination(self):
+        day = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
+        booked = client.post("/api/appointments", json={
+            "doctor_id": self.doctor, "kind": "general", "date": day, "time": "10:30", "note": "",
+        }, headers=self.patient_headers)
+        self.assertEqual(booked.status_code, 200, booked.text)
+        appt_id = booked.json()["id"]
+
+        # Doctor cannot open thread while appointment is still pending
+        denied_doc = client.post(
+            "/api/doctor/messages/threads",
+            json={"patient_id": self.patient},
+            headers=self.doctor_headers,
+        )
+        self.assertEqual(denied_doc.status_code, 404)
+
+        # Doctor suggests an alternative slot -> patient accepts it -> becomes confirmed
+        suggested = client.post(
+            f"/api/doctor/appointments/{appt_id}/suggest",
+            json={"date": day, "time": "14:00", "note": "Afternoon slot available"},
+            headers=self.doctor_headers,
+        )
+        self.assertEqual(suggested.status_code, 200, suggested.text)
+        self.assertEqual(suggested.json()["status"], "reschedule_requested")
+
+        accepted = client.post(
+            f"/api/appointments/{appt_id}/accept-suggestion",
+            headers=self.patient_headers,
+        )
+        self.assertEqual(accepted.status_code, 200, accepted.text)
+        self.assertEqual(accepted.json()["status"], "confirmed")
+
+        # Both patient and doctor now see each other in eligible_partners and doctor can open/reuse thread
+        p_threads = client.get("/api/messages/threads", headers=self.patient_headers).json()
+        self.assertTrue(any(item["id"] == self.doctor for item in p_threads["eligible_partners"]))
+        d_opened = client.post(
+            "/api/doctor/messages/threads",
+            json={"patient_id": self.patient},
+            headers=self.doctor_headers,
+        )
+        self.assertEqual(d_opened.status_code, 200, d_opened.text)
+
+        # Clean up appointment so slot stays tidy
+        client.post(f"/api/doctor/appointments/{appt_id}/complete", headers=self.doctor_headers)
 
 
 if __name__ == "__main__":

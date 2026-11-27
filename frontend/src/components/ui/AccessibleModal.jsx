@@ -18,6 +18,8 @@ function AccessibleModal({
   children,
   closeLabel = 'Close dialog',
 }) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   const titleId = useId();
   const descId = useId();
   const dialogRef = useRef(null);
@@ -44,9 +46,20 @@ function AccessibleModal({
     }, 10);
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && typeof onClose === 'function') {
+      if (event.key === 'Tab') {
+        const controls = Array.from(dialogRef.current.querySelectorAll(
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
+        )).filter((element) => element.getClientRects().length);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
+      if (event.key === 'Escape' && onCloseRef.current) {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -59,7 +72,7 @@ function AccessibleModal({
         previousFocusRef.current.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

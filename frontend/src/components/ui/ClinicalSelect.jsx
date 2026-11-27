@@ -28,7 +28,7 @@ function ClinicalSelect({
   return (
     <div className={`space-y-1.5 ${className}`}>
       {label && (
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <label
             htmlFor={selectId}
             className="block text-sm font-semibold text-[#12304A]"
@@ -90,8 +90,11 @@ function ClinicalSelect({
         </div>
       </div>
 
-      {hint && !error && (
-        <p id={hintId} className="text-xs text-[#64748B] leading-relaxed">
+      {hint && (
+        <p
+          id={hintId}
+          className="text-[11px] sm:text-xs text-[#475569] leading-relaxed bg-[#F8FAFC] border-l-2 border-[#99F6E4] pl-2.5 py-1 rounded-r-lg"
+        >
           {hint}
         </p>
       )}

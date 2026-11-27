@@ -1,3 +1,5 @@
+import SectionLinks from './ui/SectionLinks';
+import EvidenceDetails from './ui/EvidenceDetails';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -660,6 +662,14 @@ function AwarenessSection() {
         </p>
       </AlertBanner>
 
+      <SectionLinks items={[
+          ['videos', 'Videos', 'ভিডিও'],
+          ['guides', 'Practical guides', 'দৈনন্দিন নির্দেশিকা'],
+          ['reference', 'Reference ranges', 'রেফারেন্স মান'],
+          ['sources', 'Sources', 'তথ্যসূত্র'],
+          ['questions', 'Screening questions', 'স্ক্রিনিং নিয়ে প্রশ্ন'],
+        ]} />
+
       {/* Page-Level Topic Filter Chips */}
       <div className="flex flex-wrap items-center gap-2.5">
         {[
@@ -688,7 +698,7 @@ function AwarenessSection() {
       {/* =================================================================== */}
       {/* UPGRADED SECTION: CATEGORIZED BANGLA & GLOBAL VIDEO LEARNING HUB    */}
       {/* =================================================================== */}
-      <ClinicalCard tone="teal">
+      <ClinicalCard id="videos" tone="teal">
         <div className="space-y-5">
           {/* Header + Stats */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
@@ -917,16 +927,24 @@ function AwarenessSection() {
                           {isBn ? video.descBn : video.descEn}
                         </p>
 
-                        {/* Key Learning Points */}
+                        {/* Key Learning Points under Action Disclosure */}
                         {takeaways?.length > 0 && (
-                          <ul className="mt-3 pt-2.5 border-t border-[#F1F5F9] space-y-1">
-                            {takeaways.map((pt, i) => (
-                              <li key={i} className="text-[11px] text-[#334155] flex items-start gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] shrink-0 mt-0.5" />
-                                <span>{pt}</span>
-                              </li>
-                            ))}
-                          </ul>
+                          <div className="mt-3 pt-2 border-t border-[#F1F5F9]">
+                            <EvidenceDetails
+                              tone="teal"
+                              badge={isBn ? `${takeaways.length}টি পয়েন্ট` : `${takeaways.length} points`}
+                              label={isBn ? 'মূল শিক্ষণীয় পয়েন্ট দেখুন' : 'View key learning takeaways'}
+                            >
+                              <ul className="space-y-1.5">
+                                {takeaways.map((pt, i) => (
+                                  <li key={i} className="text-xs text-[#334155] flex items-start gap-1.5 leading-relaxed">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] shrink-0 mt-0.5" />
+                                    <span>{pt}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </EvidenceDetails>
+                          </div>
                         )}
                       </div>
 
@@ -967,7 +985,7 @@ function AwarenessSection() {
       </ClinicalCard>
 
       {/* SECTION 2: BANGLADESH-RELEVANT EDUCATIONAL CARDS */}
-      <section className="space-y-5">
+      <section id="guides" className="space-y-5">
         <h2 className="text-xl font-bold text-[#12304A]">
           {isBn
             ? 'বাংলাদেশের প্রেক্ষাপটে দৈনন্দিন স্বাস্থ্য নির্দেশিকা'
@@ -1011,7 +1029,7 @@ function AwarenessSection() {
       </section>
 
       {/* SECTION 3: CLINICAL RISK REFERENCE CATEGORIES */}
-      <ClinicalCard tone="navy">
+      <ClinicalCard id="reference" tone="navy">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
             <div>
@@ -1150,7 +1168,7 @@ function AwarenessSection() {
       </ClinicalCard>
 
       {/* SECTION 4: TRUSTED HEALTH PORTALS */}
-      <ClinicalCard tone="navy">
+      <ClinicalCard id="sources" tone="navy">
         <div className="space-y-6">
           <div className="border-b border-[#E2E8F0] pb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1203,7 +1221,7 @@ function AwarenessSection() {
       </ClinicalCard>
 
       {/* SECTION 5: FAQ ACCORDION */}
-      <ClinicalCard>
+      <ClinicalCard id="questions">
         <div className="space-y-5">
           <div className="border-b border-[#E2E8F0] pb-4">
             <h2 className="text-xl font-bold text-[#12304A]">

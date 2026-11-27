@@ -1,0 +1,7 @@
+# Booking conflicts and availability consistency
+
+Four competing authenticated synthetic requests were synchronized against a fresh file-backed SQLite database. Three scenarios exercised two patients competing for one doctor, one patient competing for two doctors, and identical duplicate bookings. Each produced one HTTP 200 and three HTTP 409 responses before and after the correction. Both resource slot keys have unique constraints. A separately inserted off-grid appointment starting at 15:15 rejected overlap on both the doctor and patient sides. No database-locked errors occurred during these runs.
+
+The pre-change fixture also showed a doctor-blocked time as unavailable in the slot list while accepting a direct booking for that time (HTTP 200). The change checks the optional doctor time-block table before booking or applying an accepted change. The same case now returns 409. A blocked reschedule also returns 409 and leaves the original time occupied. The final fixture contains three race winners and one intentionally inserted legacy interval. No schema change was needed.
+
+These trials do not establish serializability of all scheduling operations. The unique keys cover identical grid starts. A concurrent administrative block insertion and an in-flight booking, cross-process reschedule races, database busy timeouts and sustained write contention were not characterized by this fixture. [Run the regression](booking_regression.py)

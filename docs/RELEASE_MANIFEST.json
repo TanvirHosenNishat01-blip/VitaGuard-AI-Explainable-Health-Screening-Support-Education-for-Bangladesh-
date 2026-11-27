@@ -1,0 +1,227 @@
+{
+  "project_name": "TriNexus | VitaGuard AI",
+  "project_category": "Explainable Screening-Support & Health-Education Research Workspace",
+  "proposed_version": "v1.0.0-research-demo",
+  "release_date": "2026-11-27",
+  "governance_status": "NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED",
+  "deployment_status": "LOCAL_RESEARCH_DEMONSTRATION_ONLY — NOT_DEPLOYED — NOT_CLINICALLY_VALIDATED",
+  "git_revision": {
+    "branch": "main",
+    "head_commit": "8c4e9747fd72d706405bb237ce6157ed608c0b3a",
+    "git_commit_created": false,
+    "git_tag_created": false,
+    "release_state_note": "Working tree contains uncommitted local engineering, UX, safety, and documentation changes that have not been committed or tagged into a Git release."
+  },
+  "working_tree_status": {
+    "existing_unrelated_modifications_preserved": true,
+    "modified_tracked_areas": [
+      "README.md",
+      "backend/app/**",
+      "backend/scripts/seed_presentation.py",
+      "backend/test_api.py",
+      "backend/tests/**",
+      "docs/governance/**",
+      "frontend/src/**",
+      "tests/test_api.py"
+    ],
+    "untracked_local_additions": [
+      "ML_Research/Advanced_Validation_Reliability/",
+      "ML_Research/Ethical_Model_Improvement/",
+      "ML_Research/Final_Round_Preparation/",
+      "ML_Research/ML_Engineering_Optimization/",
+      "ML_Research/Phase13_Final_Audit/",
+      "ML_Research/Phase14_Final_Statistical_Correction/",
+      "backend/app/services/pima_archive.py",
+      "backend/scripts/verify_demo_database.py",
+      "backend/tests/test_final_model_safety.py",
+      "docs/**",
+      "frontend/public/",
+      "frontend/src/components/ArchivedPima.jsx",
+      "frontend/src/components/DiaBDAgeEvidence.jsx",
+      "frontend/src/components/ui/EvidenceDetails.jsx",
+      "frontend/src/components/ui/LoadFeedback.jsx",
+      "frontend/src/components/ui/SectionLinks.jsx",
+      "frontend/src/data/",
+      "frontend/src/pages/HealthDevices.jsx",
+      "start-demo-presentation.bat"
+    ]
+  },
+  "frontend_build_status": {
+    "status": "PASS",
+    "bundler": "Vite 5.4.21",
+    "total_emitted_js_assets": 67,
+    "chunks_above_500_kB": 0,
+    "entry_bundle_size_kB": {
+      "before_code_splitting": 979.56,
+      "after_code_splitting": 240.47
+    },
+    "entry_bundle_gzip_kB": {
+      "before_code_splitting": 313.34,
+      "after_code_splitting_approx": 78.7,
+      "reduction_percent_approx": 74.88,
+      "interpretation_note": "Represents approximately 75% reduction in the main compressed entry bundle size via React.lazy route splitting; not a fourfold improvement in complete website loading speed."
+    },
+    "localization_parity": {
+      "i18n_js_english_keys": 262,
+      "i18n_js_bengali_keys": 262,
+      "legacy_locale_json_keys_each": 13,
+      "route_patterns_in_router": 38
+    }
+  },
+  "backend_verification_status": {
+    "status": "PASS",
+    "backend_unit_and_integration_tests_passed": 58,
+    "backend_suite_count": 8,
+    "live_http_smoke_entrypoints_passed": 2,
+    "slot_availability_optimization": {
+      "endpoint": "GET /api/appointments/slots",
+      "sql_statements_before": 50,
+      "sql_statements_after": 5,
+      "local_benchmark_median_ms_before": 25.03,
+      "local_benchmark_median_ms_after": 9.6,
+      "later_verification_median_ms": 7.9,
+      "release_verification_p50_ms": 5.41,
+      "scope_note": "Local synthetic SQLite fixture benchmark only; does not establish real-world production latency or multi-process capacity."
+    },
+    "concurrent_booking_protection": {
+      "status": "PASS",
+      "simultaneous_requests_per_scenario": 4,
+      "expected_statuses": [200, 409, 409, 409],
+      "scenarios_verified": [
+        "duplicate slot collision",
+        "doctor overlap collision",
+        "patient overlap collision",
+        "blocked-time booking rejection",
+        "blocked-time rescheduling rejection",
+        "general appointment without prior screening record"
+      ]
+    }
+  },
+  "research_verification_status": {
+    "status": "PASS",
+    "research_regression_tests_passed": 5,
+    "combined_backend_and_research_tests_passed": 63,
+    "offline_candidate_promotion_decision": "RETAIN_ALL_CANDIDATES_OFFLINE",
+    "reason": "Paired bootstrap 95% intervals for Average Precision change on development folds included zero (DiaBD: -0.0089 to +0.0236; Canonical Pima: -0.0368 to +0.0306; Cleveland: -0.0288 to +0.0028), and removing age in DiaBD increased false positives from 1,245 to 1,521."
+  },
+  "protected_artifact_integrity": {
+    "status": "PASS",
+    "authoritative_baseline_file": "ML_Research/Advanced_Validation_Reliability/protected.json",
+    "protected_files_total": 440,
+    "protected_files_matched": 440,
+    "protected_files_mismatched": 0,
+    "ml_artifact_baseline_file": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+    "ml_artifact_baseline_matched": 9,
+    "model_registry_file": "docs/governance/MODEL_REGISTRY.json",
+    "model_registry_entries_verified": 7
+  },
+  "model_artifact_hashes": {
+    "production_runtime_and_demo": {
+      "backend/app/ml_models/bd_diabetes.joblib": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+      "backend/app/ml_models/cardio_model.joblib": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+      "backend/app/ml_models/cardio_scaler.joblib": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+      "ML_Model/models/best_model.pkl": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+      "ML_Model/models/imputer.pkl": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+      "ML_Model/models/scaler.pkl": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+      "backend/app/services/bd_cvd_chart.py": "6571630535f80c508acfc7172981a5784db1e281a50738cc3b28d4563cfd5d7b"
+    },
+    "offline_research_candidates_not_loaded_by_api": {
+      "ML_Research/ML_Engineering_Optimization/results/diabd_offline.joblib": "9332d7b9ebc44bd3d0f6278da74ffeebedefd47aada5e7ab5c608fc82e0454a8",
+      "ML_Research/ML_Engineering_Optimization/results/pima_offline.joblib": "cad7f62e65857da35f92492ffcce75c554a5e2c5bdba85e8230e25a2b5bd512b",
+      "ML_Research/ML_Engineering_Optimization/results/cleveland_offline.joblib": "04f4a7b63bc21118c4c5e938ab45f7f7343f9e7fe50c3e8239018386658cb88e",
+      "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+      "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+      "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+      "ML_Research/Ethical_Model_Improvement/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d",
+      "ML_Research/Phase13_Final_Audit/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v2_audited.joblib": "5b5830999f678a838f78db6953b90ef5e834744b029ba844a84127cba3d03f82"
+    }
+  },
+  "dataset_integrity_status": {
+    "status": "PASS",
+    "redistribution_license_status": "NOT VERIFIED",
+    "datasets": {
+      "ML_Research/Phase06B/DiaBD/diabd_raw.csv": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+      "dataset/raw/diabetes.csv": "e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697",
+      "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": "698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72",
+      "dataset/raw/heart_cleveland_upload.csv": "386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f",
+      "ML_Model/evaluation/pabna_external.json": "313669b64d7f0a63824c01bb4d54b7c95e32feec8a5477f8cfa8d276a6b5cd84"
+    }
+  },
+  "current_database_integrity_status": {
+    "current_production_db_path": "backend/vitaguard.db",
+    "current_production_db_bytes": 364544,
+    "current_production_db_sha256": "14b7d540d7097146907265724924b88839e1ed0f75703dfb189429ca463b9cb8",
+    "current_baseline_verification": "PASS",
+    "historical_archived_snapshot_verification": {
+      "status": "BLOCKED",
+      "expected_historical_sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+      "candidates_searched": 11,
+      "reason": "Original archived snapshot file matching 48dede66... is unavailable on disk; current database matches the authoritative 440-file release baseline (14b7d540...)."
+    }
+  },
+  "current_pathway_restrictions": {
+    "bangladesh_diabd": {
+      "status": "EXPERIMENTAL_SCREENING_INDEX",
+      "endpoint": "POST /api/bangladesh/diabetes",
+      "cutoff": 0.51,
+      "explainability": "local_treeshap",
+      "persistence": "screen_only_not_saved_as_prediction_record"
+    },
+    "pima_diabetes": {
+      "status": "SYNTHETIC_DEMO_ONLY",
+      "active_demo_endpoint": "POST /api/research/pima/demo",
+      "retired_personal_endpoints": ["POST /api/predict", "POST /api/predict/diabetes"],
+      "retired_http_status": 410,
+      "retired_error_code": "PIMA_SYNTHETIC_ONLY",
+      "accepted_profiles": ["example_a", "example_b"],
+      "leakage_note": "Historical 87.66% accuracy claim is invalid due to outcome-conditioned missing insulin imputation."
+    },
+    "cleveland_cardiovascular": {
+      "status": "SYNTHETIC_DEMO_ONLY",
+      "active_demo_endpoint": "POST /api/research/cleveland/demo",
+      "retired_personal_endpoints": ["POST /api/predict/cardio"],
+      "retired_http_status": 410,
+      "retired_error_code": "CLEVELAND_SYNTHETIC_ONLY",
+      "accepted_profiles": ["example_a", "example_b"],
+      "explainability": "global_absolute_logistic_coefficients",
+      "cohort_note": "Historical 1984 catheterization referral cohort (297 rows); not general-population community screening (no target leakage claimed)."
+    },
+    "who_south_asia_cvd": {
+      "status": "DETERMINISTIC_PUBLISHED_CHART_LOOKUP",
+      "endpoint": "POST /api/bangladesh/cvd",
+      "supported_age_range": [40, 74],
+      "prior_heart_attack_or_stroke_excluded": true,
+      "verified_lookup_cells": 700
+    }
+  },
+  "known_limitations": [
+    "No pathway has been independently or prospectively clinically validated on an external Bangladesh patient cohort.",
+    "DiaBD sampling frame and site-level provenance cannot be verified from diabd_raw.csv because no site, union, or date column exists.",
+    "DiaBD locked-test precision at cutoff 0.51 is 11.59% (290 false positives vs 38 true positives, 27 false negatives).",
+    "Offline development-fold spline sensitivity in younger adults (aged <= 40) was 13/53 (24.5%) with age vs 26/53 without age (+276 false positives); active-model training OOF recall for ages 21-40 was 32.08%.",
+    "Historical Pima model suffers from confirmed outcome-conditioned insulin imputation leakage and is restricted to synthetic demonstrations.",
+    "Cleveland model was trained on 297 US catheterization referral patients and is restricted to synthetic demonstrations.",
+    "WHO South Asia chart is a deterministic table lookup for ages 40-74 without prior CVD, not a calibrated predictive model.",
+    "Blood network (/blood) is a labeled synthetic donor simulation, not a live blood bank.",
+    "Hospital directory (/hospitals) includes branches whose phone/address fields have not been independently verified.",
+    "Frontend npm run lint script is BLOCKED because the eslint binary is not installed in the offline node_modules tree."
+  ],
+  "outstanding_human_reviews": [
+    "Manual assistive-technology testing with a human screen-reader user (NVDA / VoiceOver) in English and Bengali.",
+    "Qualified Bengali healthcare professional review of clinical wording, reading level, and legacy reference-range labels.",
+    "Independent biostatistical and clinical review of referral thresholds and age-stratified DiaBD sensitivity.",
+    "Data-custodian legal review of redistribution rights for DS-01, DS-04, DS-05, DS-06, derived model pickles, and WHO chart cells.",
+    "Formal BMRC / DGHS / IRB ethics review before any real-patient study or recruitment."
+  ],
+  "publication_restrictions": {
+    "public_github_push_authorized": false,
+    "local_files_never_to_publish": [
+      "backend/.env",
+      "backend/vitaguard.db",
+      "backend/presentation/vitaguard_presentation.db",
+      "backend/presentation/*.bak",
+      "backend/presentation/DEMO_CREDENTIALS.local.txt"
+    ],
+    "dataset_and_model_redistribution_status": "NOT VERIFIED — requires custodian license verification prior to public redistribution."
+  }
+}

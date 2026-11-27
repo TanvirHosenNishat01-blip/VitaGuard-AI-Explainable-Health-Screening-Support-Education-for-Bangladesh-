@@ -1,5 +1,7 @@
 # Retention and deletion
 
+The Pima demonstration accepts only an invented profile identifier. It creates no consent event, patient record or appointment. Earlier Pima rows remain subject to the existing access, export and deletion policies.
+
 **Governance:** NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED
 
 This describes the local application behavior. It is not a promise of complete erasure, and it is not hospital ethics approval.

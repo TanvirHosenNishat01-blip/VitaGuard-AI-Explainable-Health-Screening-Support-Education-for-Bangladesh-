@@ -1,0 +1,30 @@
+{
+  "protected_files": 391,
+  "changed": [],
+  "database_sha256": "14b7d540d7097146907265724924b88839e1ed0f75703dfb189429ca463b9cb8",
+  "replay": {
+    "cleveland": {
+      "artifact_identical": true,
+      "pooled_metrics_identical": true
+    },
+    "diabd": {
+      "artifact_identical": true,
+      "pooled_metrics_identical": true
+    },
+    "pima": {
+      "artifact_identical": true,
+      "pooled_metrics_identical": true
+    }
+  },
+  "browser": {
+    "route_language_pairs": 76,
+    "exceptions": [],
+    "flagged_routes": [],
+    "workflow_http": {
+      "diabd-http": 200,
+      "who-cvd-http": 200,
+      "pima-http": 200,
+      "cardio-http": 200
+    }
+  }
+}

@@ -303,6 +303,7 @@ function BloodNetwork() {
     <PageContainer className="space-y-6 py-8">
       {/* 1. HERO & SIMULATION GOVERNANCE CARD */}
       <ClinicalCard
+        headingAs="h1"
         tone="critical"
         icon={Droplets}
         title={isBn ? 'ব্লাড নেটওয়ার্ক ও ট্রান্সফিউশন সচেতনতা (সিমুলেশন)' : 'Simulated Blood Coordination & Transfusion Literacy'}
@@ -391,6 +392,7 @@ function BloodNetwork() {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
                   active

@@ -4,7 +4,7 @@ import { renderIcon } from './renderIcon';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-[#0D9488] hover:bg-[#0F766E] active:bg-[#115E59] text-white border border-transparent shadow-clinical-xs',
+    'bg-[#0F766E] hover:bg-[#115E59] active:bg-[#134E4A] text-white border border-transparent shadow-clinical-xs',
   navy:
     'bg-[#12304A] hover:bg-[#1E4668] active:bg-[#0B1F31] text-white border border-transparent shadow-clinical-xs',
   secondary:

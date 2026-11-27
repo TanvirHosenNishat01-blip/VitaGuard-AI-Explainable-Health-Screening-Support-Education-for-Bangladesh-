@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Activity,
@@ -27,6 +27,7 @@ import MedicalButton from '../components/ui/MedicalButton';
 import AlertBanner from '../components/ui/AlertBanner';
 import ClinicalInput from '../components/ui/ClinicalInput';
 import ClinicalSelect from '../components/ui/ClinicalSelect';
+import EvidenceDetails from '../components/ui/EvidenceDetails';
 
 const FAVORITES = 'vitaguard-hospital-favorites';
 const COMPARE = 'vitaguard-hospital-compare';
@@ -132,11 +133,13 @@ function Hospitals() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState('cards'); // 'cards' | 'by_city' | 'by_network'
-  const [copiedId, setCopiedId] = useState(null);
+  const [copyResult, setCopyResult] = useState(null);
   const [favorites, setFavorites] = useState(() => readIds(FAVORITES));
   const [compare, setCompare] = useState(() => readIds(COMPARE));
 
+  const latestRequest = useRef(0);
   const load = async (nextFilters, nextQuery) => {
+    const request = ++latestRequest.current;
     setLoading(true);
     setError('');
     try {
@@ -153,6 +156,7 @@ function Hospitals() {
           },
         }),
       ]);
+      if (request !== latestRequest.current) return;
       const fetched = list.data.hospitals || [];
       setRows(fetched);
       setMeta(list.data);
@@ -162,9 +166,10 @@ function Hospitals() {
         setAllRowsCache(fetched);
       }
     } catch (err) {
+      if (request !== latestRequest.current) return;
       setError(getApiError(err, isBn ? 'হাসপাতালের তালিকা লোড করা যায়নি।' : 'The hospital directory did not load.'));
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
@@ -224,13 +229,14 @@ function Hospitals() {
     localStorage.setItem(key, JSON.stringify(next));
   };
 
-  const copyContact = (row) => {
+  const copyContact = async (row) => {
     const text = `${row.hospital_name} (${row.branch_name})\nAddress: ${row.address}\nPhone: ${row.phone}`;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyResult({ id: row.id, success: true });
+    } catch {
+      setCopyResult({ id: row.id, success: false });
     }
-    setCopiedId(row.id);
-    setTimeout(() => setCopiedId(null), 1800);
   };
 
   const lookupPool = allRowsCache.length > 0 ? allRowsCache : rows;
@@ -273,6 +279,7 @@ function Hospitals() {
     <PageContainer className="space-y-6 py-8">
       {/* 1. HEADER & MULTI-BRANCH SEARCH CONSOLE */}
       <ClinicalCard
+        headingAs="h1"
         tone="teal"
         icon={Building2}
         title={isBn ? 'বাংলাদেশ হাসপাতাল ও সকল শাখা ডিরেক্টরি' : 'Bangladesh Hospital & Multi-Branch Directory'}
@@ -299,7 +306,7 @@ function Hospitals() {
             <p className="text-xs text-[#64748B]">{isBn ? 'সকল বিভাগ অন্তর্ভুক্ত' : 'All Divisions Covered'}</p>
           </div>
           <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
-            <p className="text-lg font-bold text-[#12304A] tabular-nums">{meta?.multi_branch_networks?.length || 9}</p>
+            <p className="text-lg font-bold text-[#12304A] tabular-nums">{meta?.multi_branch_networks?.length ?? '—'}</p>
             <p className="text-xs text-[#64748B]">{isBn ? 'মাল্টি-ব্রাঞ্চ নেটওয়ার্ক' : 'Multi-Branch Networks'}</p>
           </div>
           <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
@@ -395,105 +402,119 @@ function Hospitals() {
           </div>
         )}
 
-        {/* Multi-Branch Network Quick Selector */}
-        {(meta?.multi_branch_networks || []).length > 0 && (
-          <div className="mt-3 pt-3 border-t border-[#E2E8F0]">
-            <p className="text-xs font-bold text-[#12304A] mb-2">
-              {isBn ? 'চেইন হাসপাতালের সকল শাখা এক ক্লিকে দেখুন:' : 'Explore Multi-Branch Hospital Networks:'}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {meta.multi_branch_networks.map((net) => {
-                const active = filters.network === net.network_name;
-                return (
-                  <button
-                    key={net.network_name}
-                    type="button"
-                    onClick={() =>
-                      applyFilters(
-                        {
-                          ...filters,
-                          network: active ? '' : net.network_name,
-                          hospital: '',
-                          branch: '',
-                        },
-                        query,
-                      )
-                    }
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
-                      active
-                        ? 'bg-[#12304A] text-white border-[#12304A]'
-                        : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#0D9488]'
-                    }`}
-                  >
-                    {net.network_name} ({net.count} {isBn ? 'শাখা' : 'branches'})
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Full Cascading Filter Form */}
+        {/* Primary Search Bar + Advanced Cascading Filter Drawer */}
         <form
-          className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
+          className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
             load(filters, query);
           }}
         >
-          <ClinicalInput
-            label={isBn ? 'নাম, এলাকা বা হটলাইন' : 'Name, Area, or Hotline'}
-            placeholder={isBn ? 'যেমন: Square, 10616, উত্তরা, ধানমন্ডি...' : 'e.g., Square, 10616, Uttara, Dhanmondi...'}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <ClinicalSelect label={isBn ? 'বিভাগ' : 'Division'} value={filters.division} onChange={(e) => change('division', e.target.value)}>
-            <option value="">{isBn ? 'সব বিভাগ (৮টি)' : 'All Divisions (8)'}</option>
-            {options.divisions.map((item) => (
-              <option key={item} value={item}>{isBn ? DIVISION_BN[item] || item : item}</option>
-            ))}
-          </ClinicalSelect>
-          <ClinicalSelect label={isBn ? 'জেলা / শহর' : 'City / District'} value={filters.district} onChange={(e) => change('district', e.target.value)}>
-            <option value="">{isBn ? 'সব জেলা' : 'All Districts'}</option>
-            {options.districts.map((item) => (
-              <option key={item} value={item}>{isBn ? DISTRICT_BN[item] || item : item}</option>
-            ))}
-          </ClinicalSelect>
-          <ClinicalSelect label={isBn ? 'থানা' : 'Thana'} value={filters.thana} onChange={(e) => change('thana', e.target.value)}>
-            <option value="">{isBn ? 'সব থানা' : 'All Thanas'}</option>
-            {(options.thanas || []).map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </ClinicalSelect>
-          <ClinicalSelect label={isBn ? 'এলাকা / জোন' : 'Area / Neighborhood'} value={filters.area} onChange={(e) => change('area', e.target.value)}>
-            <option value="">{isBn ? 'সব এলাকা' : 'All Areas'}</option>
-            {(options.areas || []).map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </ClinicalSelect>
-          <ClinicalSelect label={isBn ? 'হাসপাতাল নেটওয়ার্ক' : 'Hospital / Network'} value={filters.network} onChange={(e) => change('network', e.target.value)}>
-            <option value="">{isBn ? 'সব নেটওয়ার্ক' : 'All Networks'}</option>
-            {(options.networks || []).map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </ClinicalSelect>
-          <ClinicalSelect label={isBn ? 'চিকিৎসা বিশেষত্ব' : 'Clinical Specialty'} value={filters.specialty} onChange={(e) => change('specialty', e.target.value)}>
-            <option value="">{isBn ? 'সব বিভাগ' : 'All Specialties'}</option>
-            {(options.specialties || []).map((item) => (
-              <option key={item} value={item}>{specLabel(item)}</option>
-            ))}
-          </ClinicalSelect>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <MedicalButton type="submit" leftIcon={<Search className="w-4 h-4" />}>
-              {isBn ? 'খুঁজুন' : 'Search'}
-            </MedicalButton>
-            {hasActiveFilter && (
-              <MedicalButton type="button" variant="outline" onClick={resetAll} leftIcon={<RotateCcw className="w-3.5 h-3.5" />}>
-                {isBn ? 'রিসেট' : 'Reset'}
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
+            <ClinicalInput
+              label={isBn ? 'নাম, এলাকা বা হটলাইন দিয়ে দ্রুত খুঁজুন' : 'Quick Search by Name, Area, or Hotline'}
+              placeholder={isBn ? 'যেমন: Square, 10616, উত্তরা, ধানমন্ডি...' : 'e.g., Square, 10616, Uttara, Dhanmondi...'}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <MedicalButton type="submit" leftIcon={<Search className="w-4 h-4" />}>
+                {isBn ? 'খুঁজুন' : 'Search'}
               </MedicalButton>
-            )}
+              {hasActiveFilter && (
+                <MedicalButton type="button" variant="outline" onClick={resetAll} leftIcon={<RotateCcw className="w-3.5 h-3.5" />}>
+                  {isBn ? 'রিসেট' : 'Reset'}
+                </MedicalButton>
+              )}
+            </div>
           </div>
+
+          <EvidenceDetails
+            tone="teal"
+            defaultOpen={Boolean(filters.division || filters.thana || filters.area || filters.network || filters.specialty)}
+            badge={isBn ? 'উন্নত ফিল্টার' : 'Advanced Filters'}
+            label={
+              isBn
+                ? 'বিভাগ, জেলা, থানা, চেইন নেটওয়ার্ক ও বিশেষত্ব অনুযায়ী উন্নত ফিল্টার খুলুন'
+                : 'Open advanced filters by Division, District, Thana, Chain Network & Specialty'
+            }
+          >
+            {(meta?.multi_branch_networks || []).length > 0 && (
+              <div className="pb-3 border-b border-[#E2E8F0]">
+                <p className="text-xs font-bold text-[#12304A] mb-2">
+                  {isBn ? 'চেইন হাসপাতালের সকল শাখা এক ক্লিকে দেখুন:' : 'Explore Multi-Branch Hospital Networks:'}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {meta.multi_branch_networks.map((net) => {
+                    const active = filters.network === net.network_name;
+                    return (
+                      <button
+                        key={net.network_name}
+                        type="button"
+                        onClick={() =>
+                          applyFilters(
+                            {
+                              ...filters,
+                              network: active ? '' : net.network_name,
+                              hospital: '',
+                              branch: '',
+                            },
+                            query,
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                          active
+                            ? 'bg-[#12304A] text-white border-[#12304A]'
+                            : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#0D9488]'
+                        }`}
+                      >
+                        {net.network_name} ({net.count} {isBn ? 'শাখা' : 'branches'})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+              <ClinicalSelect label={isBn ? 'বিভাগ' : 'Division'} value={filters.division} onChange={(e) => change('division', e.target.value)}>
+                <option value="">{isBn ? 'সব বিভাগ (৮টি)' : 'All Divisions (8)'}</option>
+                {options.divisions.map((item) => (
+                  <option key={item} value={item}>{isBn ? DIVISION_BN[item] || item : item}</option>
+                ))}
+              </ClinicalSelect>
+              <ClinicalSelect label={isBn ? 'জেলা / শহর' : 'City / District'} value={filters.district} onChange={(e) => change('district', e.target.value)}>
+                <option value="">{isBn ? 'সব জেলা' : 'All Districts'}</option>
+                {options.districts.map((item) => (
+                  <option key={item} value={item}>{isBn ? DISTRICT_BN[item] || item : item}</option>
+                ))}
+              </ClinicalSelect>
+              <ClinicalSelect label={isBn ? 'থানা' : 'Thana'} value={filters.thana} onChange={(e) => change('thana', e.target.value)}>
+                <option value="">{isBn ? 'সব থানা' : 'All Thanas'}</option>
+                {(options.thanas || []).map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </ClinicalSelect>
+              <ClinicalSelect label={isBn ? 'এলাকা / জোন' : 'Area / Neighborhood'} value={filters.area} onChange={(e) => change('area', e.target.value)}>
+                <option value="">{isBn ? 'সব এলাকা' : 'All Areas'}</option>
+                {(options.areas || []).map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </ClinicalSelect>
+              <ClinicalSelect label={isBn ? 'হাসপাতাল নেটওয়ার্ক' : 'Hospital / Network'} value={filters.network} onChange={(e) => change('network', e.target.value)}>
+                <option value="">{isBn ? 'সব নেটওয়ার্ক' : 'All Networks'}</option>
+                {(options.networks || []).map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </ClinicalSelect>
+              <ClinicalSelect label={isBn ? 'চিকিৎসা বিশেষত্ব' : 'Clinical Specialty'} value={filters.specialty} onChange={(e) => change('specialty', e.target.value)}>
+                <option value="">{isBn ? 'সব বিভাগ' : 'All Specialties'}</option>
+                {(options.specialties || []).map((item) => (
+                  <option key={item} value={item}>{specLabel(item)}</option>
+                ))}
+              </ClinicalSelect>
+            </div>
+          </EvidenceDetails>
         </form>
 
         {/* Emergency Toggle + View Mode Switcher */}
@@ -759,9 +780,12 @@ function Hospitals() {
                           onClick={() => copyContact(row)}
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs bg-white text-[#475569] border border-[#CBD5E1] hover:text-[#12304A]"
                         >
-                          {copiedId === row.id ? <Check className="w-3 h-3 text-[#16A34A]" /> : <Copy className="w-3 h-3" />}
-                          {copiedId === row.id ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'কপি' : 'Copy')}
+                          {copyResult?.id === row.id && copyResult.success ? <Check className="w-3 h-3 text-[#16A34A]" /> : <Copy className="w-3 h-3" />}
+                          {copyResult?.id === row.id && copyResult.success ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'কপি' : 'Copy')}
                         </button>
+                        {copyResult?.id === row.id && !copyResult.success && (
+                          <span role="status" className="text-xs">{isBn ? 'কপি করা যায়নি। ঠিকানা নির্বাচন করে কপি করুন।' : 'Copy failed. Select the address to copy it manually.'}</span>
+                        )}
                       </div>
                     </div>
 

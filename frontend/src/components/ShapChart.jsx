@@ -1,6 +1,10 @@
+import { useLanguage } from '../context/LanguageContext';
+import EvidenceDetails from './ui/EvidenceDetails';
 import React from 'react';
 
-function ShapChart({ shapPayload, title }) {
+function ShapChart({ shapPayload, title, localContribution = false }) {
+  const { lang } = useLanguage();
+  const isBn = lang === 'bn';
   // Support both direct array and nested object with features or feature_importance property
   const features = Array.isArray(shapPayload)
     ? shapPayload
@@ -11,55 +15,57 @@ function ShapChart({ shapPayload, title }) {
       shapPayload?.importance ||
       [];
 
-  if (!features || !features.length) {
+  const rows = (Array.isArray(features) ? features : []).flatMap((item, index) => {
+    const value = item?.shap ?? item?.importance ?? item?.score ?? item?.value;
+    if (value == null || String(value).trim() === '' || !Number.isFinite(Number(value))) return [];
+    const name = item.feature || item.name || item.label || `${isBn ? 'ইনপুট' : 'Feature'} ${index + 1}`;
+    return [{ name, value: Number(value) }];
+  });
+  if (!rows.length) {
     return (
       <p className="text-xs text-[#64748B]">
-        Feature importance data is not available for this model yet.
+        {isBn ? 'এই ফলের জন্য ইনপুটের অবদানের তথ্য পাওয়া যায়নি।' : 'Feature weights are unavailable for this result.'}
       </p>
     );
   }
 
-  const signed = features.some((item) => item.signed || Number(item.shap) < 0);
-  const amount = (item) =>
-    Math.abs(Number(item.shap ?? item.importance ?? item.score ?? item.value) || 0);
-  const maxValue = Math.max(...features.map(amount), 0.0001);
-  const sourceLabel = signed ? 'SHAP' : 'Model feature importance';
+  const signed = localContribution;
+  const maxValue = Math.max(...rows.map((row) => Math.abs(row.value)), 0.0001);
+  const sourceLabel = signed ? 'TreeSHAP' : (isBn ? 'মডেলে ইনপুটের গুরুত্ব' : 'Model feature importance');
 
   return (
     <div className="space-y-3" role="region" aria-label={title || sourceLabel}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold text-[#12304A] uppercase tracking-wider">
           {title || sourceLabel}
         </p>
         {signed && (
           <div className="flex items-center gap-3 text-[11px] font-semibold">
             <span className="inline-flex items-center gap-1 text-[#B91C1C]">
-              <span aria-hidden="true">▲</span> +Risk
+              <span aria-hidden="true">▲</span> {isBn ? 'সূচক বাড়ায়' : 'Raises index'}
             </span>
             <span className="inline-flex items-center gap-1 text-[#0F766E]">
-              <span aria-hidden="true">▼</span> -Risk
+              <span aria-hidden="true">▼</span> {isBn ? 'সূচক কমায়' : 'Lowers index'}
             </span>
           </div>
         )}
       </div>
 
       <div className="space-y-2.5">
-        {features.map((item, idx) => {
-          const raw = Number(item.shap ?? item.importance ?? item.score ?? item.value) || 0;
-          const width = Math.max((Math.abs(raw) / maxValue) * 100, 4);
-          const featureName = item.feature || item.name || item.label || `Feature ${idx + 1}`;
+        {rows.map(({ name: featureName, value: raw }, idx) => {
+          const width = Math.abs(raw) / maxValue * 100;
           const isPositive = raw >= 0;
           const barClass = signed
             ? isPositive
               ? 'bg-[#DC2626]'
               : 'bg-[#0D9488]'
             : 'bg-[#12304A]';
-          const directionSymbol = signed ? (isPositive ? '▲ +' : '▼ ') : '';
+          const directionSymbol = signed && raw !== 0 ? (isPositive ? '▲ +' : '▼ ') : '';
 
           return (
             <div key={featureName + idx}>
               <div className="flex justify-between items-baseline text-xs text-[#12304A] mb-1 gap-2">
-                <span className="font-semibold truncate">{featureName}</span>
+                <span className="font-semibold break-words">{featureName}</span>
                 <span
                   className={`font-mono tabular-nums font-semibold shrink-0 ${
                     signed
@@ -70,7 +76,7 @@ function ShapChart({ shapPayload, title }) {
                   }`}
                 >
                   {directionSymbol}
-                  {raw.toFixed(4)}
+                  {raw}
                 </span>
               </div>
               <div
@@ -87,28 +93,21 @@ function ShapChart({ shapPayload, title }) {
         })}
       </div>
 
-      {/* Screen Reader Accessible Table Fallback (WCAG 1.1.1 / 1.3.1) */}
-      <table className="sr-only">
-        <caption>{title || sourceLabel}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Feature</th>
-            <th scope="col">Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          {features.map((item, idx) => {
-            const raw = Number(item.shap ?? item.importance ?? item.score ?? item.value) || 0;
-            const featureName = item.feature || item.name || item.label || `Feature ${idx + 1}`;
-            return (
-              <tr key={`sr-${featureName}-${idx}`}>
-                <td>{featureName}</td>
-                <td>{raw.toFixed(4)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <EvidenceDetails label={isBn ? 'সারণিতে মানগুলো দেখুন' : 'Read the values in a table'}>
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">{title || sourceLabel}</caption>
+          <thead><tr>
+            <th scope="col">{isBn ? 'ইনপুট' : 'Feature'}</th>
+            <th scope="col">{isBn ? 'মান' : 'Value'}</th>
+          </tr></thead>
+          <tbody>{rows.map(({ name, value }, index) => (
+            <tr key={index} className="border-t border-slate-200">
+              <th scope="row" className="py-2 font-medium">{name}</th>
+              <td>{value}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </EvidenceDetails>
     </div>
   );
 }

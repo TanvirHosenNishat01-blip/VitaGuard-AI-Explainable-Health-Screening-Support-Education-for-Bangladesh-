@@ -1,0 +1,125 @@
+{
+  "phase_a_security": {
+    "status": "PASS",
+    "elapsed_s": 16.37,
+    "exit_code": 0,
+    "case_count": 14
+  },
+  "phase_b_privacy": {
+    "status": "PASS",
+    "elapsed_s": 10.51,
+    "exit_code": 0,
+    "case_count": 6
+  },
+  "phase_c_platform": {
+    "status": "PASS",
+    "elapsed_s": 9.84,
+    "exit_code": 0,
+    "case_count": 8
+  },
+  "phase_d_coordination": {
+    "status": "PASS",
+    "elapsed_s": 9.97,
+    "exit_code": 0,
+    "case_count": 5
+  },
+  "phase_f_readiness": {
+    "status": "PASS",
+    "elapsed_s": 9.52,
+    "exit_code": 0,
+    "case_count": 4
+  },
+  "phase_g_ecosystem": {
+    "status": "PASS",
+    "elapsed_s": 5.46,
+    "exit_code": 0,
+    "case_count": 4
+  },
+  "prior_research": {
+    "status": "PASS",
+    "elapsed_s": 4.02,
+    "exit_code": 0,
+    "case_count": 5
+  },
+  "protected_and_equivalence": {
+    "status": "PASS",
+    "elapsed_s": 2.71,
+    "exit_code": 0,
+    "verified_historical_hashes": 440
+  },
+  "slot_statements": {
+    "status": "PASS",
+    "elapsed_s": 5.24,
+    "exit_code": 0,
+    "samples": 100,
+    "queries_min": 5,
+    "queries_max": 5,
+    "p50_ms": 7.899749999978667,
+    "p95_ms": 13.278630000286284,
+    "p99_ms": 14.634003999608652
+  },
+  "phase_e_intelligence": {
+    "status": "PASS",
+    "elapsed_s": 7.68,
+    "exit_code": 0,
+    "case_count": 8
+  },
+  "model_safety_and_concurrent_booking": {
+    "status": "PASS",
+    "elapsed_s": 5.22,
+    "exit_code": 0,
+    "case_count": 7
+  },
+  "live_api_smoke_entrypoints": {
+    "status": "PASS",
+    "elapsed_s": 5.08,
+    "exit_code": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "route_language_pairs": 76,
+    "authenticated_role_language_views": 18,
+    "viewport_widths_px": [
+      320,
+      360,
+      390,
+      414,
+      768,
+      1024,
+      1280,
+      1440,
+      1920
+    ],
+    "runtime_exceptions": 0,
+    "overflow_cases": 0,
+    "checked_actions": {
+      "demo-en-explained": true,
+      "demo-en-personal-inputs": 0,
+      "demo-en-http": 200,
+      "demo-en-announced": true,
+      "demo-en-details": true,
+      "demo-bn-explained": true,
+      "demo-bn-personal-inputs": 0,
+      "demo-bn-http": 200,
+      "demo-bn-announced": true,
+      "demo-bn-details": true,
+      "disclosureKeyboard": true,
+      "drawerEscape": true,
+      "diabd-http": 200,
+      "who-cvd-http": 200,
+      "cardio-http": 200,
+      "priorExcluded": true
+    }
+  },
+  "frontend_production_build": {
+    "status": "PASS",
+    "warning": "Vite bundle exceeds default chunk warning threshold."
+  },
+  "archived_presentation_checks": {
+    "diabd_threshold_display": "PASS",
+    "production_database_against_old_digest": "FAIL",
+    "reason": "Archived test pins 48dede66...; the baseline immediately before this phase and the final digest both equal 14b7d540...",
+    "superseded_editable_pima_presets": "NOT APPLICABLE",
+    "presentation_reseeding": "NOT RUN"
+  }
+}

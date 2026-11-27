@@ -1,0 +1,26 @@
+{
+  "executed_at_utc": "2026-11-26T10:18:32.188091+00:00",
+  "pre_protection_check": {
+    "verified_at_utc": "2026-11-26T10:17:18.690786+00:00",
+    "ml_artifact_baseline_sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+    "protected_artifacts_verified": 9,
+    "vitaguard_db_bytes": 360448,
+    "all_intact": true
+  },
+  "experiment_a_diabd_completed": true,
+  "experiment_b_steps_2018_status": "BLOCKED_PENDING_AUTHORIZED_WHO_NCD_MICRODATA_ACCESS",
+  "experiment_c_bdhs_2022_status": "BLOCKED_PENDING_AUTHORIZED_DHS_PROGRAM_ACCESS",
+  "experiment_d_pooled_status": "DEFERRED_UNTIL_EXPERIMENTS_B_AND_C_COMPLETED",
+  "harmonized_7f_research_artifact": {
+    "filename": "d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib",
+    "bytes": 1161689,
+    "sha256": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d"
+  },
+  "post_protection_check": {
+    "verified_at_utc": "2026-11-26T10:18:32.193946+00:00",
+    "ml_artifact_baseline_sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+    "protected_artifacts_verified": 9,
+    "vitaguard_db_bytes": 360448,
+    "all_intact": true
+  }
+}

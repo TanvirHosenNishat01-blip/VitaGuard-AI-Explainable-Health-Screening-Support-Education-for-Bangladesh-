@@ -34,6 +34,7 @@ function Register() {
   // Role State: 'patient' | 'doctor'
   const [role, setRole] = useState('patient');
   const { lang, setLang, t } = useLanguage();
+  const isBn = lang === 'bn';
   const [district, setDistrict] = useState('Dhaka');
   const [bloodGroup, setBloodGroup] = useState('');
   const [isDonor, setIsDonor] = useState(false);
@@ -182,7 +183,7 @@ function Register() {
     <div className="min-h-screen bg-[#f4f7fa] flex flex-col justify-between font-sans text-slate-800">
       {/* Top Navbar */}
       {/* Main Container */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
           
           {/* Left Side: Graphic & Branding (Changes slightly based on role) */}
@@ -306,8 +307,8 @@ function Register() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1.5">Email</label>
-                <input
+                <label htmlFor="register-email" className="block text-[11px] font-bold text-slate-700 mb-1.5">{isBn ? 'ইমেইল' : 'Email'}</label>
+                <input id="register-email" autoComplete="email"
                   type="email"
                   required
                   value={email}
@@ -320,10 +321,10 @@ function Register() {
 
               {/* Full Name */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1.5">
-                  {role === 'doctor' ? 'Doctor Full Name' : 'Full Name'}
+                <label htmlFor="register-fullName" className="block text-[11px] font-bold text-slate-700 mb-1.5">
+                  {role === 'doctor' ? (isBn ? 'চিকিৎসকের পুরো নাম' : 'Doctor full name') : (isBn ? 'পুরো নাম' : 'Full name')}
                 </label>
-                <input
+                <input id="register-fullName" autoComplete="name"
                   type="text"
                   required
                   value={fullName}
@@ -336,8 +337,8 @@ function Register() {
               {!googleCredential && (<>
               {/* Username */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1.5">Username</label>
-                <input
+                <label htmlFor="register-username" className="block text-[11px] font-bold text-slate-700 mb-1.5">{isBn ? 'ইউজারনেম' : 'Username'}</label>
+                <input id="register-username" autoComplete="username"
                   type="text"
                   required
                   value={username}
@@ -346,18 +347,18 @@ function Register() {
                   className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-medium text-slate-800 transition-shadow placeholder:text-slate-400"
                 />
                 <div className="grid grid-cols-2 gap-2 mt-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <CheckItem isValid={usernameChecks.length} text="5–32 characters" />
-                  <CheckItem isValid={usernameChecks.startsWithLetter} text="Starts with a letter" />
-                  <CheckItem isValid={usernameChecks.charset} text="Lowercase, numbers, underscore" />
-                  <CheckItem isValid={usernameChecks.hasNumber} text="At least one number" />
+                  <CheckItem isValid={usernameChecks.length} text={isBn ? '৫–৩২ অক্ষর' : '5–32 characters'} />
+                  <CheckItem isValid={usernameChecks.startsWithLetter} text={isBn ? 'অক্ষর দিয়ে শুরু' : 'Starts with a letter'} />
+                  <CheckItem isValid={usernameChecks.charset} text={isBn ? 'ছোট হাতের অক্ষর, সংখ্যা, আন্ডারস্কোর' : 'Lowercase, numbers, underscore'} />
+                  <CheckItem isValid={usernameChecks.hasNumber} text={isBn ? 'অন্তত একটি সংখ্যা' : 'At least one number'} />
                 </div>
               </div>
 
               {/* Password */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1.5">Password</label>
+                <label htmlFor="register-password" className="block text-[11px] font-bold text-slate-700 mb-1.5">{isBn ? 'পাসওয়ার্ড' : 'Password'}</label>
                 <div className="relative">
-                  <input
+                  <input id="register-password" autoComplete="new-password"
                     type={showPassword ? "text" : "password"}
                     required
                     value={password}
@@ -367,6 +368,8 @@ function Register() {
                   />
                   <button
                     type="button"
+                    aria-label={isBn ? 'পাসওয়ার্ড দেখান' : 'Show password'}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
@@ -376,20 +379,20 @@ function Register() {
                 
                 {/* Password Checklist Grid */}
                 <div className="grid grid-cols-2 gap-2 mt-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <CheckItem isValid={passwordChecks.length} text="12–128 characters" />
-                  <CheckItem isValid={passwordChecks.upper} text="One uppercase letter" />
-                  <CheckItem isValid={passwordChecks.lower} text="One lowercase letter" />
-                  <CheckItem isValid={passwordChecks.number} text="One number" />
-                  <CheckItem isValid={passwordChecks.special} text="One special character" />
-                  <CheckItem isValid={passwordChecks.notUsername} text="Does not contain username or email name" />
+                  <CheckItem isValid={passwordChecks.length} text={isBn ? '১২–১২৮ অক্ষর' : '12–128 characters'} />
+                  <CheckItem isValid={passwordChecks.upper} text={isBn ? 'একটি বড় হাতের অক্ষর' : 'One uppercase letter'} />
+                  <CheckItem isValid={passwordChecks.lower} text={isBn ? 'একটি ছোট হাতের অক্ষর' : 'One lowercase letter'} />
+                  <CheckItem isValid={passwordChecks.number} text={isBn ? 'একটি সংখ্যা' : 'One number'} />
+                  <CheckItem isValid={passwordChecks.special} text={isBn ? 'একটি বিশেষ চিহ্ন' : 'One special character'} />
+                  <CheckItem isValid={passwordChecks.notUsername} text={isBn ? 'ইউজারনেম বা ইমেইলের নাম নেই' : 'Does not contain username or email name'} />
                 </div>
               </div>
 
               {/* Confirm Password */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1.5">Confirm password</label>
+                <label htmlFor="register-confirmPassword" className="block text-[11px] font-bold text-slate-700 mb-1.5">{isBn ? 'পাসওয়ার্ড আবার লিখুন' : 'Confirm password'}</label>
                 <div className="relative">
-                  <input
+                  <input id="register-confirmPassword" autoComplete="new-password"
                     type={showConfirmPassword ? "text" : "password"}
                     required
                     value={confirmPassword}
@@ -403,6 +406,8 @@ function Register() {
                   />
                   <button
                     type="button"
+                    aria-label={isBn ? 'পাসওয়ার্ড দেখান' : 'Show password'}
+                    aria-pressed={showConfirmPassword}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
@@ -410,7 +415,7 @@ function Register() {
                   </button>
                 </div>
                 <div className="mt-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <CheckItem isValid={Boolean(passwordsMatch)} text="Passwords match" />
+                  <CheckItem isValid={Boolean(passwordsMatch)} text={isBn ? 'দুটি পাসওয়ার্ড মিলেছে' : 'Passwords match'} />
                 </div>
               </div>
               </>)}
@@ -466,7 +471,7 @@ function Register() {
           </div>
 
         </div>
-      </main>
+      </div>
 
       {/* Footer */}
       <footer className="w-full bg-white border-t border-slate-200/80 py-4 text-center text-[11px] text-slate-400 font-medium">

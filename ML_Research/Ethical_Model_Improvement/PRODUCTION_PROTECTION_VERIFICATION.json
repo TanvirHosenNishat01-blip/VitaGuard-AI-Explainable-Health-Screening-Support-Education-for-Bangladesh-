@@ -1,0 +1,252 @@
+{
+  "program": "VITAGUARD AI \u2014 RESEARCH VALIDATION, STATISTICAL CORRECTIONS & COMPETITION READINESS",
+  "production_boundary_mode": "STRICT_READ_ONLY_IMMUTABLE",
+  "pre_execution_verification": {
+    "timestamp_utc": "2026-11-26T09:44:04.009106+00:00",
+    "ml_artifact_baseline_json": {
+      "path": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+      "bytes": 1903,
+      "sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6"
+    },
+    "protected_ml_artifacts": [
+      {
+        "path": "backend/app/ml_models/bd_diabetes.joblib",
+        "group": "production_runtime",
+        "expected_sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "actual_sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "expected_bytes": 235255,
+        "actual_bytes": 235255,
+        "unchanged": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_model.joblib",
+        "group": "production_runtime",
+        "expected_sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "actual_sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "expected_bytes": 975,
+        "actual_bytes": 975,
+        "unchanged": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_scaler.joblib",
+        "group": "production_runtime",
+        "expected_sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "actual_sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "expected_bytes": 1231,
+        "actual_bytes": 1231,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Model/models/best_model.pkl",
+        "group": "production_runtime",
+        "expected_sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "actual_sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "expected_bytes": 243636,
+        "actual_bytes": 243636,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Model/models/imputer.pkl",
+        "group": "production_runtime",
+        "expected_sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "actual_sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "expected_bytes": 919,
+        "actual_bytes": 919,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Model/models/scaler.pkl",
+        "group": "production_runtime",
+        "expected_sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "actual_sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "expected_bytes": 1127,
+        "actual_bytes": 1127,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+        "group": "research_not_loaded_by_api",
+        "expected_sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "actual_sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "expected_bytes": 227960,
+        "actual_bytes": 227960,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+        "group": "research_not_loaded_by_api",
+        "expected_sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "actual_sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "expected_bytes": 24803,
+        "actual_bytes": 24803,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+        "group": "research_not_loaded_by_api",
+        "expected_sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "actual_sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "expected_bytes": 4199,
+        "actual_bytes": 4199,
+        "unchanged": true
+      }
+    ],
+    "production_database": {
+      "path": "backend/vitaguard.db",
+      "expected_bytes": 360448,
+      "actual_bytes": 360448,
+      "expected_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "actual_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "unchanged": true
+    },
+    "source_datasets": {
+      "ML_Research/Phase06B/DiaBD/diabd_raw.csv": {
+        "bytes": 286998,
+        "sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+        "unchanged": true
+      },
+      "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": {
+        "bytes": 23873,
+        "sha256": "698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72",
+        "unchanged": true
+      },
+      "dataset/raw/diabetes.csv": {
+        "bytes": 25706,
+        "sha256": "e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697",
+        "unchanged": true
+      },
+      "dataset/raw/heart_cleveland_upload.csv": {
+        "bytes": 11106,
+        "sha256": "386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f",
+        "unchanged": true
+      }
+    },
+    "all_checks_passed": true
+  },
+  "post_execution_verification": {
+    "timestamp_utc": "2026-11-26T09:48:23.925432+00:00",
+    "ml_artifact_baseline_json": {
+      "path": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+      "bytes": 1903,
+      "sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6"
+    },
+    "protected_ml_artifacts": [
+      {
+        "path": "backend/app/ml_models/bd_diabetes.joblib",
+        "group": "production_runtime",
+        "expected_sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "actual_sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "expected_bytes": 235255,
+        "actual_bytes": 235255,
+        "unchanged": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_model.joblib",
+        "group": "production_runtime",
+        "expected_sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "actual_sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "expected_bytes": 975,
+        "actual_bytes": 975,
+        "unchanged": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_scaler.joblib",
+        "group": "production_runtime",
+        "expected_sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "actual_sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "expected_bytes": 1231,
+        "actual_bytes": 1231,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Model/models/best_model.pkl",
+        "group": "production_runtime",
+        "expected_sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "actual_sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "expected_bytes": 243636,
+        "actual_bytes": 243636,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Model/models/imputer.pkl",
+        "group": "production_runtime",
+        "expected_sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "actual_sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "expected_bytes": 919,
+        "actual_bytes": 919,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Model/models/scaler.pkl",
+        "group": "production_runtime",
+        "expected_sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "actual_sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "expected_bytes": 1127,
+        "actual_bytes": 1127,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+        "group": "research_not_loaded_by_api",
+        "expected_sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "actual_sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "expected_bytes": 227960,
+        "actual_bytes": 227960,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+        "group": "research_not_loaded_by_api",
+        "expected_sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "actual_sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "expected_bytes": 24803,
+        "actual_bytes": 24803,
+        "unchanged": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+        "group": "research_not_loaded_by_api",
+        "expected_sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "actual_sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "expected_bytes": 4199,
+        "actual_bytes": 4199,
+        "unchanged": true
+      }
+    ],
+    "production_database": {
+      "path": "backend/vitaguard.db",
+      "expected_bytes": 360448,
+      "actual_bytes": 360448,
+      "expected_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "actual_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "unchanged": true
+    },
+    "source_datasets": {
+      "ML_Research/Phase06B/DiaBD/diabd_raw.csv": {
+        "bytes": 286998,
+        "sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+        "unchanged": true
+      },
+      "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": {
+        "bytes": 23873,
+        "sha256": "698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72",
+        "unchanged": true
+      },
+      "dataset/raw/diabetes.csv": {
+        "bytes": 25706,
+        "sha256": "e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697",
+        "unchanged": true
+      },
+      "dataset/raw/heart_cleveland_upload.csv": {
+        "bytes": 11106,
+        "sha256": "386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f",
+        "unchanged": true
+      }
+    },
+    "all_checks_passed": true
+  },
+  "locked_test_touched_in_phase10": false,
+  "production_model_promoted": false,
+  "git_commit_or_push_performed": false,
+  "verification_status": "PASSED_100_PERCENT_BYTE_IDENTICAL"
+}

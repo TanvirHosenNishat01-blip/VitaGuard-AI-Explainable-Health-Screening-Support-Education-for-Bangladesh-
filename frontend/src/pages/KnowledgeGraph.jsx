@@ -67,6 +67,7 @@ function KnowledgeGraph() {
       </Link>
 
       <ClinicalCard
+        headingAs="h1"
         tone="teal"
         title={isBn ? 'ইন্টারেকটিভ প্রজেক্ট কনসেপ্ট ও গভর্নেন্স গ্রাফ' : 'Interactive Concept & Governance Graph'}
         subtitle={
@@ -88,7 +89,13 @@ function KnowledgeGraph() {
               <button
                 key={item}
                 type="button"
-                onClick={() => setKind(item)}
+                aria-pressed={kind === item}
+                onClick={() => {
+                  setKind(item);
+                  if (item !== 'all' && selected?.kind !== item) {
+                    setSelected(graph?.nodes?.find((node) => node.kind === item) || null);
+                  }
+                }}
                 className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   kind === item
                     ? 'bg-[#12304A] text-white border-[#12304A]'
@@ -154,7 +161,15 @@ function KnowledgeGraph() {
                 const palette = NODE_COLORS[node.kind] || NODE_COLORS.governance;
                 const isSelected = selected?.id === node.id;
                 return (
-                  <g key={node.id} onClick={() => setSelected(node)} className="cursor-pointer">
+                  <g key={node.id} role="button" tabIndex={0} aria-pressed={isSelected}
+                    aria-label={(isBn && node.label_bn) || node.label || node.id}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelected(node);
+                      }
+                    }}
+                    onClick={() => setSelected(node)} className="cursor-pointer">
                     <circle
                       cx={node.x}
                       cy={node.y}

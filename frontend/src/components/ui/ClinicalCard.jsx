@@ -21,10 +21,12 @@ const PADDING_CLASSES = {
 function ClinicalCard({
   title,
   subtitle,
+  headingAs: Heading = 'h3',
   icon: Icon = null,
   headerAction,
   footer,
   tone = 'default',
+  accent,
   padding = 'md',
   interactive = false,
   onClick,
@@ -34,7 +36,8 @@ function ClinicalCard({
   children,
   ...rest
 }) {
-  const toneClass = TONE_CLASSES[tone] || TONE_CLASSES.default;
+  const resolvedTone = tone !== 'default' ? tone : accent || 'default';
+  const toneClass = TONE_CLASSES[resolvedTone] || TONE_CLASSES.default;
   const padClass = PADDING_CLASSES[padding] ?? PADDING_CLASSES.md;
   const isClickable = interactive || typeof onClick === 'function';
 
@@ -75,9 +78,9 @@ function ClinicalCard({
             )}
             <div className="min-w-0">
               {title && (
-                <h3 className="text-base sm:text-lg font-bold text-[#12304A] leading-snug">
+                <Heading className="text-base sm:text-lg font-bold text-[#12304A] leading-snug">
                   {title}
-                </h3>
+                </Heading>
               )}
               {subtitle && (
                 <p className="text-xs sm:text-sm text-[#64748B] mt-0.5 leading-relaxed">

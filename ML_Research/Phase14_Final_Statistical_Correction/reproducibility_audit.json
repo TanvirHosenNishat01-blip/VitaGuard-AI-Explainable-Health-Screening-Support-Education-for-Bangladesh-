@@ -1,0 +1,769 @@
+{
+  "phase": "PHASE_14_FINAL_STATISTICAL_CORRECTION_VALIDATION_AND_RESEARCH_FREEZE",
+  "generated_at_utc": "2026-11-26T18:31:07.525782+00:00",
+  "final_status_classification": "PASS WITH LIMITATIONS",
+  "governance_status": "NOT SUBMITTED \u2014 NOT APPROVED \u2014 NO RECRUITMENT AUTHORIZED",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.14.4",
+    "numpy_version": "2.5.3",
+    "pandas_version": "3.0.5",
+    "scipy_version": "1.18.1",
+    "scikit_learn_version": "1.9.1",
+    "xgboost_version": "3.4.1",
+    "shap_version": "0.52.0",
+    "joblib_version": "1.6.0"
+  },
+  "git_state": {
+    "branch": "main",
+    "head_commit": "8c4e9747fd72d706405bb237ce6157ed608c0b3a",
+    "no_commit_push_reset_checkout_stage_executed": true,
+    "working_tree_short_status": [
+      "M backend/app/main.py",
+      " M backend/app/routes/appointments.py",
+      " M backend/app/routes/coordination.py",
+      " M backend/app/routes/dashboard.py",
+      " M backend/app/routes/evaluation.py",
+      " M backend/app/routes/notices.py",
+      " M backend/app/routes/prediction.py",
+      " M backend/tests/test_phase_c_platform.py",
+      " M backend/tests/test_phase_d_coordination.py",
+      " M backend/tests/test_phase_e_intelligence.py",
+      " M frontend/src/App.jsx",
+      " M frontend/src/components/Appointments.jsx",
+      " M frontend/src/components/CoordinationPanel.jsx",
+      " M frontend/src/components/Navbar.jsx",
+      " M frontend/src/components/NotificationCenter.jsx",
+      " M frontend/src/components/StoryModal.jsx",
+      " M frontend/src/i18n.js",
+      " M frontend/src/pages/AdminDashboard.jsx",
+      " M frontend/src/pages/Dashboard.jsx",
+      " M frontend/src/pages/DoctorDashboard.jsx",
+      " M frontend/src/pages/DoctorDirectory.jsx",
+      " M frontend/src/pages/ExplainCenter.jsx",
+      " M frontend/src/pages/FairnessDashboard.jsx",
+      " M frontend/src/pages/Messages.jsx",
+      " M frontend/src/pages/ModelEvaluation.jsx",
+      "?? ML_Research/Ethical_Model_Improvement/",
+      "?? ML_Research/Phase13_Final_Audit/",
+      "?? ML_Research/Phase14_Final_Statistical_Correction/",
+      "?? frontend/public/",
+      "?? frontend/src/data/",
+      "?? frontend/src/pages/HealthDevices.jsx"
+    ]
+  },
+  "seeds": {
+    "outer_train_test_split_seed": 42,
+    "repeated_stratified_kfold_5x5_seed": 42,
+    "inner_calibration_cv_seed_plus_300": "42 + 300 + outer_fold_idx (342 for standalone v2 artifact)",
+    "inner_calibration_cv_seed_plus_500": "42 + 500 + outer_fold_idx",
+    "bootstrap_resamples": 2000,
+    "bootstrap_rng": "np.random.default_rng(42)"
+  },
+  "pre_execution_immutability_snapshot": {
+    "stage": "PRE_EXECUTION",
+    "timestamp_utc": "2026-11-26T18:28:41.404114+00:00",
+    "ml_artifact_baseline_sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+    "protected_ml_artifacts_9_of_9_verified": true,
+    "protected_ml_artifacts": [
+      {
+        "path": "backend/app/ml_models/bd_diabetes.joblib",
+        "sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "bytes": 235255,
+        "verified": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_model.joblib",
+        "sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "bytes": 975,
+        "verified": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_scaler.joblib",
+        "sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "bytes": 1231,
+        "verified": true
+      },
+      {
+        "path": "ML_Model/models/best_model.pkl",
+        "sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "bytes": 243636,
+        "verified": true
+      },
+      {
+        "path": "ML_Model/models/imputer.pkl",
+        "sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "bytes": 919,
+        "verified": true
+      },
+      {
+        "path": "ML_Model/models/scaler.pkl",
+        "sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "bytes": 1127,
+        "verified": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+        "sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "bytes": 227960,
+        "verified": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+        "sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "bytes": 24803,
+        "verified": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+        "sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "bytes": 4199,
+        "verified": true
+      }
+    ],
+    "production_db": {
+      "path": "backend/vitaguard.db",
+      "sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+      "bytes": 364544,
+      "last_modified_utc": "2026-11-26T17:47:21.242549+00:00",
+      "phase13_historical_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "phase13_historical_bytes": 360448,
+      "note": "Between Phase 13 completion (2026-11-26T23:09:21+06:00) and Phase 14 start (2026-11-27T00:13:24+06:00), a live user session updated backend/vitaguard.db at 2026-11-26T23:47:21+06:00 (+4,096 bytes = 1 SQLite page). Pre- and post-Phase 14 hashes are verified byte-for-byte identical (48dede66... / 364,544 bytes).",
+      "verified": true
+    },
+    "phase11_v1_artifact": {
+      "path": "ML_Research/Ethical_Model_Improvement/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib",
+      "sha256": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d",
+      "bytes": 1161689,
+      "verified": true
+    },
+    "phase13_v2_audited_artifact": {
+      "path": "ML_Research/Phase13_Final_Audit/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v2_audited.joblib",
+      "sha256": "5b5830999f678a838f78db6953b90ef5e834744b029ba844a84127cba3d03f82",
+      "bytes": 1398848,
+      "verified": true
+    },
+    "diabd_raw_csv_sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a"
+  },
+  "post_execution_immutability_snapshot": {
+    "stage": "POST_EXECUTION",
+    "timestamp_utc": "2026-11-26T18:31:07.385033+00:00",
+    "ml_artifact_baseline_sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+    "protected_ml_artifacts_9_of_9_verified": true,
+    "protected_ml_artifacts": [
+      {
+        "path": "backend/app/ml_models/bd_diabetes.joblib",
+        "sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "bytes": 235255,
+        "verified": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_model.joblib",
+        "sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "bytes": 975,
+        "verified": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_scaler.joblib",
+        "sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "bytes": 1231,
+        "verified": true
+      },
+      {
+        "path": "ML_Model/models/best_model.pkl",
+        "sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "bytes": 243636,
+        "verified": true
+      },
+      {
+        "path": "ML_Model/models/imputer.pkl",
+        "sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "bytes": 919,
+        "verified": true
+      },
+      {
+        "path": "ML_Model/models/scaler.pkl",
+        "sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "bytes": 1127,
+        "verified": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+        "sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "bytes": 227960,
+        "verified": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+        "sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "bytes": 24803,
+        "verified": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+        "sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "bytes": 4199,
+        "verified": true
+      }
+    ],
+    "production_db": {
+      "path": "backend/vitaguard.db",
+      "sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+      "bytes": 364544,
+      "last_modified_utc": "2026-11-26T17:47:21.242549+00:00",
+      "phase13_historical_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "phase13_historical_bytes": 360448,
+      "note": "Between Phase 13 completion (2026-11-26T23:09:21+06:00) and Phase 14 start (2026-11-27T00:13:24+06:00), a live user session updated backend/vitaguard.db at 2026-11-26T23:47:21+06:00 (+4,096 bytes = 1 SQLite page). Pre- and post-Phase 14 hashes are verified byte-for-byte identical (48dede66... / 364,544 bytes).",
+      "verified": true
+    },
+    "phase11_v1_artifact": {
+      "path": "ML_Research/Ethical_Model_Improvement/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib",
+      "sha256": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d",
+      "bytes": 1161689,
+      "verified": true
+    },
+    "phase13_v2_audited_artifact": {
+      "path": "ML_Research/Phase13_Final_Audit/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v2_audited.joblib",
+      "sha256": "5b5830999f678a838f78db6953b90ef5e834744b029ba844a84127cba3d03f82",
+      "bytes": 1398848,
+      "verified": true
+    },
+    "diabd_raw_csv_sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a"
+  },
+  "audit_a_ece_summary": {
+    "d1_7f_5x5_oof_equal_width_10bin": {
+      "model_configuration": "D1_7F_Harmonized_XGB (5x5 OOF, Seed +300)",
+      "ece_variant": "10-Bin Equal-Width [0.0, 1.0]",
+      "phase13_reported_point_estimate": 0.0005,
+      "recomputed_exact_point_estimate": 0.0005,
+      "recomputed_rounded_4dp": 0.0005,
+      "phase13_reported_ci95": "[0.001, 0.0096]",
+      "recomputed_bootstrap_ci95_low": 0.00098,
+      "recomputed_bootstrap_ci95_high": 0.009569,
+      "recomputed_bootstrap_ci95_rounded_4dp": "[0.001, 0.0096]",
+      "point_estimate_and_ci_used_identical_estimator_and_data": true,
+      "bootstrap_mean": 0.004516,
+      "bootstrap_median": 0.004288,
+      "bootstrap_sd": 0.002233,
+      "bootstrap_min": 0.000206,
+      "bootstrap_q25": 0.00287,
+      "bootstrap_q75": 0.005793,
+      "bootstrap_max": 0.013933,
+      "percentile_rank_of_point_estimate_in_bootstrap_pct": 0.4,
+      "point_estimate_inside_naive_percentile_ci95": false,
+      "theoretical_folded_normal_l1_noise_floor": 0.004466,
+      "estimated_bootstrap_upward_bias": 0.004016,
+      "n_total_bins": 10,
+      "n_non_empty_bins": 3,
+      "bin_counts_summary": "B1[0.0, 0.1):n=3213; B2[0.1, 0.2):n=870; B3[0.2, 0.3):n=12",
+      "estimator_specification": "10 equal-width bins on [0,1] via np.linspace(0,1,11); half-open [lo, hi) except bin 10 [0.9, 1.0]; empty bins receive weight 0; sample weight n_b/N; computed on pooled 5x5 OOF predictions (N=4095).",
+      "root_cause_of_discrepancy": "NON-REGULAR L1 FOLDED-NORMAL BOOTSTRAP BIAS (NOT A CODE OR DATA MISMATCH): Exact same estimator and N=4095 observations were used for both point estimate and bootstrap. Because nested Platt calibration achieves near-zero sample bin residuals (|y_bar_b - p_bar_b| ~ 0.0005), each bootstrap draw adds Binomial resampling noise sigma_b = sqrt(y_bar_b*(1-y_bar_b)/n_b) (~0.0035 in Bin 1, ~0.0207 in Bin 2), and the convex L1 absolute-value operator |y_bar*_b - p_bar*_b| folds all negative and positive resampling deviations onto (0, inf) with theoretical folded-normal expectation E[|Z|] = sqrt(2/pi)*sigma ~ 0.00447. Thus the bootstrap distribution is centered at the resampling noise floor (0.00452) rather than the sample point estimate (0.00050).",
+      "consistency_status": "RESOLVED_ROOT_CAUSE_IDENTIFIED__NAIVE_PERCENTILE_BOOTSTRAP_INVALID_FOR_NEAR_ZERO_L1_ECE__USE_BRIER_BSS_AND_COX_INTERCEPT_SLOPE_FOR_INFERENCE"
+    },
+    "d1_7f_5x5_oof_equal_width_bin_breakdown": [
+      {
+        "bin_index": 1,
+        "range": "[0.0, 0.1)",
+        "count": 3213,
+        "weight": 0.78462,
+        "mean_predicted": 0.043514,
+        "observed_prevalence": 0.043262,
+        "signed_diff_y_minus_p": -0.000253,
+        "abs_diff": 0.000253,
+        "weighted_abs_contribution": 0.000198,
+        "bootstrap_binomial_se": 0.003589,
+        "expected_folded_normal_abs_noise": 0.002864
+      },
+      {
+        "bin_index": 2,
+        "range": "[0.1, 0.2)",
+        "count": 870,
+        "weight": 0.21245,
+        "mean_predicted": 0.134795,
+        "observed_prevalence": 0.135632,
+        "signed_diff_y_minus_p": 0.000837,
+        "abs_diff": 0.000837,
+        "weighted_abs_contribution": 0.000178,
+        "bootstrap_binomial_se": 0.011608,
+        "expected_folded_normal_abs_noise": 0.009262
+      },
+      {
+        "bin_index": 3,
+        "range": "[0.2, 0.3)",
+        "count": 12,
+        "weight": 0.00293,
+        "mean_predicted": 0.208902,
+        "observed_prevalence": 0.166667,
+        "signed_diff_y_minus_p": -0.042236,
+        "abs_diff": 0.042236,
+        "weighted_abs_contribution": 0.000124,
+        "bootstrap_binomial_se": 0.107583,
+        "expected_folded_normal_abs_noise": 0.085839
+      },
+      {
+        "bin_index": 4,
+        "range": "[0.3, 0.4)",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      },
+      {
+        "bin_index": 5,
+        "range": "[0.4, 0.5)",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      },
+      {
+        "bin_index": 6,
+        "range": "[0.5, 0.6)",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      },
+      {
+        "bin_index": 7,
+        "range": "[0.6, 0.7)",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      },
+      {
+        "bin_index": 8,
+        "range": "[0.7, 0.8)",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      },
+      {
+        "bin_index": 9,
+        "range": "[0.8, 0.9)",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      },
+      {
+        "bin_index": 10,
+        "range": "[0.9, 1.0]",
+        "count": 0,
+        "weight": 0.0,
+        "mean_predicted": null,
+        "observed_prevalence": null,
+        "signed_diff_y_minus_p": null,
+        "abs_diff": null,
+        "weighted_abs_contribution": 0.0,
+        "bootstrap_binomial_se": null,
+        "expected_folded_normal_abs_noise": 0.0
+      }
+    ],
+    "d1_7f_5x5_oof_equal_freq_decile_10bin": {
+      "model_configuration": "D1_7F_Harmonized_XGB (5x5 OOF, Seed +300)",
+      "ece_variant": "10-Bin Equal-Frequency (Decile Quantiles)",
+      "phase13_reported_point_estimate": "N/A (New Phase 14 Diagnostic)",
+      "recomputed_exact_point_estimate": 0.008703,
+      "recomputed_rounded_4dp": 0.0087,
+      "phase13_reported_ci95": "N/A",
+      "recomputed_bootstrap_ci95_low": 0.007462,
+      "recomputed_bootstrap_ci95_high": 0.018767,
+      "recomputed_bootstrap_ci95_rounded_4dp": "[0.0075, 0.0188]",
+      "point_estimate_and_ci_used_identical_estimator_and_data": true,
+      "bootstrap_mean": 0.012589,
+      "bootstrap_median": 0.01242,
+      "bootstrap_sd": 0.002822,
+      "bootstrap_min": 0.00448,
+      "bootstrap_q25": 0.010602,
+      "bootstrap_q75": 0.014485,
+      "bootstrap_max": 0.024193,
+      "percentile_rank_of_point_estimate_in_bootstrap_pct": 7.65,
+      "point_estimate_inside_naive_percentile_ci95": true,
+      "theoretical_folded_normal_l1_noise_floor": 0.008793,
+      "estimated_bootstrap_upward_bias": 0.003887,
+      "n_total_bins": 10,
+      "n_non_empty_bins": 10,
+      "bin_counts_summary": "10 quantile decile bins: 5 bins of n=410 and 5 bins of n=409 (total N=4095)",
+      "estimator_specification": "10 equal-frequency (decile) bins via np.argsort(prob) + np.array_split(..., 10); all 10 bins non-empty (~409.5 rows/bin); sample weight n_b/N; computed on pooled 5x5 OOF predictions (N=4095).",
+      "root_cause_of_discrepancy": "NON-REGULAR L1 FOLDED-NORMAL BOOTSTRAP BIAS (NOT A CODE OR DATA MISMATCH): Exact same estimator and N=4095 observations were used for both point estimate and bootstrap. Because nested Platt calibration achieves near-zero sample bin residuals (|y_bar_b - p_bar_b| ~ 0.0005), each bootstrap draw adds Binomial resampling noise sigma_b = sqrt(y_bar_b*(1-y_bar_b)/n_b) (~0.0035 in Bin 1, ~0.0207 in Bin 2), and the convex L1 absolute-value operator |y_bar*_b - p_bar*_b| folds all negative and positive resampling deviations onto (0, inf) with theoretical folded-normal expectation E[|Z|] = sqrt(2/pi)*sigma ~ 0.00879. Thus the bootstrap distribution is centered at the resampling noise floor (0.01259) rather than the sample point estimate (0.00870).",
+      "consistency_status": "RESOLVED_ROOT_CAUSE_IDENTIFIED__NAIVE_PERCENTILE_BOOTSTRAP_INVALID_FOR_NEAR_ZERO_L1_ECE__USE_BRIER_BSS_AND_COX_INTERCEPT_SLOPE_FOR_INFERENCE"
+    },
+    "d1_7f_5x5_oof_signed_unfolded_control": {
+      "model_configuration": "D1_7F_Harmonized_XGB (5x5 OOF, Seed +300)",
+      "ece_variant": "Signed Calibration-in-the-Large (mean_p - mean_y, Unfolded)",
+      "phase13_reported_point_estimate": "N/A (New Phase 14 Diagnostic)",
+      "recomputed_exact_point_estimate": 0.000144,
+      "recomputed_rounded_4dp": 0.0001,
+      "phase13_reported_ci95": "N/A",
+      "recomputed_bootstrap_ci95_low": -0.007172,
+      "recomputed_bootstrap_ci95_high": 0.007386,
+      "recomputed_bootstrap_ci95_rounded_4dp": "[-0.0072, 0.0074]",
+      "point_estimate_and_ci_used_identical_estimator_and_data": true,
+      "bootstrap_mean": 0.000172,
+      "bootstrap_median": 0.000173,
+      "bootstrap_sd": 0.003695,
+      "bootstrap_min": -0.013038,
+      "bootstrap_q25": -0.002435,
+      "bootstrap_q75": 0.00279,
+      "bootstrap_max": 0.011461,
+      "percentile_rank_of_point_estimate_in_bootstrap_pct": 49.5,
+      "point_estimate_inside_naive_percentile_ci95": true,
+      "theoretical_folded_normal_l1_noise_floor": 0.0,
+      "estimated_bootstrap_upward_bias": 2.8e-05,
+      "n_total_bins": 1,
+      "n_non_empty_bins": 1,
+      "bin_counts_summary": "Global single bin [0.0, 1.0]: n=4095, SE=0.003804",
+      "estimator_specification": "Signed global calibration-in-the-large (mean(p) - mean(y)) WITHOUT absolute-value |.| folding operator; demonstrates unbiased centered bootstrap coverage when L1 folding is absent.",
+      "root_cause_of_discrepancy": "CONTROL PROOF: Without the L1 |.| absolute-value folding operator, signed (mean_p - mean_y) has zero bootstrap folding bias (bootstrap mean +0.000172 vs point estimate +0.000144; point estimate sits at the 49.5th percentile of the bootstrap distribution).",
+      "consistency_status": "CONSISTENT_UNBIASED_SIGNED_CALIBRATION_CONTROL"
+    }
+  },
+  "audit_b_cv_inference_summary": {
+    "overlap_stats": {
+      "within_repeat_train_overlap_pct": 75.0,
+      "between_repeat_train_overlap_pct": 80.0,
+      "between_repeat_val_overlap_pct": 20.0
+    },
+    "metrics_comparison": [
+      {
+        "feature_configuration": "D1_7F_Harmonized (no family_diabetes) vs C0_8F_Baseline (with family_diabetes)",
+        "metric": "ROC_AUC",
+        "cv_design": "5x5 RepeatedStratifiedKFold (25 non-independent outer folds across N=4,095 training rows; 259 positives)",
+        "within_repeat_train_overlap_pct": 75.0,
+        "between_repeat_train_overlap_pct": 80.0,
+        "between_repeat_val_overlap_pct": 20.0,
+        "fold_mean_8f": 0.71804,
+        "fold_sd_8f": 0.03291,
+        "fold_mean_7f": 0.71763,
+        "fold_sd_7f": 0.03273,
+        "paired_diff_mean_7f_minus_8f": -0.000408,
+        "paired_diff_sd_across_25_folds": 0.002843,
+        "paired_diff_median_7f_minus_8f": -0.000919,
+        "paired_diff_iqr_7f_minus_8f": 0.002934,
+        "paired_diff_min": -0.006519,
+        "paired_diff_max": 0.006715,
+        "repeat_level_5repeat_mean_diff": -0.000408,
+        "repeat_level_5repeat_sd_diff": 0.001318,
+        "pooled_oof_4095_point_8f": 0.72,
+        "pooled_oof_4095_point_7f": 0.71942,
+        "pooled_oof_4095_paired_diff_7f_minus_8f": -0.000573,
+        "pooled_oof_4095_paired_bootstrap_ci95_low": -0.001934,
+        "pooled_oof_4095_paired_bootstrap_ci95_high": 0.000842,
+        "existing_25fold_wilcoxon_p_value": 0.3957,
+        "fold_level_25_paired_differences_json": "[-0.002962, -0.006519, -0.001203, 0.003786, -0.001291, -0.000919, 0.001705, 0.001304, -0.000664, -0.002231, -0.001123, -0.000978, 0.000827, 0.004137, 0.001442, 2.6e-05, -0.004989, -0.000501, -0.002507, -0.001605, 0.006715, 0.002557, -0.002745, -0.00163, -0.000827]",
+        "inferential_validity_assessment": "DESCRIPTIVE EXPLORATORY ONLY \u2014 NOT VALID FOR CONFIRMATORY INFERENCE OR EQUIVALENCE: The 25 fold-level differences violate the Wilcoxon signed-rank i.i.d. independence assumption because folds within each repeat share 75.0% of training rows and folds across repeats share 64.0% of training rows and 20.0% of validation rows (Bengio & Grandvalet, 2004; Nadeau & Bengio, 2003). Moreover, a non-significant difference test (p > 0.05) never proves statistical equivalence without a pre-registered clinical equivalence margin.",
+        "required_scientific_conclusion": "No statistically reliable performance difference was demonstrated under the available evaluation design. This does not establish equivalence or prove that the two feature sets perform identically."
+      },
+      {
+        "feature_configuration": "D1_7F_Harmonized (no family_diabetes) vs C0_8F_Baseline (with family_diabetes)",
+        "metric": "PR_AUC_Average_Precision",
+        "cv_design": "5x5 RepeatedStratifiedKFold (25 non-independent outer folds across N=4,095 training rows; 259 positives)",
+        "within_repeat_train_overlap_pct": 75.0,
+        "between_repeat_train_overlap_pct": 80.0,
+        "between_repeat_val_overlap_pct": 20.0,
+        "fold_mean_8f": 0.15195,
+        "fold_sd_8f": 0.0213,
+        "fold_mean_7f": 0.15197,
+        "fold_sd_7f": 0.02071,
+        "paired_diff_mean_7f_minus_8f": 1.8e-05,
+        "paired_diff_sd_across_25_folds": 0.007505,
+        "paired_diff_median_7f_minus_8f": 6.8e-05,
+        "paired_diff_iqr_7f_minus_8f": 0.008547,
+        "paired_diff_min": -0.01376,
+        "paired_diff_max": 0.019528,
+        "repeat_level_5repeat_mean_diff": 1.8e-05,
+        "repeat_level_5repeat_sd_diff": 0.003559,
+        "pooled_oof_4095_point_8f": 0.14073,
+        "pooled_oof_4095_point_7f": 0.14086,
+        "pooled_oof_4095_paired_diff_7f_minus_8f": 0.000129,
+        "pooled_oof_4095_paired_bootstrap_ci95_low": -0.002543,
+        "pooled_oof_4095_paired_bootstrap_ci95_high": 0.003169,
+        "existing_25fold_wilcoxon_p_value": 0.8532,
+        "fold_level_25_paired_differences_json": "[-0.008355, 0.010921, -0.002867, 0.004119, -0.003386, -0.001571, 0.009412, 0.019528, -0.004618, 0.006139, -0.001519, -0.004121, 0.001263, 0.003242, 0.001584, 0.007165, 0.006203, -0.006446, -0.01376, -0.006951, 0.000856, 0.001018, -0.004429, 6.8e-05, -0.013058]",
+        "inferential_validity_assessment": "DESCRIPTIVE EXPLORATORY ONLY \u2014 NOT VALID FOR CONFIRMATORY INFERENCE OR EQUIVALENCE: The 25 fold-level differences violate the Wilcoxon signed-rank i.i.d. independence assumption because folds within each repeat share 75.0% of training rows and folds across repeats share 64.0% of training rows and 20.0% of validation rows (Bengio & Grandvalet, 2004; Nadeau & Bengio, 2003). Moreover, a non-significant difference test (p > 0.05) never proves statistical equivalence without a pre-registered clinical equivalence margin.",
+        "required_scientific_conclusion": "No statistically reliable performance difference was demonstrated under the available evaluation design. This does not establish equivalence or prove that the two feature sets perform identically."
+      },
+      {
+        "feature_configuration": "D1_7F_Harmonized (no family_diabetes) vs C0_8F_Baseline (with family_diabetes)",
+        "metric": "Calibrated_Brier_Score",
+        "cv_design": "5x5 RepeatedStratifiedKFold (25 non-independent outer folds across N=4,095 training rows; 259 positives)",
+        "within_repeat_train_overlap_pct": 75.0,
+        "between_repeat_train_overlap_pct": 80.0,
+        "between_repeat_val_overlap_pct": 20.0,
+        "fold_mean_8f": 0.05696,
+        "fold_sd_8f": 0.00088,
+        "fold_mean_7f": 0.05696,
+        "fold_sd_7f": 0.00088,
+        "paired_diff_mean_7f_minus_8f": 3e-06,
+        "paired_diff_sd_across_25_folds": 5.8e-05,
+        "paired_diff_median_7f_minus_8f": 1.2e-05,
+        "paired_diff_iqr_7f_minus_8f": 5.9e-05,
+        "paired_diff_min": -0.00018,
+        "paired_diff_max": 0.000103,
+        "repeat_level_5repeat_mean_diff": 3e-06,
+        "repeat_level_5repeat_sd_diff": 2.5e-05,
+        "pooled_oof_4095_point_8f": 0.05688,
+        "pooled_oof_4095_point_7f": 0.05688,
+        "pooled_oof_4095_paired_diff_7f_minus_8f": 2e-06,
+        "pooled_oof_4095_paired_bootstrap_ci95_low": -2.2e-05,
+        "pooled_oof_4095_paired_bootstrap_ci95_high": 2.4e-05,
+        "existing_25fold_wilcoxon_p_value": 0.5602,
+        "fold_level_25_paired_differences_json": "[1.2e-05, 4.8e-05, -4e-06, -0.00018, 4.4e-05, 2.5e-05, -5.1e-05, -1.6e-05, 4.6e-05, 3.9e-05, -6.7e-05, -1e-06, -4.9e-05, -2.8e-05, 8.3e-05, -6.9e-05, -2e-05, 2.3e-05, -0.0, 1.6e-05, 1.9e-05, 0.000103, 1.4e-05, 5e-06, 8e-05]",
+        "inferential_validity_assessment": "DESCRIPTIVE EXPLORATORY ONLY \u2014 NOT VALID FOR CONFIRMATORY INFERENCE OR EQUIVALENCE: The 25 fold-level differences violate the Wilcoxon signed-rank i.i.d. independence assumption because folds within each repeat share 75.0% of training rows and folds across repeats share 64.0% of training rows and 20.0% of validation rows (Bengio & Grandvalet, 2004; Nadeau & Bengio, 2003). Moreover, a non-significant difference test (p > 0.05) never proves statistical equivalence without a pre-registered clinical equivalence margin.",
+        "required_scientific_conclusion": "No statistically reliable performance difference was demonstrated under the available evaluation design. This does not establish equivalence or prove that the two feature sets perform identically."
+      },
+      {
+        "feature_configuration": "D1_7F_Harmonized (no family_diabetes) vs C0_8F_Baseline (with family_diabetes)",
+        "metric": "Sensitivity_at_Inherited_0_51_Uncalibrated",
+        "cv_design": "5x5 RepeatedStratifiedKFold (25 non-independent outer folds across N=4,095 training rows; 259 positives)",
+        "within_repeat_train_overlap_pct": 75.0,
+        "between_repeat_train_overlap_pct": 80.0,
+        "between_repeat_val_overlap_pct": 20.0,
+        "fold_mean_8f": 0.63409,
+        "fold_sd_8f": 0.05789,
+        "fold_mean_7f": 0.63409,
+        "fold_sd_7f": 0.06252,
+        "paired_diff_mean_7f_minus_8f": -0.0,
+        "paired_diff_sd_across_25_folds": 0.024299,
+        "paired_diff_median_7f_minus_8f": 0.0,
+        "paired_diff_iqr_7f_minus_8f": 0.038462,
+        "paired_diff_min": -0.039216,
+        "paired_diff_max": 0.057692,
+        "repeat_level_5repeat_mean_diff": -0.0,
+        "repeat_level_5repeat_sd_diff": 0.014492,
+        "pooled_oof_4095_point_8f": 0.6332,
+        "pooled_oof_4095_point_7f": 0.63707,
+        "pooled_oof_4095_paired_diff_7f_minus_8f": 0.003861,
+        "pooled_oof_4095_paired_bootstrap_ci95_low": 0.0,
+        "pooled_oof_4095_paired_bootstrap_ci95_high": 0.012399,
+        "existing_25fold_wilcoxon_p_value": 0.797,
+        "fold_level_25_paired_differences_json": "[0.0, -0.038462, -0.019231, -0.019231, 0.057692, 0.0, 0.0, 0.019231, 0.0, 0.019231, -0.039216, 0.0, -0.019231, 0.0, -0.038462, 0.0, -0.038462, 0.0, 0.019231, 0.0, 0.039216, 0.019231, 0.019231, 0.0, 0.019231]",
+        "inferential_validity_assessment": "DESCRIPTIVE EXPLORATORY ONLY \u2014 NOT VALID FOR CONFIRMATORY INFERENCE OR EQUIVALENCE: The 25 fold-level differences violate the Wilcoxon signed-rank i.i.d. independence assumption because folds within each repeat share 75.0% of training rows and folds across repeats share 64.0% of training rows and 20.0% of validation rows (Bengio & Grandvalet, 2004; Nadeau & Bengio, 2003). Moreover, a non-significant difference test (p > 0.05) never proves statistical equivalence without a pre-registered clinical equivalence margin.",
+        "required_scientific_conclusion": "No statistically reliable performance difference was demonstrated under the available evaluation design. This does not establish equivalence or prove that the two feature sets perform identically."
+      },
+      {
+        "feature_configuration": "D1_7F_Harmonized (no family_diabetes) vs C0_8F_Baseline (with family_diabetes)",
+        "metric": "Specificity_at_Inherited_0_51_Uncalibrated",
+        "cv_design": "5x5 RepeatedStratifiedKFold (25 non-independent outer folds across N=4,095 training rows; 259 positives)",
+        "within_repeat_train_overlap_pct": 75.0,
+        "between_repeat_train_overlap_pct": 80.0,
+        "between_repeat_val_overlap_pct": 20.0,
+        "fold_mean_8f": 0.70532,
+        "fold_sd_8f": 0.0212,
+        "fold_mean_7f": 0.70334,
+        "fold_sd_7f": 0.02095,
+        "paired_diff_mean_7f_minus_8f": -0.001981,
+        "paired_diff_sd_across_25_folds": 0.007423,
+        "paired_diff_median_7f_minus_8f": 0.0,
+        "paired_diff_iqr_7f_minus_8f": 0.010418,
+        "paired_diff_min": -0.016949,
+        "paired_diff_max": 0.009126,
+        "repeat_level_5repeat_mean_diff": -0.001981,
+        "repeat_level_5repeat_sd_diff": 0.002955,
+        "pooled_oof_4095_point_8f": 0.70985,
+        "pooled_oof_4095_point_7f": 0.7062,
+        "pooled_oof_4095_paired_diff_7f_minus_8f": -0.00365,
+        "pooled_oof_4095_paired_bootstrap_ci95_low": -0.007068,
+        "pooled_oof_4095_paired_bootstrap_ci95_high": -0.000517,
+        "existing_25fold_wilcoxon_p_value": 0.3217,
+        "fold_level_25_paired_differences_json": "[-0.009115, 0.009126, 0.0, 0.007823, -0.001304, 0.002604, 0.001304, 0.003911, 0.001304, -0.016949, 0.001302, -0.011734, -0.003911, -0.014342, 0.007823, -0.009115, 0.001304, 0.007823, 0.001304, 0.0, 0.0, -0.01043, -0.011734, 0.001304, -0.007823]",
+        "inferential_validity_assessment": "DESCRIPTIVE EXPLORATORY ONLY \u2014 NOT VALID FOR CONFIRMATORY INFERENCE OR EQUIVALENCE: The 25 fold-level differences violate the Wilcoxon signed-rank i.i.d. independence assumption because folds within each repeat share 75.0% of training rows and folds across repeats share 64.0% of training rows and 20.0% of validation rows (Bengio & Grandvalet, 2004; Nadeau & Bengio, 2003). Moreover, a non-significant difference test (p > 0.05) never proves statistical equivalence without a pre-registered clinical equivalence margin.",
+        "required_scientific_conclusion": "No statistically reliable performance difference was demonstrated under the available evaluation design. This does not establish equivalence or prove that the two feature sets perform identically."
+      }
+    ]
+  },
+  "audit_c_threshold_and_distribution_summary": {
+    "ks_transferability_tests": {
+      "uncal_pure_5x5_oof_vs_full_100pct_train_insample": {
+        "ks_statistic": 0.02637,
+        "p_value": 0.11585908043917381
+      },
+      "uncal_pure_5x5_oof_vs_full_100pct_locked_test": {
+        "ks_statistic": 0.04084,
+        "p_value": 0.12657
+      },
+      "cal_pure_5x5_oof_vs_v2_train_mixture": {
+        "ks_statistic": 0.05739,
+        "p_value": 2.764712204161243e-06
+      },
+      "cal_pure_5x5_oof_vs_v2_locked_test": {
+        "ks_statistic": 0.05663,
+        "p_value": 0.00994
+      }
+    },
+    "diagnostic_figure_path": "ML_Research/Phase14_Final_Statistical_Correction/figures/phase14_audit_diagnostics.svg",
+    "score_distributions_count": 11
+  },
+  "audit_d_metric_reproduction_checks": {
+    "train_rows": {
+      "expected": 4095,
+      "observed": 4095,
+      "match": true
+    },
+    "train_positives": {
+      "expected": 259,
+      "observed": 259,
+      "match": true
+    },
+    "train_negatives": {
+      "expected": 3836,
+      "observed": 3836,
+      "match": true
+    },
+    "locked_test_rows": {
+      "expected": 1024,
+      "observed": 1024,
+      "match": true
+    },
+    "locked_test_positives": {
+      "expected": 65,
+      "observed": 65,
+      "match": true
+    },
+    "d1_7f_5x5_oof_roc_auc_uncal": {
+      "expected": 0.7194,
+      "observed": 0.7194,
+      "match": true
+    },
+    "d1_7f_5x5_oof_pr_auc_uncal": {
+      "expected": 0.1409,
+      "observed": 0.1409,
+      "match": true
+    },
+    "d1_7f_5x5_oof_roc_auc_cal": {
+      "expected": 0.7205,
+      "observed": 0.7205,
+      "match": true
+    },
+    "d1_7f_5x5_oof_pr_auc_cal": {
+      "expected": 0.1408,
+      "observed": 0.1408,
+      "match": true
+    },
+    "d1_7f_5x5_oof_brier_cal": {
+      "expected": 0.05688,
+      "observed": 0.05688,
+      "match": true
+    },
+    "d1_7f_5x5_oof_bss_pct": {
+      "expected": 3.99,
+      "observed": 3.99,
+      "match": true
+    },
+    "d1_7f_5x5_oof_ece_10bin": {
+      "expected": 0.0005,
+      "observed": 0.0005,
+      "match": true
+    },
+    "d1_7f_5x5_oof_cox_intercept": {
+      "expected": -0.0025,
+      "observed": -0.0025,
+      "match": true
+    },
+    "d1_7f_5x5_oof_cox_slope": {
+      "expected": 1.1081,
+      "observed": 1.1081,
+      "match": true
+    },
+    "d1_7f_5x5_oof_confusion_matrix_at_0_51": {
+      "expected": {
+        "tn": 2709,
+        "fp": 1127,
+        "fn": 94,
+        "tp": 165
+      },
+      "observed": {
+        "tn": 2709,
+        "fp": 1127,
+        "fn": 94,
+        "tp": 165
+      },
+      "match": true
+    },
+    "d1_7f_1x5_sorted_oof_phase12_table_reproduction": {
+      "expected": {
+        "tn": 2690,
+        "fp": 1146,
+        "fn": 96,
+        "tp": 163,
+        "brier": 0.05677,
+        "cox_intercept": -0.004,
+        "cox_slope": 1.1568
+      },
+      "observed": {
+        "tn": 2690,
+        "fp": 1146,
+        "fn": 96,
+        "tp": 163,
+        "brier": 0.05677,
+        "cox_intercept": -0.004,
+        "cox_slope_lbfgs_c1e6": 1.1568,
+        "cox_slope_exact_newton_mle": 1.1565
+      },
+      "match": true
+    }
+  },
+  "all_reproduction_checks_passed": true,
+  "test_results": {
+    "phase14_isolated_suite": {
+      "path": "ML_Research/Phase14_Final_Statistical_Correction/tests/test_phase14_statistical_correction.py",
+      "executed": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    "production_readiness_suite": {
+      "path": "backend/tests/test_phase_f_readiness.py",
+      "executed": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    "legacy_read_only_phase13_and_phase12_suites": {
+      "paths": [
+        "ML_Research/Phase13_Final_Audit/tests/test_phase13_final_audit.py",
+        "ML_Research/Ethical_Model_Improvement/tests/test_leakage_and_reproducibility.py"
+      ],
+      "executed": 28,
+      "passed": 26,
+      "failed": 2,
+      "skipped": 0,
+      "failure_explanation": "Only the two hardcoded historical DB byte-size assertions (360,448 bytes from Phase 10-13 vs 364,544 bytes after the user's live app session at 2026-11-26T23:47:21+06:00 before Phase 14 began) differed; prior phase test files were intentionally kept read-only per Section 1, while Phase 14 test_02 verified 100% byte-for-byte DB immutability (364,544 bytes / SHA-256 48dede66...) across Phase 14."
+    }
+  }
+}

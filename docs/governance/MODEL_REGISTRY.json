@@ -1,0 +1,128 @@
+{
+  "revision": "research-demo-release-1",
+  "governance": "NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED",
+  "entries": [
+    {
+      "id": "pima_legacy",
+      "pathway": "pima",
+      "version": "legacy-xgboost-b83e89714c30",
+      "artifacts": {
+        "ML_Model/models/best_model.pkl": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "ML_Model/models/imputer.pkl": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "ML_Model/models/scaler.pkl": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3"
+      },
+      "dataset_provenance": "DS-01; dataset/raw/diabetes.csv; legacy processed train and test file hashes match training metadata. Historical Phoenix-area women.",
+      "validation_status": "HISTORICAL_COMPROMISED",
+      "leakage_status": "CONFIRMED_TARGET_CONDITIONED_INSULIN",
+      "intended_use": "Teaching with two predefined invented profiles",
+      "prohibited_use": "Personal inference, clinical saving, referral, individual interpretation",
+      "inference_availability": "SYNTHETIC_DEMO_ONLY",
+      "api": "POST /api/research/pima/demo",
+      "promotion_status": "INELIGIBLE",
+      "required_review": "Replacement requires different leakage-free evidence, independent validation and qualified review."
+    },
+    {
+      "id": "diabd_active",
+      "pathway": "diabd",
+      "version": "xgb-d9a921af71c2",
+      "artifacts": {
+        "backend/app/ml_models/bd_diabetes.joblib": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7"
+      },
+      "dataset_provenance": "DS-06; 5,119 clean DiaBD rows. Six measured inputs plus engineered fields.",
+      "validation_status": "EXTERNAL_VALIDATION_PENDING",
+      "leakage_status": "NO_CONFIRMED_TARGET_LEAK_IN_CURRENT_AUDIT",
+      "intended_use": "Experimental screening index, cutoff 0.51",
+      "prohibited_use": "Diagnosis, individual absolute risk, age-adjusted cutoff",
+      "inference_availability": "EXPERIMENTAL_SCREENING",
+      "api": "POST /api/bangladesh/diabetes",
+      "promotion_status": "NO_CLINICAL_PROMOTION",
+      "required_review": "Independent outcome adjudication, age-specific sensitivity and referral burden."
+    },
+    {
+      "id": "cleveland_active",
+      "pathway": "cleveland",
+      "version": "logistic-d6a975625abe",
+      "artifacts": {
+        "backend/app/ml_models/cardio_model.joblib": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "backend/app/ml_models/cardio_scaler.joblib": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4"
+      },
+      "dataset_provenance": "DS-05; historical Cleveland catheterization referral cohort, 297 records.",
+      "validation_status": "EXTERNAL_VALIDATION_PENDING",
+      "leakage_status": "NO_CONFIRMED_TARGET_LEAK_IN_CURRENT_AUDIT",
+      "intended_use": "Two fixed invented teaching profiles; historical referral cohort",
+      "prohibited_use": "Personal inference, clinical saving, population screening or score-dependent referrals",
+      "inference_availability": "SYNTHETIC_DEMO_ONLY",
+      "api": "POST /api/research/cleveland/demo",
+      "promotion_status": "NO_CLINICAL_PROMOTION",
+      "required_review": "Independent endpoint and population validation before considering any clinical application."
+    },
+    {
+      "id": "who_south_asia",
+      "pathway": "who_chart",
+      "version": "chart-source-6571630535f8",
+      "artifacts": {
+        "backend/app/services/bd_cvd_chart.py": "6571630535f80c508acfc7172981a5784db1e281a50738cc3b28d4563cfd5d7b"
+      },
+      "dataset_provenance": "Published non-laboratory South Asia chart for adults 40–74 without previous heart attack or stroke.",
+      "validation_status": "LOOKUP_CONSISTENCY_VERIFIED",
+      "leakage_status": "NOT_APPLICABLE",
+      "intended_use": "Published ten-year chart lookup",
+      "prohibited_use": "Outcome validation claim, secondary prevention or unsupported ages",
+      "inference_availability": "PUBLISHED_CHART_LOOKUP",
+      "api": "POST /api/bangladesh/cvd",
+      "promotion_status": "NO_MODEL_PROMOTION",
+      "required_review": "Clinical review of intended population and local applicability."
+    },
+    {
+      "id": "diabd_offline_spline",
+      "pathway": "diabd",
+      "version": "spline-9332d7b9ebc4",
+      "artifacts": {
+        "ML_Research/ML_Engineering_Optimization/results/diabd_offline.joblib": "9332d7b9ebc44bd3d0f6278da74ffeebedefd47aada5e7ab5c608fc82e0454a8"
+      },
+      "dataset_provenance": "DS-06; development folds only, historical held-out partition excluded.",
+      "validation_status": "EXTERNAL_VALIDATION_PENDING",
+      "leakage_status": "FOLD_LOCAL_PREPROCESSING",
+      "intended_use": "Offline method comparison",
+      "prohibited_use": "API use, individual assessment or deployment",
+      "inference_availability": "OFFLINE_RESEARCH_CANDIDATE",
+      "api": null,
+      "promotion_status": "RETAIN_OFFLINE",
+      "required_review": "Independent validation and prospectively agreed acceptance criteria."
+    },
+    {
+      "id": "pima_offline_spline",
+      "pathway": "pima",
+      "version": "spline-cad7f62e6585",
+      "artifacts": {
+        "ML_Research/ML_Engineering_Optimization/results/pima_offline.joblib": "cad7f62e65857da35f92492ffcce75c554a5e2c5bdba85e8230e25a2b5bd512b"
+      },
+      "dataset_provenance": "DS-04 canonical Pima; development folds only, historical held-out partition excluded.",
+      "validation_status": "EXTERNAL_VALIDATION_PENDING",
+      "leakage_status": "FOLD_LOCAL_PREPROCESSING",
+      "intended_use": "Offline method comparison",
+      "prohibited_use": "API use, individual assessment or deployment",
+      "inference_availability": "OFFLINE_RESEARCH_CANDIDATE",
+      "api": null,
+      "promotion_status": "RETAIN_OFFLINE",
+      "required_review": "Independent validation and prospectively agreed acceptance criteria."
+    },
+    {
+      "id": "cleveland_offline_spline",
+      "pathway": "cleveland",
+      "version": "spline-04f4a7b63bc2",
+      "artifacts": {
+        "ML_Research/ML_Engineering_Optimization/results/cleveland_offline.joblib": "04f4a7b63bc21118c4c5e938ab45f7f7343f9e7fe50c3e8239018386658cb88e"
+      },
+      "dataset_provenance": "DS-05; development folds only, historical held-out partition excluded.",
+      "validation_status": "EXTERNAL_VALIDATION_PENDING",
+      "leakage_status": "FOLD_LOCAL_PREPROCESSING",
+      "intended_use": "Offline method comparison",
+      "prohibited_use": "API use, individual assessment or deployment",
+      "inference_availability": "OFFLINE_RESEARCH_CANDIDATE",
+      "api": null,
+      "promotion_status": "RETAIN_OFFLINE",
+      "required_review": "Independent validation and prospectively agreed acceptance criteria."
+    }
+  ]
+}

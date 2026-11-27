@@ -10,7 +10,7 @@
   --color-medical-teal: #0D9488;
   --color-medical-teal-hover: #0F766E;
   --color-medical-teal-light: #F0FDFA;
-  --color-background: #F6F9FC;
+  --color-background: #F4F8FB;
   --color-surface: #FFFFFF;
   --color-border: #E2E8F0;
   --color-success: #15803D;
@@ -19,7 +19,7 @@
   --color-warning-bg: #FEF3C7;
   --color-critical: #DC2626;
   --color-critical-bg: #FEE2E2;
-  --color-muted-text: #64748B;
+  --color-muted-text: #475569;
 
   /* Spacing Scale (4px / 8px linear grid) */
   --space-1: 0.25rem;
@@ -60,17 +60,22 @@
     overflow-x: hidden;
   }
 
+  ::selection {
+    background-color: #CCFBF1;
+    color: #0F2942;
+  }
+
   /* Ensure Bengali vowel diacritics and conjuncts are never clipped */
   [lang="bn"],
   .font-bengali {
     font-family: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
-    line-height: 1.65;
+    line-height: 1.72;
     letter-spacing: 0;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
-    color: var(--color-primary-navy);
+    color: inherit;
     line-height: 1.35;
   }
 
@@ -90,6 +95,14 @@
     outline: 2px solid var(--color-medical-teal);
     outline-offset: 2px;
   }
+
+  /* Clean native disclosure summary reset for custom action-button disclosures */
+  details > summary {
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
 }
 
 @layer components {
@@ -103,6 +116,11 @@
   .clinical-focus {
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2;
   }
+
+  .clinical-reading-copy {
+    max-width: 72ch;
+    line-height: 1.68;
+  }
 }
 
 /* Respect prefers-reduced-motion (WCAG 2.2 AA 2.3.3) */
@@ -114,5 +132,20 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-padding-block-start: 8rem;
+}
+
+#main-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-block: 4.5rem calc(4.5rem + env(safe-area-inset-bottom));
   }
 }

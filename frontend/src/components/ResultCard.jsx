@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CheckCircle2,
+  Activity,
   AlertTriangle,
   AlertOctagon,
   Printer,
@@ -112,19 +112,19 @@ function ResultCard({ predictionResult, shapPayload, recordKind = 'diabetes' }) 
   const shell = {
     high: 'bg-[#FEF2F2] border-[#FECACA]',
     moderate: 'bg-[#FFFBEB] border-[#FDE68A]',
-    low: 'bg-[#F0FDF4] border-[#BBF7D0]',
+    low: 'bg-slate-50 border-slate-200',
   }[tone];
 
   const titleColor = {
     high: 'text-[#991B1B]',
     moderate: 'text-[#92400E]',
-    low: 'text-[#15803D]',
+    low: 'text-[#12304A]',
   }[tone];
 
   const ToneIcon = {
     high: AlertOctagon,
     moderate: AlertTriangle,
-    low: CheckCircle2,
+    low: Activity,
   }[tone];
 
   const resolvedShapPayload =
@@ -182,7 +182,7 @@ function ResultCard({ predictionResult, shapPayload, recordKind = 'diabetes' }) 
           </div>
 
           <StatusBadge
-            tone={tone}
+            tone={tone === 'low' ? 'info' : tone}
             label={risk_level || (prediction === 1 ? t('resultClassYes') : t('resultClassNo'))}
           />
         </div>
@@ -233,40 +233,6 @@ function ResultCard({ predictionResult, shapPayload, recordKind = 'diabetes' }) 
         </div>
       </div>
 
-      {/* 3. Explainable AI (Model Feature Weights / Attribution) */}
-      <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] space-y-2">
-        <ShapChart
-          shapPayload={resolvedShapPayload}
-          title={isHeart ? t('cardioModelWeights') : t('modelWeights')}
-        />
-        <p className="text-xs text-[#64748B] pt-1 leading-relaxed">
-          {isHeart
-            ? t('cardioModelWeightsDesc')
-            : isBn
-            ? 'বিঃদ্রঃ এই মানগুলো মডেলের ফিচার প্রভাবক গুরুত্ব নির্দেশ করে; এগুলো সরাসরি শতাংশের যোগফল নয়।'
-            : 'Note: Values represent raw model feature weights / attributions in model units, not additive percentages.'}
-        </p>
-      </div>
-
-      {lineage && (
-        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] space-y-2 text-sm">
-          <p className="font-semibold text-[#12304A]">{isBn ? 'পথ ও সীমা' : 'Pathway and limits'}</p>
-          <p className="text-xs text-[#475569]">{lineage.label} · {lineage.engine} · SHAP: {lineage.shap}</p>
-          {lineage.artifact_sha256 && (
-            <p className="text-[11px] font-mono text-[#64748B] break-all">sha256 {lineage.artifact_sha256}</p>
-          )}
-          <p className="text-xs text-[#334155]">{lineage.meaning}</p>
-          <p className="text-xs text-[#475569]">
-            {isBn
-              ? 'এই সংখ্যা একটি স্ক্রিনিং ফল। এটি রোগ আছে কি না, ওষুধ, বা পরবর্তী পরীক্ষা ঠিক করে দেয় না।'
-              : 'This number is a screening result. It does not decide whether a disease is present, which medicine to use, or which test comes next.'}
-          </p>
-          <Link className="text-xs text-[#0E7490]" to={isHeart ? '/knowledge/articles/heart-pathways' : '/knowledge/articles/diabetes-education'}>
-            {isBn ? 'সম্পর্কিত শিক্ষামূলক নোট' : 'Related educational note'}
-          </Link>
-        </div>
-      )}
-
       {/* 4. Follow-Up Guidance, Doctor Review & Printable Report */}
       <div className="bg-[#F0FDFA] border border-[#99F6E4] rounded-2xl p-5 text-sm text-[#12304A] space-y-3">
         <div className="flex items-center gap-2 text-[#0F766E] font-bold">
@@ -307,6 +273,40 @@ function ResultCard({ predictionResult, shapPayload, recordKind = 'diabetes' }) 
           </p>
         )}
       </div>
+
+      {/* 3. Explainable AI (Model Feature Weights / Attribution) */}
+      <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] space-y-2">
+        <ShapChart
+          shapPayload={resolvedShapPayload}
+          title={isHeart ? t('cardioModelWeights') : t('modelWeights')}
+        />
+        <p className="text-xs text-[#64748B] pt-1 leading-relaxed">
+          {isHeart
+            ? t('cardioModelWeightsDesc')
+            : isBn
+            ? 'বিঃদ্রঃ এই মানগুলো মডেলের ফিচার প্রভাবক গুরুত্ব নির্দেশ করে; এগুলো সরাসরি শতাংশের যোগফল নয়।'
+            : 'Note: Values represent raw model feature weights / attributions in model units, not additive percentages.'}
+        </p>
+      </div>
+
+      {lineage && (
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] space-y-2 text-sm">
+          <p className="font-semibold text-[#12304A]">{isBn ? 'পথ ও সীমা' : 'Pathway and limits'}</p>
+          <p className="text-xs text-[#475569]">{lineage.label} · {lineage.engine} · SHAP: {lineage.shap}</p>
+          {lineage.artifact_sha256 && (
+            <p className="text-[11px] font-mono text-[#64748B] break-all">sha256 {lineage.artifact_sha256}</p>
+          )}
+          <p className="text-xs text-[#334155]">{lineage.meaning}</p>
+          <p className="text-xs text-[#475569]">
+            {isBn
+              ? 'এই সংখ্যা একটি স্ক্রিনিং ফল। এটি রোগ আছে কি না, ওষুধ, বা পরবর্তী পরীক্ষা ঠিক করে দেয় না।'
+              : 'This number is a screening result. It does not decide whether a disease is present, which medicine to use, or which test comes next.'}
+          </p>
+          <Link className="text-xs text-[#0E7490]" to={isHeart ? '/knowledge/articles/heart-pathways' : '/knowledge/articles/diabetes-education'}>
+            {isBn ? 'সম্পর্কিত শিক্ষামূলক নোট' : 'Related educational note'}
+          </Link>
+        </div>
+      )}
 
       {/* 5. Model Limitations & Uncertainty Disclosure */}
       <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">

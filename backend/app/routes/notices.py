@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user, get_optional_user
 from app.database.database import get_db
 from app.models.models import AuditLog, HealthNotice, NoticeReply, NoticeReport, User
+from app.services.notify import notify
 
 router = APIRouter(tags=["Health notices"])
 
@@ -199,6 +200,17 @@ def report_notice(
     report = NoticeReport(notice_id=notice.id, user_id=current_user.id, reason=reason)
     db.add(report)
     db.add(AuditLog(user_id=current_user.id, action="HEALTH_NOTICE_REPORTED", details=f"notice {notice.id}"))
+    for admin in db.query(User).filter(User.role == "admin", User.is_active == 1).all():
+        notify(
+            db,
+            admin.id,
+            "admin",
+            "Health notice reported",
+            "হেলথ নোটিশ রিপোর্ট হয়েছে",
+            "Open notice moderation to review the community report.",
+            "কমিউনিটি রিপোর্ট যাচাই করতে নোটিশ মডারেশন খুলুন।",
+            "/admin/dashboard?tab=notices",
+        )
     db.commit()
     db.refresh(report)
     return {"id": report.id, "already": False}
@@ -253,6 +265,16 @@ def hide_notice(
         raise HTTPException(status_code=404, detail="Health notice not found.")
     notice.is_hidden = 0 if notice.is_hidden else 1
     db.add(AuditLog(user_id=admin.id, action="HEALTH_NOTICE_MODERATED", details=f"notice {notice.id} hidden={notice.is_hidden}"))
+    notify(
+        db,
+        notice.doctor_id,
+        "admin",
+        "Health notice visibility updated",
+        "হেলথ নোটিশের দৃশ্যমানতা পরিবর্তিত হয়েছে",
+        "An administrator updated the public visibility of one of your health notices.",
+        "অ্যাডমিনিস্ট্রেটর আপনার একটি হেলথ নোটিশের পাবলিক দৃশ্যমানতা আপডেট করেছেন।",
+        "/doctor/dashboard?tab=articles",
+    )
     db.commit()
     return {"hidden": bool(notice.is_hidden)}
 

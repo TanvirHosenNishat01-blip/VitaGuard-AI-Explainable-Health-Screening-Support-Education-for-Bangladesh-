@@ -5,10 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database.database import get_db
-from app.models.models import User, PredictionRecord, CardioPredictionRecord, AuditLog, ClinicalGuideline, ScreeningReview, Appointment, VerificationReview
+from app.models.models import User, PredictionRecord, CardioPredictionRecord, AuditLog, ClinicalGuideline, ScreeningReview, Appointment, VerificationReview, BloodRequest, NoticeReport
 from app.auth import age_from_iso, get_current_user
 from app.services.care_access import authorized_patient_ids, doctor_can_access_patient
 from app.services.notify import notify
+
+from app.services.pima_archive import archive_metadata, guideline_archive, reject_archive_use
 
 router = APIRouter(tags=["Dashboard"])
 
@@ -49,12 +51,9 @@ def get_patient_dashboard(
             "type": "Diabetes",
             "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recent",
             "created_at": r.created_at.strftime("%b %d, %Y") if r.created_at else "Recent",
-            "status": r.risk_level if r.risk_level else "Normal",
-            "risk_level": r.risk_level or "Low Risk",
-            "risk_classification": r.risk_level or "Low Risk",
-            "probability": r.risk_probability_percentage,
-            "risk_probability_percentage": r.risk_probability_percentage,
-            "feature_importance": feat_imp,
+            **archive_metadata(),
+            "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage,
+                                "feature_importance": feat_imp},
             "raw_date": r.created_at
         })
 
@@ -78,12 +77,9 @@ def get_patient_dashboard(
             "type": "Cardiovascular",
             "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recent",
             "created_at": r.created_at.strftime("%b %d, %Y") if r.created_at else "Recent",
-            "status": r.risk_level if r.risk_level else "Normal",
-            "risk_level": r.risk_level or "Low Risk",
-            "risk_classification": r.risk_level or "Low Risk",
-            "probability": r.risk_probability_percentage,
-            "risk_probability_percentage": r.risk_probability_percentage,
-            "feature_importance": feat_imp,
+            **archive_metadata("heart"),
+            "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage,
+                                "feature_importance": feat_imp},
             "raw_date": r.created_at
         })
 
@@ -100,8 +96,11 @@ def get_patient_dashboard(
     for g in guidelines_q:
         doctor_guidelines.append({
             "id": g.id,
+            "doctor_id": g.doctor_id,
             "doctor_name": g.doctor_name,
             "assessment_type": g.assessment_type,
+            "assessment_id": g.assessment_id,
+            **guideline_archive(g.assessment_id, g.assessment_type),
             "guideline": g.guideline_text,
             "date": g.created_at.strftime("%b %d, %Y, %I:%M %p") if g.created_at else "Recent"
         })
@@ -180,25 +179,61 @@ def get_admin_dashboard(
             "status": "Verified"
         })
 
+    all_doctors = db.query(User).filter(User.role == "doctor").order_by(User.id.desc()).all()
+    doctor_rows = []
+    pending_docs = 0
+    approved_docs = 0
+    info_req_docs = 0
+    for doctor in all_doctors:
+        v_status = (doctor.verification_status or "pending").lower()
+        if v_status == "pending":
+            pending_docs += 1
+        elif v_status == "approved":
+            approved_docs += 1
+        elif v_status == "information_requested":
+            info_req_docs += 1
+        latest_rev = (
+            db.query(VerificationReview)
+            .filter(VerificationReview.doctor_id == doctor.id)
+            .order_by(VerificationReview.id.desc())
+            .first()
+        )
+        doctor_rows.append({
+            "id": doctor.id,
+            "name": doctor.full_name or doctor.name or doctor.username,
+            "username": doctor.username,
+            "bmdc_number": doctor.bmdc_number,
+            "specialty": doctor.specialty,
+            "workplace": doctor.workplace,
+            "verification_status": doctor.verification_status or "pending",
+            "is_active": getattr(doctor, "is_active", 1) == 1,
+            "latest_review_note": latest_rev.notes if latest_rev else None,
+        })
+
+    active_appointments_count = db.query(Appointment).filter(
+        Appointment.status.in_(["pending", "confirmed", "reschedule_requested"])
+    ).count()
+    reported_notices_count = db.query(NoticeReport.notice_id).distinct().count()
+    open_blood_requests_count = db.query(BloodRequest).filter(
+        BloodRequest.status.in_(["Open", "submitted", "under_review"])
+    ).count()
+
     return {
         "admin_name": current_user.full_name or current_user.name or current_user.username,
         "active_patients": active_count,
         "disabled_patients": disabled_count,
         "current_health_records": total_records,
+        "archived_pima_records": d_count,
+        "archived_cleveland_records": c_count,
+        "pending_doctors_count": pending_docs,
+        "approved_doctors_count": approved_docs,
+        "info_requested_doctors_count": info_req_docs,
+        "active_appointments_count": active_appointments_count,
+        "reported_notices_count": reported_notices_count,
+        "open_blood_requests_count": open_blood_requests_count,
         "patient_accounts": patient_list,
         "audit_history": audit_list,
-        "pending_doctors": [
-            {
-                "id": doctor.id,
-                "name": doctor.full_name or doctor.username,
-                "username": doctor.username,
-                "bmdc_number": doctor.bmdc_number,
-                "specialty": doctor.specialty,
-                "workplace": doctor.workplace,
-                "verification_status": doctor.verification_status,
-            }
-            for doctor in db.query(User).filter(User.role == "doctor").all()
-        ],
+        "pending_doctors": doctor_rows,
     }
 
 @router.post("/admin/users/{user_id}/toggle-status")
@@ -280,6 +315,21 @@ def clear_patient_warning(
         raise HTTPException(status_code=404, detail="Patient not found")
 
     patient.active_warning = None
+    db.add(AuditLog(
+        user_id=current_user.id,
+        action="WARNING_CLEARED",
+        details=f"Admin {current_user.username} cleared warning for {patient.username}",
+    ))
+    notify(
+        db,
+        patient.id,
+        "admin",
+        "Account notice cleared",
+        "অ্যাকাউন্ট নোটিশ প্রত্যাহার করা হয়েছে",
+        "An administrator cleared the compliance notice from your dashboard.",
+        "অ্যাডমিনিস্ট্রেটর আপনার ড্যাশবোর্ড থেকে নোটিশটি সরিয়ে নিয়েছেন।",
+        "/dashboard?section=profile",
+    )
     db.commit()
     return {"message": "Warning cleared successfully"}
 
@@ -311,6 +361,8 @@ def assign_clinical_guideline(
         raise HTTPException(status_code=404, detail="Patient not found")
 
     existing = None
+    if (archived := guideline_archive(payload.assessment_id, payload.assessment_type)):
+        reject_archive_use("heart" if archived["pathway"] == "cleveland" else "diabetes")
     if payload.assessment_id:
         existing = db.query(ClinicalGuideline).filter(
             ClinicalGuideline.patient_id == patient.id,
@@ -323,15 +375,37 @@ def assign_clinical_guideline(
     if not doc_name.lower().startswith("dr."):
         doc_name = f"Dr. {doc_name}"
 
-    new_guideline = ClinicalGuideline(
-        patient_id=patient.id,
-        doctor_id=current_user.id,
-        doctor_name=doc_name,
-        assessment_type=payload.assessment_type,
-        assessment_id=payload.assessment_id,
-        guideline_text=payload.guideline.strip()
-    )
-    db.add(new_guideline)
+    if existing and (archived := guideline_archive(existing.assessment_id, existing.assessment_type)):
+        reject_archive_use("heart" if archived["pathway"] == "cleveland" else "diabetes")
+
+    if existing:
+        existing.guideline_text = payload.guideline.strip()
+        existing.doctor_name = doc_name
+        existing.created_at = datetime.utcnow()
+    else:
+        new_guideline = ClinicalGuideline(
+            patient_id=patient.id,
+            doctor_id=current_user.id,
+            doctor_name=doc_name,
+            assessment_type=payload.assessment_type,
+            assessment_id=payload.assessment_id,
+            guideline_text=payload.guideline.strip()
+        )
+        db.add(new_guideline)
+
+    if payload.assessment_id and "_" in payload.assessment_id:
+        prefix, raw_id = payload.assessment_id.split("_", 1)
+        if raw_id.isdigit():
+            rec_kind = "diabetes" if prefix == "d" else "heart" if prefix == "c" else None
+            if rec_kind:
+                open_reviews = db.query(ScreeningReview).filter(
+                    ScreeningReview.patient_id == patient.id,
+                    ScreeningReview.record_kind == rec_kind,
+                    ScreeningReview.record_id == int(raw_id),
+                    ScreeningReview.status != "seen",
+                ).all()
+                for rev in open_reviews:
+                    rev.status = "seen"
     
     audit = AuditLog(
         user_id=current_user.id,
@@ -371,6 +445,56 @@ class DoctorReviewPayload(BaseModel):
     decision: str
     notes: Optional[str] = None
     checklist: Optional[dict] = None
+
+
+class DoctorResubmitPayload(BaseModel):
+    bmdc_number: str
+    specialty: str
+    workplace: str
+    note: Optional[str] = ""
+
+
+@router.post("/doctor/resubmit-verification")
+def resubmit_doctor_verification(
+    payload: DoctorResubmitPayload,
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+):
+    if not current_user or (current_user.role or "").lower() != "doctor":
+        raise HTTPException(status_code=403, detail="Doctor account required.")
+    if (current_user.verification_status or "").lower() == "approved":
+        raise HTTPException(status_code=400, detail="Your doctor account has already passed admin review.")
+    bmdc = (payload.bmdc_number or "").strip()[:40]
+    spec = (payload.specialty or "").strip()[:80]
+    work = (payload.workplace or "").strip()[:150]
+    if len(bmdc) < 3 or len(spec) < 3 or len(work) < 3:
+        raise HTTPException(status_code=400, detail="Enter valid BMDC registration text, specialty, and workplace.")
+    current_user.bmdc_number = bmdc
+    current_user.specialty = spec
+    current_user.workplace = work
+    current_user.verification_status = "pending"
+    db.add(AuditLog(
+        user_id=current_user.id,
+        action="DOCTOR_VERIFICATION_RESUBMITTED",
+        details=f"Doctor {current_user.id} updated claimed registration details for admin review",
+    ))
+    for admin in db.query(User).filter(User.role == "admin", User.is_active == 1).all():
+        notify(
+            db,
+            admin.id,
+            "verification",
+            "Doctor verification resubmitted",
+            "ডাক্তার যাচাইয়ের তথ্য পুনরায় জমা হয়েছে",
+            "Open the doctor verification workspace to review updated credentials.",
+            "আপডেট করা তথ্য দেখতে ডাক্তার যাচাইকরণ ট্যাব খুলুন।",
+            "/admin/dashboard?tab=doctors",
+        )
+    db.commit()
+    return {
+        "verification_status": "pending",
+        "independently_verified": False,
+        "message": "Updated registration details sent for admin review.",
+    }
 
 
 @router.post("/admin/doctors/{user_id}/review")
@@ -431,8 +555,21 @@ def get_doctor_records(
 ):
     if not current_user or current_user.role.lower() not in ["doctor", "admin"]:
         raise HTTPException(status_code=403, detail="Doctor access required")
+    latest_review = None
+    if current_user.role.lower() == "doctor":
+        latest_review = (
+            db.query(VerificationReview)
+            .filter(VerificationReview.doctor_id == current_user.id)
+            .order_by(VerificationReview.id.desc())
+            .first()
+        )
     if current_user.role.lower() == "doctor" and (current_user.verification_status or "") != "approved":
-        return {"patients": [], "verification_status": current_user.verification_status or "pending"}
+        return {
+            "patients": [],
+            "verification_status": current_user.verification_status or "pending",
+            "latest_review_note": latest_review.notes if latest_review else None,
+            "latest_review_decision": latest_review.decision if latest_review else None,
+        }
 
     if current_user.role.lower() == "admin":
         patients = db.query(User).filter(User.role == "patient").all()
@@ -469,20 +606,22 @@ def get_doctor_records(
                     shap_data = []
 
             aid = f"d_{r.id}"
-            has_advice = aid in existing_guidelines
 
             assessments.append({
                 "id": aid,
                 "type": "Diabetes Assessment",
+                **archive_metadata(),
+                "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage,
+                                    "feature_importance": shap_data},
                 "date": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "Recent",
-                "status": "Reviewed" if has_advice else "Pending Review",
+                "status": "Archived",
                 "existing_advice": existing_guidelines.get(aid, ""),
                 "metrics": [
-                    {"label": "Glucose", "value": f"{r.glucose or 0}"},
-                    {"label": "BP", "value": f"{r.blood_pressure or 0}"},
-                    {"label": "BMI", "value": f"{r.bmi or 0}"},
-                    {"label": "Insulin", "value": f"{r.insulin or 0}"},
-                    {"label": "Age", "value": f"{r.age or 0}"}
+                    {"label": "Glucose", "value": r.glucose},
+                    {"label": "BP", "value": r.blood_pressure},
+                    {"label": "BMI", "value": r.bmi},
+                    {"label": "Insulin", "value": r.insulin},
+                    {"label": "Age", "value": r.age}
                 ],
                 "shapData": shap_data
             })
@@ -503,13 +642,14 @@ def get_doctor_records(
                     shap_data = []
 
             aid = f"c_{r.id}"
-            has_advice = aid in existing_guidelines
 
             assessments.append({
                 "id": aid,
                 "type": "Cardiovascular Assessment",
+                **archive_metadata("heart"),
+                "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage, "feature_importance": shap_data},
                 "date": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "Recent",
-                "status": "Reviewed" if has_advice else "Pending Review",
+                "status": "Archived",
                 "existing_advice": existing_guidelines.get(aid, ""),
                 "metrics": [
                     {"label": "Resting BP", "value": f"{r.trestbps or 0}"},
@@ -522,14 +662,26 @@ def get_doctor_records(
             })
 
         total_records = len(assessments)
-        has_critical = any("High" in (r.risk_level or "") for r in d_recs + c_recs)
+        has_confirmed_appt = (
+            db.query(Appointment)
+            .filter(
+                Appointment.patient_id == p.id,
+                Appointment.doctor_id == current_user.id,
+                Appointment.status == "confirmed",
+            )
+            .first()
+            is not None
+            if current_user.role.lower() == "doctor"
+            else False
+        )
 
         patient_cases.append({
             "id": p.id,
             "name": p.full_name or p.name or p.username,
             "blood_group": p.blood_group or "O+",
-            "riskLevel": "Critical" if has_critical else "Stable",
-            "riskBadge": "High screening band" if has_critical else "No high screening band",
+            "has_confirmed_appointment": has_confirmed_appt,
+            "riskLevel": "Unassessed",
+            "riskBadge": "No eligible screening",
             "totalRecords": total_records,
             "assessments": assessments
         })
@@ -543,4 +695,6 @@ def get_doctor_records(
     return {
         "patients": patient_cases,
         "verification_status": current_user.verification_status or "approved",
+        "latest_review_note": latest_review.notes if latest_review else None,
+        "latest_review_decision": latest_review.decision if latest_review else None,
     }

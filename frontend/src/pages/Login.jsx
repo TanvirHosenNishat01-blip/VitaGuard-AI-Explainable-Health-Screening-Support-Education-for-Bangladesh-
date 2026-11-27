@@ -154,7 +154,7 @@ function Login() {
     <div className="min-h-screen bg-[#f3f6f9] flex flex-col justify-between font-sans">
       {/* Top Navbar Header */}
       {/* Main Container */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         {role === 'admin' ? (
           <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-gray-100 max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden">
             <div className="p-8 sm:p-12 flex flex-col justify-center">
@@ -178,10 +178,10 @@ function Login() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="signin-username-0" className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     {t.username}
                   </label>
-                  <input
+                  <input id="signin-username-0" autoComplete="username"
                     type="text"
                     required
                     value={username}
@@ -192,10 +192,10 @@ function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="signin-password-1" className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     {t.password}
                   </label>
-                  <input
+                  <input id="signin-password-1" autoComplete="current-password"
                     type="password"
                     required
                     value={password}
@@ -206,10 +206,10 @@ function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="signin-authenticatorCode-2" className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     {t.authCode}
                   </label>
-                  <input
+                  <input id="signin-authenticatorCode-2" autoComplete="one-time-code"
                     type="text"
                     required
                     value={authenticatorCode}
@@ -321,10 +321,10 @@ function Login() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="signin-username-3" className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     {t.username}
                   </label>
-                  <input
+                  <input id="signin-username-3" autoComplete="username"
                     type="text"
                     required
                     value={username}
@@ -335,10 +335,10 @@ function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="signin-password-4" className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     {t.password}
                   </label>
-                  <input
+                  <input id="signin-password-4" autoComplete="current-password"
                     type="password"
                     required
                     value={password}
@@ -389,7 +389,7 @@ function Login() {
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Bottom Footer */}
       <footer className="w-full bg-white border-t border-gray-200 py-3.5 px-8 text-center text-[11px] text-gray-400 flex flex-col sm:flex-row justify-between items-center gap-2">

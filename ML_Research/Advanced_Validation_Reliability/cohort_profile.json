@@ -1,0 +1,186 @@
+{
+  "younger": {
+    "raw_n": 2324,
+    "raw_missing": {
+      "age": 0,
+      "gender": 0,
+      "pulse_rate": 0,
+      "systolic_bp": 0,
+      "diastolic_bp": 0,
+      "glucose": 0,
+      "height": 0,
+      "weight": 0,
+      "bmi": 0,
+      "family_diabetes": 0,
+      "hypertensive": 0,
+      "family_hypertension": 0,
+      "cardiovascular_disease": 0,
+      "stroke": 0,
+      "diabetic": 0
+    },
+    "development_age_counts": {
+      "21": 13,
+      "22": 35,
+      "23": 18,
+      "24": 20,
+      "25": 84,
+      "26": 37,
+      "27": 29,
+      "28": 52,
+      "29": 15,
+      "30": 318,
+      "31": 35,
+      "32": 126,
+      "33": 46,
+      "34": 47,
+      "35": 379,
+      "36": 52,
+      "37": 45,
+      "38": 95,
+      "39": 47,
+      "40": 302
+    },
+    "label_by_feature": {
+      "family_diabetes": {
+        "0": {
+          "count": 1690,
+          "sum": 51,
+          "mean": 0.03017751479289941
+        },
+        "1": {
+          "count": 105,
+          "sum": 2,
+          "mean": 0.01904761904761905
+        }
+      },
+      "high_bp": {
+        "0": {
+          "count": 1291,
+          "sum": 24,
+          "mean": 0.018590240123934933
+        },
+        "1": {
+          "count": 504,
+          "sum": 29,
+          "mean": 0.057539682539682536
+        }
+      },
+      "sex": {
+        "0": {
+          "count": 1396,
+          "sum": 45,
+          "mean": 0.032234957020057305
+        },
+        "1": {
+          "count": 399,
+          "sum": 8,
+          "mean": 0.020050125313283207
+        }
+      }
+    },
+    "repeated_input_groups": 1,
+    "conflicting_label_groups": 0
+  },
+  "older": {
+    "raw_n": 2964,
+    "raw_missing": {
+      "age": 0,
+      "gender": 0,
+      "pulse_rate": 0,
+      "systolic_bp": 0,
+      "diastolic_bp": 0,
+      "glucose": 0,
+      "height": 0,
+      "weight": 0,
+      "bmi": 0,
+      "family_diabetes": 0,
+      "hypertensive": 0,
+      "family_hypertension": 0,
+      "cardiovascular_disease": 0,
+      "stroke": 0,
+      "diabetic": 0
+    },
+    "development_age_counts": {
+      "41": 31,
+      "42": 77,
+      "43": 20,
+      "44": 39,
+      "45": 281,
+      "46": 26,
+      "47": 23,
+      "48": 64,
+      "49": 41,
+      "50": 352,
+      "51": 32,
+      "52": 65,
+      "53": 20,
+      "54": 43,
+      "55": 220,
+      "56": 45,
+      "57": 22,
+      "58": 45,
+      "59": 43,
+      "60": 267,
+      "61": 13,
+      "62": 33,
+      "63": 26,
+      "64": 26,
+      "65": 164,
+      "66": 9,
+      "67": 13,
+      "68": 11,
+      "69": 8,
+      "70": 138,
+      "71": 6,
+      "72": 9,
+      "73": 6,
+      "74": 6,
+      "75": 35,
+      "76": 5,
+      "77": 2,
+      "78": 4,
+      "79": 4,
+      "80": 25
+    },
+    "label_by_feature": {
+      "family_diabetes": {
+        "0": {
+          "count": 2280,
+          "sum": 204,
+          "mean": 0.08947368421052632
+        },
+        "1": {
+          "count": 19,
+          "sum": 2,
+          "mean": 0.10526315789473684
+        }
+      },
+      "high_bp": {
+        "0": {
+          "count": 1157,
+          "sum": 57,
+          "mean": 0.049265341400172864
+        },
+        "1": {
+          "count": 1142,
+          "sum": 149,
+          "mean": 0.13047285464098074
+        }
+      },
+      "sex": {
+        "0": {
+          "count": 1454,
+          "sum": 121,
+          "mean": 0.08321870701513068
+        },
+        "1": {
+          "count": 845,
+          "sum": 85,
+          "mean": 0.10059171597633136
+        }
+      }
+    },
+    "repeated_input_groups": 1,
+    "conflicting_label_groups": 0
+  }
+}

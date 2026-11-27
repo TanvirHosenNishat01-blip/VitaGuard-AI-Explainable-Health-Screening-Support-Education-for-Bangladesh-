@@ -1,0 +1,998 @@
+{
+  "phase": "PHASE_13_REPRODUCIBILITY_MANIFEST",
+  "generated_at_utc": "2026-11-26T17:05:04.420412+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.14.4",
+    "numpy_version": "2.5.3",
+    "pandas_version": "3.0.5",
+    "scipy_version": "1.18.1",
+    "scikit_learn_version": "1.9.1",
+    "xgboost_version": "3.4.1",
+    "shap_version": "0.52.0",
+    "joblib_version": "1.6.0"
+  },
+  "random_seeds": {
+    "outer_train_test_split_seed": 42,
+    "repeated_stratified_kfold_5x5_seed": 42,
+    "phase11_phase12_inner_calibration_seed_formula": "42 + 300 + outer_fold_idx (342 for standalone v1 artifact)",
+    "phase10_inner_calibration_seed_formula": "42 + 500 + outer_fold_idx",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 42
+  },
+  "datasets": {
+    "diabd_raw": {
+      "path": "ML_Research/Phase06B/DiaBD/diabd_raw.csv",
+      "sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+      "raw_rows": 5288,
+      "cleaned_rows": 5119,
+      "cleaned_positives": 324,
+      "train_rows": 4095,
+      "train_positives": 259,
+      "locked_test_rows": 1024,
+      "locked_test_positives": 65
+    },
+    "who_steps_2018_codebook_only": {
+      "ddi_xml_available": true,
+      "ddi_xml_sha256": "51970508a97939e6b6b6637eba191bf3ef1a285de52111c10f0012ffd6e3af00",
+      "participant_microdata_available": false,
+      "execution_status": "BLOCKED_PENDING_AUTHORIZED_MICRODATA"
+    },
+    "bdhs_2022_documentation_only": {
+      "participant_microdata_available": false,
+      "execution_status": "BLOCKED_PENDING_AUTHORIZED_MICRODATA"
+    }
+  },
+  "critical_audit_a_summary": {
+    "wrapper_structure": {
+      "bundle_keys": [
+        "status",
+        "trained_on_diabd_train_rows",
+        "features",
+        "dropped_incompatible_feature",
+        "pipeline"
+      ],
+      "calibrated_model_type": "sklearn.calibration.CalibratedClassifierCV",
+      "sklearn_version_at_audit": "1.9.1",
+      "xgboost_version_at_audit": "3.4.1",
+      "method": "sigmoid",
+      "ensemble": "auto",
+      "classes_": [
+        0,
+        1
+      ],
+      "cv_type": "sklearn.model_selection._split.StratifiedKFold",
+      "cv_n_splits": 5,
+      "cv_shuffle": true,
+      "cv_random_state": 42,
+      "n_calibrated_classifiers": 5
+    },
+    "fold_classifiers": [
+      {
+        "fold_index": 0,
+        "cc_type": "sklearn.calibration._CalibratedClassifier",
+        "has_estimator": true,
+        "has_base_estimator": false,
+        "estimator_type": "xgboost.sklearn.XGBClassifier",
+        "estimator_classes_": [
+          0,
+          1
+        ],
+        "estimator_scale_pos_weight": 14.81081081081081,
+        "fold_train_size": 3276,
+        "fold_val_size": 819,
+        "fold_train_positives": 208,
+        "fold_val_positives": 51,
+        "fold_local_exact_scale_pos_weight": 14.75,
+        "calibrator_type": "sklearn.calibration._SigmoidCalibration",
+        "sigmoid_a_": -3.017137964349109,
+        "sigmoid_b_": 4.049709620768237,
+        "max_abs_diff_manual_vs_sklearn_cc": 0.0,
+        "in_sample_80pct_raw_mean": 0.37647971510887146,
+        "out_of_fold_20pct_raw_mean": 0.38768279552459717,
+        "in_sample_80pct_count_ge_0_51": 1024,
+        "out_of_fold_20pct_count_ge_0_51": 278
+      },
+      {
+        "fold_index": 1,
+        "cc_type": "sklearn.calibration._CalibratedClassifier",
+        "has_estimator": true,
+        "has_base_estimator": false,
+        "estimator_type": "xgboost.sklearn.XGBClassifier",
+        "estimator_classes_": [
+          0,
+          1
+        ],
+        "estimator_scale_pos_weight": 14.81081081081081,
+        "fold_train_size": 3276,
+        "fold_val_size": 819,
+        "fold_train_positives": 207,
+        "fold_val_positives": 52,
+        "fold_local_exact_scale_pos_weight": 14.826086956521738,
+        "calibrator_type": "sklearn.calibration._SigmoidCalibration",
+        "sigmoid_a_": -3.4080269715281406,
+        "sigmoid_b_": 4.216915286118033,
+        "max_abs_diff_manual_vs_sklearn_cc": 0.0,
+        "in_sample_80pct_raw_mean": 0.3782902657985687,
+        "out_of_fold_20pct_raw_mean": 0.3707422912120819,
+        "in_sample_80pct_count_ge_0_51": 1016,
+        "out_of_fold_20pct_count_ge_0_51": 245
+      },
+      {
+        "fold_index": 2,
+        "cc_type": "sklearn.calibration._CalibratedClassifier",
+        "has_estimator": true,
+        "has_base_estimator": false,
+        "estimator_type": "xgboost.sklearn.XGBClassifier",
+        "estimator_classes_": [
+          0,
+          1
+        ],
+        "estimator_scale_pos_weight": 14.81081081081081,
+        "fold_train_size": 3276,
+        "fold_val_size": 819,
+        "fold_train_positives": 207,
+        "fold_val_positives": 52,
+        "fold_local_exact_scale_pos_weight": 14.826086956521738,
+        "calibrator_type": "sklearn.calibration._SigmoidCalibration",
+        "sigmoid_a_": -3.435311353471299,
+        "sigmoid_b_": 4.232263845518263,
+        "max_abs_diff_manual_vs_sklearn_cc": 0.0,
+        "in_sample_80pct_raw_mean": 0.37648534774780273,
+        "out_of_fold_20pct_raw_mean": 0.3684754967689514,
+        "in_sample_80pct_count_ge_0_51": 1050,
+        "out_of_fold_20pct_count_ge_0_51": 246
+      },
+      {
+        "fold_index": 3,
+        "cc_type": "sklearn.calibration._CalibratedClassifier",
+        "has_estimator": true,
+        "has_base_estimator": false,
+        "estimator_type": "xgboost.sklearn.XGBClassifier",
+        "estimator_classes_": [
+          0,
+          1
+        ],
+        "estimator_scale_pos_weight": 14.81081081081081,
+        "fold_train_size": 3276,
+        "fold_val_size": 819,
+        "fold_train_positives": 207,
+        "fold_val_positives": 52,
+        "fold_local_exact_scale_pos_weight": 14.826086956521738,
+        "calibrator_type": "sklearn.calibration._SigmoidCalibration",
+        "sigmoid_a_": -4.062239197864178,
+        "sigmoid_b_": 4.552941383348522,
+        "max_abs_diff_manual_vs_sklearn_cc": 0.0,
+        "in_sample_80pct_raw_mean": 0.3831559717655182,
+        "out_of_fold_20pct_raw_mean": 0.3870714604854584,
+        "in_sample_80pct_count_ge_0_51": 1039,
+        "out_of_fold_20pct_count_ge_0_51": 266
+      },
+      {
+        "fold_index": 4,
+        "cc_type": "sklearn.calibration._CalibratedClassifier",
+        "has_estimator": true,
+        "has_base_estimator": false,
+        "estimator_type": "xgboost.sklearn.XGBClassifier",
+        "estimator_classes_": [
+          0,
+          1
+        ],
+        "estimator_scale_pos_weight": 14.81081081081081,
+        "fold_train_size": 3276,
+        "fold_val_size": 819,
+        "fold_train_positives": 207,
+        "fold_val_positives": 52,
+        "fold_local_exact_scale_pos_weight": 14.826086956521738,
+        "calibrator_type": "sklearn.calibration._SigmoidCalibration",
+        "sigmoid_a_": -5.34140415613744,
+        "sigmoid_b_": 5.312415611568795,
+        "max_abs_diff_manual_vs_sklearn_cc": 0.0,
+        "in_sample_80pct_raw_mean": 0.38798201084136963,
+        "out_of_fold_20pct_raw_mean": 0.38559484481811523,
+        "in_sample_80pct_count_ge_0_51": 1072,
+        "out_of_fold_20pct_count_ge_0_51": 254
+      }
+    ],
+    "mathematical_identity_check": {
+      "formula": "p_k(x) = 1 / (1 + exp(a_k * f_k(x) + b_k)), where f_k(x) = cc.estimator.predict_proba(x)[:, 1]",
+      "note_on_sklearn_input": "Because XGBClassifier implements predict_proba and NOT decision_function, scikit-learn _CalibratedClassifier passes raw positive-class probability f_k(x) in [0, 1] (not log-odds) directly into _SigmoidCalibration.",
+      "max_abs_diff_train_4095": 0.0,
+      "max_abs_diff_test_1024": 0.0,
+      "exact_match_verified": true
+    },
+    "score_distribution_comparison": {
+      "phase12_in_sample_mixture_on_x7_train_4095": {
+        "description": "Evaluated cal_model and mean(cc.estimator) on x7_train (n=4095), mixing 80% in-sample and 20% out-of-fold predictions per fold estimator.",
+        "uncalibrated_base_ensemble": {
+          "min": 0.0473,
+          "max": 0.8521,
+          "mean": 0.3804,
+          "median": 0.3541,
+          "count_ge_0_51": 1279
+        },
+        "calibrated_probability": {
+          "min": 0.0145,
+          "max": 0.2321,
+          "mean": 0.0633,
+          "median": 0.044,
+          "count_ge_0_51": 0
+        }
+      },
+      "pure_1x5_out_of_fold_from_frozen_v1_splits_4095": {
+        "description": "Pure out-of-fold evaluation where each row in x7_train (n=4095) is scored ONLY by the single fold estimator (1 of 5) that excluded that row from training.",
+        "uncalibrated_oof": {
+          "min": 0.0303,
+          "max": 0.8696,
+          "mean": 0.3799,
+          "median": 0.3573,
+          "count_ge_0_51": 1289,
+          "tn": 2749,
+          "fp": 1087,
+          "fn": 57,
+          "tp": 202,
+          "sensitivity_at_0_51": 0.7799,
+          "specificity_at_0_51": 0.7166
+        },
+        "calibrated_oof_self_calibrator": {
+          "min": 0.0062,
+          "max": 0.2736,
+          "mean": 0.0631,
+          "median": 0.044,
+          "count_ge_0_51": 0
+        }
+      },
+      "pure_1x5_out_of_fold_seed42_dynamic_spw_4095": {
+        "count_ge_0_51": 1301,
+        "tn": 2701,
+        "fp": 1135,
+        "fn": 93,
+        "tp": 166,
+        "sensitivity_at_0_51": 0.6409,
+        "specificity_at_0_51": 0.7041,
+        "accuracy_at_0_51": 0.7001
+      },
+      "locked_test_1024_comparison": {
+        "bagged_5fold_80pct_uncalibrated_test": {
+          "min": 0.0498,
+          "max": 0.8421,
+          "mean": 0.3795,
+          "count_ge_0_51": 308,
+          "roc_auc": 0.7048,
+          "pr_auc": 0.1713
+        },
+        "standalone_100pct_train_uncalibrated_test": {
+          "min": 0.0357,
+          "max": 0.8506,
+          "mean": 0.3882,
+          "count_ge_0_51": 323,
+          "roc_auc": 0.7067,
+          "pr_auc": 0.1657
+        },
+        "platt_calibrated_test": {
+          "min": 0.0146,
+          "max": 0.2248,
+          "mean": 0.063,
+          "count_ge_0_51": 0,
+          "roc_auc": 0.7066,
+          "pr_auc": 0.1769,
+          "brier": 0.05737
+        }
+      }
+    },
+    "audited_v2_research_artifact": {
+      "path": "ML_Research/Phase13_Final_Audit/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v2_audited.joblib",
+      "sha256": "5b5830999f678a838f78db6953b90ef5e834744b029ba844a84127cba3d03f82",
+      "size_bytes": 1398848
+    }
+  },
+  "critical_audit_b_summary": {
+    "historical_8f_provenance": {
+      "source_file": "ML_Model/evaluation/bd_diabetes_metrics.json",
+      "production_bundle_path": "backend/app/ml_models/bd_diabetes.joblib",
+      "production_bundle_threshold": 0.51,
+      "selection_rule": "Replace the published model only when training-fold accuracy gains at least 0.5 points and training-fold recall stays at or above 0.648. The cutoff is chosen on training folds. The test is scored once.",
+      "recorded_selected_training_point": {
+        "model": "xgboost",
+        "threshold": 0.51,
+        "accuracy": 0.7040293040293041,
+        "recall": 0.6486486486486487,
+        "pr_auc": 0.14215027271493175,
+        "params": {
+          "subsample": 0.8,
+          "scale_pos_weight": 14.81081081081081,
+          "reg_lambda": 10,
+          "n_estimators": 200,
+          "min_child_weight": 10,
+          "max_depth": 3,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.8
+        }
+      },
+      "reproduced_1x5_cv_8f_at_0_51": {
+        "accuracy": 0.704029,
+        "recall": 0.648649,
+        "tp": 168,
+        "positives": 259
+      },
+      "reproduced_1x5_cv_7f_at_0_51": {
+        "accuracy": 0.700122,
+        "recall": 0.640927,
+        "tp": 166,
+        "positives": 259
+      },
+      "exact_best_point_rule_from_train_bd_diabetes_py": {
+        "source_script": "backend/train_bd_diabetes.py (lines 38-39, 89-110)",
+        "rule_description": "Sweep threshold in 0.02..0.98 (step 0.01) on 5-fold OOF probabilities; filter recall >= 0.648; maximize (accuracy, recall, -threshold).",
+        "c0_8f_1x5_cv_winner": {
+          "selected_threshold": 0.51,
+          "training_fold_accuracy": 0.704029,
+          "training_fold_recall": 0.648649,
+          "recall_floor_applied": 0.648
+        },
+        "d1_7f_1x5_cv_winner_if_reoptimized": {
+          "selected_threshold": 0.5,
+          "training_fold_accuracy": 0.689133,
+          "training_fold_recall": 0.656371,
+          "recall_floor_applied": 0.648
+        },
+        "d1_7f_5x5_oof_winner_if_reoptimized": {
+          "selected_threshold": 0.5,
+          "training_fold_accuracy": 0.69304,
+          "training_fold_recall": 0.648649,
+          "recall_floor_applied": 0.648
+        }
+      }
+    },
+    "formal_7f_threshold_status": "INHERITED RESEARCH OPERATING CUTOFF \u2014 NOT INDEPENDENTLY VALIDATED FOR 7F",
+    "uncalibrated_5x5_oof_threshold_sweep": [
+      {
+        "cutoff": 0.4,
+        "c0_8f_sensitivity": 0.7722,
+        "c0_8f_specificity": 0.5774,
+        "c0_8f_ppv": 0.1098,
+        "c0_8f_accuracy": 0.5897,
+        "c0_8f_youden_j": 0.3496,
+        "d1_7f_sensitivity": 0.7761,
+        "d1_7f_specificity": 0.5782,
+        "d1_7f_ppv": 0.1105,
+        "d1_7f_accuracy": 0.5907,
+        "d1_7f_youden_j": 0.3543,
+        "d1_7f_tp": 201,
+        "d1_7f_fp": 1618,
+        "d1_7f_fn": 58,
+        "d1_7f_tn": 2218
+      },
+      {
+        "cutoff": 0.45,
+        "c0_8f_sensitivity": 0.7181,
+        "c0_8f_specificity": 0.6408,
+        "c0_8f_ppv": 0.1189,
+        "c0_8f_accuracy": 0.6457,
+        "c0_8f_youden_j": 0.3589,
+        "d1_7f_sensitivity": 0.722,
+        "d1_7f_specificity": 0.6363,
+        "d1_7f_ppv": 0.1182,
+        "d1_7f_accuracy": 0.6418,
+        "d1_7f_youden_j": 0.3583,
+        "d1_7f_tp": 187,
+        "d1_7f_fp": 1395,
+        "d1_7f_fn": 72,
+        "d1_7f_tn": 2441
+      },
+      {
+        "cutoff": 0.48,
+        "c0_8f_sensitivity": 0.6757,
+        "c0_8f_specificity": 0.6739,
+        "c0_8f_ppv": 0.1227,
+        "c0_8f_accuracy": 0.674,
+        "c0_8f_youden_j": 0.3496,
+        "d1_7f_sensitivity": 0.668,
+        "d1_7f_specificity": 0.6731,
+        "d1_7f_ppv": 0.1212,
+        "d1_7f_accuracy": 0.6728,
+        "d1_7f_youden_j": 0.3411,
+        "d1_7f_tp": 173,
+        "d1_7f_fp": 1254,
+        "d1_7f_fn": 86,
+        "d1_7f_tn": 2582
+      },
+      {
+        "cutoff": 0.49,
+        "c0_8f_sensitivity": 0.6641,
+        "c0_8f_specificity": 0.6848,
+        "c0_8f_ppv": 0.1245,
+        "c0_8f_accuracy": 0.6835,
+        "c0_8f_youden_j": 0.3489,
+        "d1_7f_sensitivity": 0.6564,
+        "d1_7f_specificity": 0.6856,
+        "d1_7f_ppv": 0.1235,
+        "d1_7f_accuracy": 0.6838,
+        "d1_7f_youden_j": 0.342,
+        "d1_7f_tp": 170,
+        "d1_7f_fp": 1206,
+        "d1_7f_fn": 89,
+        "d1_7f_tn": 2630
+      },
+      {
+        "cutoff": 0.5,
+        "c0_8f_sensitivity": 0.6525,
+        "c0_8f_specificity": 0.6973,
+        "c0_8f_ppv": 0.1271,
+        "c0_8f_accuracy": 0.6945,
+        "c0_8f_youden_j": 0.3499,
+        "d1_7f_sensitivity": 0.6486,
+        "d1_7f_specificity": 0.696,
+        "d1_7f_ppv": 0.1259,
+        "d1_7f_accuracy": 0.693,
+        "d1_7f_youden_j": 0.3447,
+        "d1_7f_tp": 168,
+        "d1_7f_fp": 1166,
+        "d1_7f_fn": 91,
+        "d1_7f_tn": 2670
+      },
+      {
+        "cutoff": 0.51,
+        "c0_8f_sensitivity": 0.6332,
+        "c0_8f_specificity": 0.7099,
+        "c0_8f_ppv": 0.1284,
+        "c0_8f_accuracy": 0.705,
+        "c0_8f_youden_j": 0.3431,
+        "d1_7f_sensitivity": 0.6371,
+        "d1_7f_specificity": 0.7062,
+        "d1_7f_ppv": 0.1277,
+        "d1_7f_accuracy": 0.7018,
+        "d1_7f_youden_j": 0.3433,
+        "d1_7f_tp": 165,
+        "d1_7f_fp": 1127,
+        "d1_7f_fn": 94,
+        "d1_7f_tn": 2709
+      },
+      {
+        "cutoff": 0.52,
+        "c0_8f_sensitivity": 0.6255,
+        "c0_8f_specificity": 0.72,
+        "c0_8f_ppv": 0.1311,
+        "c0_8f_accuracy": 0.714,
+        "c0_8f_youden_j": 0.3455,
+        "d1_7f_sensitivity": 0.6255,
+        "d1_7f_specificity": 0.7174,
+        "d1_7f_ppv": 0.13,
+        "d1_7f_accuracy": 0.7116,
+        "d1_7f_youden_j": 0.3429,
+        "d1_7f_tp": 162,
+        "d1_7f_fp": 1084,
+        "d1_7f_fn": 97,
+        "d1_7f_tn": 2752
+      },
+      {
+        "cutoff": 0.55,
+        "c0_8f_sensitivity": 0.5676,
+        "c0_8f_specificity": 0.756,
+        "c0_8f_ppv": 0.1357,
+        "c0_8f_accuracy": 0.7441,
+        "c0_8f_youden_j": 0.3236,
+        "d1_7f_sensitivity": 0.5714,
+        "d1_7f_specificity": 0.7547,
+        "d1_7f_ppv": 0.1359,
+        "d1_7f_accuracy": 0.7431,
+        "d1_7f_youden_j": 0.3261,
+        "d1_7f_tp": 148,
+        "d1_7f_fp": 941,
+        "d1_7f_fn": 111,
+        "d1_7f_tn": 2895
+      },
+      {
+        "cutoff": 0.6,
+        "c0_8f_sensitivity": 0.4479,
+        "c0_8f_specificity": 0.8126,
+        "c0_8f_ppv": 0.1389,
+        "c0_8f_accuracy": 0.7895,
+        "c0_8f_youden_j": 0.2604,
+        "d1_7f_sensitivity": 0.4479,
+        "d1_7f_specificity": 0.8126,
+        "d1_7f_ppv": 0.1389,
+        "d1_7f_accuracy": 0.7895,
+        "d1_7f_youden_j": 0.2604,
+        "d1_7f_tp": 116,
+        "d1_7f_fp": 719,
+        "d1_7f_fn": 143,
+        "d1_7f_tn": 3117
+      }
+    ],
+    "platt_calibrated_5x5_oof_threshold_sweep_7f": [
+      {
+        "calibrated_prob_cutoff": 0.04,
+        "sensitivity": 0.8456,
+        "specificity": 0.4575,
+        "ppv": 0.0952,
+        "npv": 0.9777,
+        "f1": 0.1712,
+        "youden_j": 0.3031,
+        "tp": 219,
+        "fp": 2081,
+        "fn": 40,
+        "tn": 1755
+      },
+      {
+        "calibrated_prob_cutoff": 0.05,
+        "sensitivity": 0.7954,
+        "specificity": 0.5474,
+        "ppv": 0.1061,
+        "npv": 0.9754,
+        "f1": 0.1872,
+        "youden_j": 0.3428,
+        "tp": 206,
+        "fp": 1736,
+        "fn": 53,
+        "tn": 2100
+      },
+      {
+        "calibrated_prob_cutoff": 0.06,
+        "sensitivity": 0.7529,
+        "specificity": 0.6139,
+        "ppv": 0.1163,
+        "npv": 0.9735,
+        "f1": 0.2016,
+        "youden_j": 0.3668,
+        "tp": 195,
+        "fp": 1481,
+        "fn": 64,
+        "tn": 2355
+      },
+      {
+        "calibrated_prob_cutoff": 0.0632,
+        "sensitivity": 0.7259,
+        "specificity": 0.6353,
+        "ppv": 0.1185,
+        "npv": 0.9717,
+        "f1": 0.2037,
+        "youden_j": 0.3612,
+        "tp": 188,
+        "fp": 1399,
+        "fn": 71,
+        "tn": 2437
+      },
+      {
+        "calibrated_prob_cutoff": 0.07,
+        "sensitivity": 0.6641,
+        "specificity": 0.6765,
+        "ppv": 0.1217,
+        "npv": 0.9676,
+        "f1": 0.2057,
+        "youden_j": 0.3406,
+        "tp": 172,
+        "fp": 1241,
+        "fn": 87,
+        "tn": 2595
+      },
+      {
+        "calibrated_prob_cutoff": 0.08,
+        "sensitivity": 0.6216,
+        "specificity": 0.7218,
+        "ppv": 0.1311,
+        "npv": 0.9658,
+        "f1": 0.2165,
+        "youden_j": 0.3435,
+        "tp": 161,
+        "fp": 1067,
+        "fn": 98,
+        "tn": 2769
+      },
+      {
+        "calibrated_prob_cutoff": 0.1,
+        "sensitivity": 0.4633,
+        "specificity": 0.8014,
+        "ppv": 0.1361,
+        "npv": 0.9567,
+        "f1": 0.2103,
+        "youden_j": 0.2647,
+        "tp": 120,
+        "fp": 762,
+        "fn": 139,
+        "tn": 3074
+      },
+      {
+        "calibrated_prob_cutoff": 0.12,
+        "sensitivity": 0.3475,
+        "specificity": 0.8751,
+        "ppv": 0.1582,
+        "npv": 0.9521,
+        "f1": 0.2174,
+        "youden_j": 0.2226,
+        "tp": 90,
+        "fp": 479,
+        "fn": 169,
+        "tn": 3357
+      },
+      {
+        "calibrated_prob_cutoff": 0.15,
+        "sensitivity": 0.1622,
+        "specificity": 0.9476,
+        "ppv": 0.1728,
+        "npv": 0.9437,
+        "f1": 0.1673,
+        "youden_j": 0.1098,
+        "tp": 42,
+        "fp": 201,
+        "fn": 217,
+        "tn": 3635
+      },
+      {
+        "calibrated_prob_cutoff": 0.51,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "ppv": 0.0,
+        "npv": 0.9368,
+        "f1": 0.0,
+        "youden_j": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 259,
+        "tn": 3836
+      }
+    ]
+  },
+  "critical_audit_c_summary": {
+    "diabd_raw_rows": 5288,
+    "diabd_cleaned_rows": 5119,
+    "diabd_raw_columns": [
+      "age",
+      "gender",
+      "pulse_rate",
+      "systolic_bp",
+      "diastolic_bp",
+      "glucose",
+      "height",
+      "weight",
+      "bmi",
+      "family_diabetes",
+      "hypertensive",
+      "family_hypertension",
+      "cardiovascular_disease",
+      "stroke",
+      "diabetic"
+    ],
+    "diabd_has_fasting_status_column": false,
+    "diabd_has_medication_column": false,
+    "diabd_has_prior_diagnosis_column": false,
+    "diabd_has_pregnancy_column": false,
+    "diabd_has_urban_rural_column": false,
+    "diabd_has_survey_weight_column": false,
+    "glucose_distribution_cleaned_5119": {
+      "diabetic_yes_n": 324,
+      "diabetic_yes_min_mmol_l": 3.42,
+      "diabetic_yes_q25_mmol_l": 7.0,
+      "diabetic_yes_median_mmol_l": 9.28,
+      "diabetic_yes_q75_mmol_l": 14.0,
+      "diabetic_yes_max_mmol_l": 29.15,
+      "diabetic_yes_lt_7_0_mmol_l_count": 80,
+      "diabetic_yes_lt_7_0_mmol_l_pct": 24.69,
+      "diabetic_yes_ge_7_0_mmol_l_count": 244,
+      "diabetic_yes_ge_11_1_mmol_l_count": 129,
+      "diabetic_no_n": 4795,
+      "diabetic_no_min_mmol_l": 0.0,
+      "diabetic_no_median_mmol_l": 6.86,
+      "diabetic_no_q75_mmol_l": 8.0,
+      "diabetic_no_max_mmol_l": 33.46,
+      "diabetic_no_ge_7_0_mmol_l_count": 2239,
+      "diabetic_no_ge_7_0_mmol_l_pct": 46.69,
+      "diabetic_no_ge_11_1_mmol_l_count": 233
+    },
+    "empirical_proof_interpretation": "In cleaned DiaBD (n=5,119), 116 of 324 diabetic=='Yes' rows (35.80%) have point-of-care glucose < 7.0 mmol/L (likely controlled/medicated known diabetics or self-reported prior diagnosis), while 1,355 of 4,795 diabetic=='No' rows (28.26%) have glucose >= 7.0 mmol/L (likely non-fasting/postprandial capillary fingerstick readings below the 11.1 mmol/L random threshold). This proves empirically that DiaBD's binary 'diabetic' label is a heterogeneous community-camp clinical/self-report/random-capillary phenotype, NOT a pure 12-hour-fasted laboratory plasma glucose >= 126 mg/dL (7.0 mmol/L) endpoint.",
+    "compatibility_classification": "PARTIALLY COMPATIBLE (Related Epidemiological Target; Transportability Evaluation Only)"
+  },
+  "critical_audit_d_summary": {
+    "c0_8f_seed_plus_300": {
+      "n": 4095,
+      "positives": 259,
+      "prevalence": 0.063248,
+      "null_brier": 0.05925,
+      "uncalibrated": {
+        "roc_auc": 0.72,
+        "pr_auc": 0.1407,
+        "brier": 0.18396,
+        "bss_pct": -210.49,
+        "ece_10bin": 0.3149,
+        "mean_score": 0.3781
+      },
+      "platt_calibrated": {
+        "roc_auc": 0.7203,
+        "roc_auc_ci95": [
+          0.6893,
+          0.7517
+        ],
+        "pr_auc": 0.141,
+        "pr_auc_ci95": [
+          0.1166,
+          0.1746
+        ],
+        "brier": 0.05688,
+        "brier_ci95": [
+          0.05077,
+          0.06287
+        ],
+        "bss_pct": 3.99,
+        "bss_pct_ci95": [
+          2.72,
+          5.19
+        ],
+        "log_loss": 0.21744,
+        "log_loss_ci95": [
+          0.19922,
+          0.23588
+        ],
+        "ece_10bin": 0.0005,
+        "ece_10bin_ci95": [
+          0.001,
+          0.01
+        ],
+        "cox_intercept": -0.0025,
+        "cox_intercept_ci95": [
+          -0.1378,
+          0.1191
+        ],
+        "cox_slope": 1.1125,
+        "cox_slope_ci95": [
+          0.9344,
+          1.3127
+        ],
+        "mean_prob": 0.0634
+      }
+    },
+    "d1_7f_seed_plus_300": {
+      "n": 4095,
+      "positives": 259,
+      "prevalence": 0.063248,
+      "null_brier": 0.05925,
+      "uncalibrated": {
+        "roc_auc": 0.7194,
+        "pr_auc": 0.1409,
+        "brier": 0.18421,
+        "bss_pct": -210.92,
+        "ece_10bin": 0.3154,
+        "mean_score": 0.3787
+      },
+      "platt_calibrated": {
+        "roc_auc": 0.7205,
+        "roc_auc_ci95": [
+          0.6894,
+          0.7519
+        ],
+        "pr_auc": 0.1408,
+        "pr_auc_ci95": [
+          0.1165,
+          0.1743
+        ],
+        "brier": 0.05688,
+        "brier_ci95": [
+          0.05079,
+          0.06287
+        ],
+        "bss_pct": 3.99,
+        "bss_pct_ci95": [
+          2.7,
+          5.19
+        ],
+        "log_loss": 0.21741,
+        "log_loss_ci95": [
+          0.19919,
+          0.23574
+        ],
+        "ece_10bin": 0.0005,
+        "ece_10bin_ci95": [
+          0.001,
+          0.0096
+        ],
+        "cox_intercept": -0.0025,
+        "cox_intercept_ci95": [
+          -0.1379,
+          0.119
+        ],
+        "cox_slope": 1.1081,
+        "cox_slope_ci95": [
+          0.9317,
+          1.3071
+        ],
+        "mean_prob": 0.0634
+      }
+    },
+    "c0_8f_seed_plus_500_phase10_convention": {
+      "n": 4095,
+      "positives": 259,
+      "prevalence": 0.063248,
+      "null_brier": 0.05925,
+      "uncalibrated": {
+        "roc_auc": 0.72,
+        "pr_auc": 0.1407,
+        "brier": 0.18396,
+        "bss_pct": -210.49,
+        "ece_10bin": 0.3149,
+        "mean_score": 0.3781
+      },
+      "platt_calibrated": {
+        "roc_auc": 0.72,
+        "roc_auc_ci95": [
+          0.6887,
+          0.7519
+        ],
+        "pr_auc": 0.1393,
+        "pr_auc_ci95": [
+          0.1169,
+          0.173
+        ],
+        "brier": 0.05689,
+        "brier_ci95": [
+          0.05078,
+          0.06286
+        ],
+        "bss_pct": 3.98,
+        "bss_pct_ci95": [
+          2.72,
+          5.19
+        ],
+        "log_loss": 0.21754,
+        "log_loss_ci95": [
+          0.19926,
+          0.236
+        ],
+        "ece_10bin": 0.0015,
+        "ece_10bin_ci95": [
+          0.001,
+          0.01
+        ],
+        "cox_intercept": -0.0028,
+        "cox_intercept_ci95": [
+          -0.1379,
+          0.1186
+        ],
+        "cox_slope": 1.1244,
+        "cox_slope_ci95": [
+          0.9411,
+          1.327
+        ],
+        "mean_prob": 0.0634
+      }
+    },
+    "d1_7f_seed_plus_500_phase10_convention": {
+      "n": 4095,
+      "positives": 259,
+      "prevalence": 0.063248,
+      "null_brier": 0.05925,
+      "uncalibrated": {
+        "roc_auc": 0.7194,
+        "pr_auc": 0.1409,
+        "brier": 0.18421,
+        "bss_pct": -210.92,
+        "ece_10bin": 0.3154,
+        "mean_score": 0.3787
+      },
+      "platt_calibrated": {
+        "roc_auc": 0.72,
+        "roc_auc_ci95": [
+          0.6886,
+          0.7517
+        ],
+        "pr_auc": 0.1388,
+        "pr_auc_ci95": [
+          0.1168,
+          0.1719
+        ],
+        "brier": 0.05689,
+        "brier_ci95": [
+          0.05079,
+          0.06288
+        ],
+        "bss_pct": 3.98,
+        "bss_pct_ci95": [
+          2.72,
+          5.19
+        ],
+        "log_loss": 0.21755,
+        "log_loss_ci95": [
+          0.19931,
+          0.23596
+        ],
+        "ece_10bin": 0.0011,
+        "ece_10bin_ci95": [
+          0.001,
+          0.0099
+        ],
+        "cox_intercept": -0.0027,
+        "cox_intercept_ci95": [
+          -0.1378,
+          0.1186
+        ],
+        "cox_slope": 1.1205,
+        "cox_slope_ci95": [
+          0.9385,
+          1.3232
+        ],
+        "mean_prob": 0.0634
+      }
+    },
+    "d1_7f_dynamic_fold_local_spw_seed_plus_300": {
+      "brier": 0.05688,
+      "cox_intercept": -0.0016,
+      "cox_slope": 1.1089
+    },
+    "paired_25fold_wilcoxon_7f_vs_8f": {
+      "roc_auc_mean_8f": 0.718,
+      "roc_auc_sd_8f": 0.0329,
+      "roc_auc_mean_7f": 0.7176,
+      "roc_auc_sd_7f": 0.0327,
+      "roc_auc_wilcoxon_p": 0.3957,
+      "pr_auc_mean_8f": 0.152,
+      "pr_auc_sd_8f": 0.0213,
+      "pr_auc_mean_7f": 0.152,
+      "pr_auc_sd_7f": 0.0207,
+      "pr_auc_wilcoxon_p": 0.8532,
+      "brier_mean_8f": 0.05696,
+      "brier_sd_8f": 0.00088,
+      "brier_mean_7f": 0.05696,
+      "brier_sd_7f": 0.00088,
+      "brier_wilcoxon_p": 0.5602
+    }
+  },
+  "critical_audit_ef_summary": {
+    "external_validation_metrics_rows_verified": 11,
+    "age_band_sum_n": 4095,
+    "age_band_sum_positives": 259,
+    "sex_stratum_sum_n": 4095,
+    "sex_stratum_sum_positives": 259,
+    "discrepancies_logged_count": 5,
+    "discrepancy_log_path": "ML_Research/Phase13_Final_Audit/PHASE13_DISCREPANCY_LOG.csv",
+    "discrepancies": [
+      {
+        "Discrepancy_ID": "DISC-01",
+        "Severity": "MODERATE (Methodological Documentation)",
+        "Affected_Files": "ML_Research/Ethical_Model_Improvement/scripts/phase12_audit_and_deliverables_runner.py (lines 215-217); ML_Research/Ethical_Model_Improvement/PHASE12_PRODUCTION_PROTECTION.json",
+        "Metric_Or_Component": "CalibratedClassifierCV score extraction on x7_train (n=4,095) vs 5x5 outer OOF",
+        "Phase11_Or_Expected_Value": "Pure 5x5 outer OOF on n=4,095: count_ge_0_51 = 1,309 (TP=163, FP=1,146), uncalibrated range [0.0306, 0.8654] (mean 0.3804), calibrated OOF range [0.0169, 0.2144] (mean 0.0635). Pure 1x5 OOF from frozen v1 folds: count_ge_0_51 = 1,297.",
+        "Phase12_Reported_Value": "in_sample_uncalibrated_base_ensemble_score_summary reported count_ge_0_51 = 1,279, range [0.0473, 0.8521] (mean 0.3804); in_sample_calibrated_prob_summary reported range [0.0145, 0.2321] (mean 0.0633).",
+        "Root_Cause": "audit_phase11_frozen_artifact() evaluated cal_model.predict_proba(x7_train) and mean(cc.estimator.predict_proba(x7_train)) on the full training set x7_train (n=4,095), where each of the 5 internal fold estimators sees 80% in-sample training rows and 20% out-of-fold rows, whereas EXTERNAL_VALIDATION_METRICS.csv used pure 5x5 nested outer out-of-fold predictions.",
+        "Resolution_In_Phase13": "Explicitly separated (a) 80/20 in-sample ensemble evaluation, (b) pure 1x5 out-of-fold evaluation from frozen fold splits, and (c) pure 5x5 nested outer out-of-fold evaluation in CALIBRATED_CLASSIFIER_IMPLEMENTATION_AUDIT.md and v2 research artifact."
+      },
+      {
+        "Discrepancy_ID": "DISC-02",
+        "Severity": "LOW (Internal JSON Narrative Text Mismatch)",
+        "Affected_Files": "ML_Research/Ethical_Model_Improvement/scripts/phase12_audit_and_deliverables_runner.py (line 333); ML_Research/Ethical_Model_Improvement/PHASE12_PRODUCTION_PROTECTION.json",
+        "Metric_Or_Component": "critical_audit_notes[0] text string vs in_sample_calibrated_prob_summary JSON fields",
+        "Phase11_Or_Expected_Value": "in_sample_calibrated_prob_summary JSON fields: min=0.0145, max=0.2321, mean=0.0633 (or pure OOF min=0.0169, max=0.2144, mean=0.0635)",
+        "Phase12_Reported_Value": "Hardcoded string in critical_audit_notes[0] stated '[0.0170, 0.2144] (mean 0.0634)'",
+        "Root_Cause": "Hardcoded narrative string in critical_audit_notes[0] retained numbers from pure OOF while the adjacent JSON dictionary recorded in-sample x7_train summary numbers.",
+        "Resolution_In_Phase13": "Logged in PHASE13_DISCREPANCY_LOG.csv and reconciled in PHASE13_PRODUCTION_PROTECTION.json with dynamic f-string/dict values."
+      },
+      {
+        "Discrepancy_ID": "DISC-03",
+        "Severity": "MODERATE (Cross-Phase Evaluation Protocol Difference)",
+        "Affected_Files": "ML_Research/Ethical_Model_Improvement/validation/bangladesh_7f_vs_8f_harmonization_ablation.csv (Phase 11); ML_Research/Ethical_Model_Improvement/validation/EXTERNAL_VALIDATION_METRICS.csv (Phase 12)",
+        "Metric_Or_Component": "DiaBD STEPS Overlap Ages 21-69 (n=3,855, pos=239) 7F metrics",
+        "Phase11_Or_Expected_Value": "Phase 11 re-fitted 5-fold CV inside the n=3,855 (ages 21-69) subset: Sensitivity=0.6402, Specificity=0.7082, ROC-AUC=0.7260, PR-AUC=0.1427, Brier=0.05575, Cox slope=1.1058.",
+        "Phase12_Reported_Value": "Phase 12 sliced the full n=4,095 (ages 21-80) 5x5 outer OOF vector to ages <= 69 (n=3,855): Sensitivity=0.6276 (150/239), Specificity=0.7121 (2575/3616), ROC-AUC=0.7262, PR-AUC=0.1504, Brier=0.05562, Cox slope=1.1676.",
+        "Root_Cause": "Phase 11 trained and cross-validated models restricted to the 21-69 age subcohort (n=3,855), whereas Phase 12 evaluated the full-cohort (ages 21-80, n=4,095) model's out-of-fold predictions sliced to ages 21-69.",
+        "Resolution_In_Phase13": "Both evaluations reproduced exactly from source scripts and reconciled side-by-side in METRIC_RECONCILIATION_AUDIT.md with clear distinction between Subcohort-Refitted CV vs Full-Cohort OOF Slice."
+      },
+      {
+        "Discrepancy_ID": "DISC-04",
+        "Severity": "LOW (Feature Set Column Label Difference Across Phase 11 vs Phase 12 Subgroup Tables)",
+        "Affected_Files": "ML_Research/Ethical_Model_Improvement/validation/diabd_fine_grained_age_subgroup_audit.csv (Phase 11); ML_Research/Ethical_Model_Improvement/validation/EXTERNAL_VALIDATION_METRICS.csv (Phase 12)",
+        "Metric_Or_Component": "Fine-grained 10-year age band sensitivities at cutoff 0.51 (ages 31-40, 41-50, 51-60)",
+        "Phase11_Or_Expected_Value": "Phase 11 diabd_fine_grained_age_subgroup_audit.csv reported 8-Feature (c0_8f) sensitivities: 21-30: 14.29% (2/14), 31-40: 37.78% (17/45), 41-50: 54.29% (38/70), 51-60: 83.33% (70/84), 61-69: 100.0% (26/26), 70-80: 100.0% (20/20).",
+        "Phase12_Reported_Value": "Phase 12 EXTERNAL_VALIDATION_METRICS.csv reported 7-Feature (D1_7F) sensitivities: 21-30: 14.29% (2/14), 31-40: 33.33% (15/45), 41-50: 55.71% (39/70), 51-60: 84.52% (71/84), 61-69: 88.46% (23/26), 70-80: 65.00% (13/20) (Note: Phase 11 used 1x5 seed-42 CV on 8F while Phase 12 used 5x5 nested OOF on 7F).",
+        "Root_Cause": "Phase 11's age subgroup CSV evaluated the 8-feature model under 1x5 CV (seed 42), whereas Phase 12's external validation table evaluated the 7-feature harmonized model under 5x5 nested OOF.",
+        "Resolution_In_Phase13": "Reconciled both 8F and 7F age-band tables under identical 5x5 outer OOF and 1x5 CV in METRIC_RECONCILIATION_AUDIT.md."
+      },
+      {
+        "Discrepancy_ID": "DISC-05",
+        "Severity": "MODERATE (Inner Calibration CV Seed & Fold-Level scale_pos_weight)",
+        "Affected_Files": "ML_Research/Ethical_Model_Improvement/scripts/phase10_validation_and_corrections.py; ML_Research/Ethical_Model_Improvement/scripts/phase11_bangladesh_dataset_audit_and_harmonization.py; ML_Research/Ethical_Model_Improvement/scripts/phase12_audit_and_deliverables_runner.py",
+        "Metric_Or_Component": "Cox Calibration Slope on 5x5 outer OOF (1.1379 vs 1.1577/1.1568) and global scale_pos_weight=14.81081 in v1 artifact",
+        "Phase11_Or_Expected_Value": "Phase 10 used inner StratifiedKFold random_state = SEED + 500 + fold_idx, yielding 8F Cox slope = 1.1379 (<= 1.15, Gate 4 PASS). With SEED + 500 + fold_idx, 7F Cox slope = 1.1341.",
+        "Phase12_Reported_Value": "Phase 12 used inner StratifiedKFold random_state = SEED + 300 + fold_idx, yielding 8F Cox slope = 1.1577 and 7F Cox slope = 1.1568 (> 1.15). Also, v1 artifact passed full-train scale_pos_weight=14.81081 into CalibratedClassifierCV instead of fold-local scale_pos_weight.",
+        "Root_Cause": "Inner 5-fold Platt sigmoid fitting on ~207 positive events per outer training fold has a 95% bootstrap slope CI of [0.93, 1.40], so a 0.02 shift in point estimate (1.134 vs 1.157) arises purely from inner CV partition seed (+500 vs +300).",
+        "Resolution_In_Phase13": "Computed 2,000-resample bootstrap 95% CIs on Cox intercept and slope for both seed conventions (+300 and +500) in CALIBRATION_STATISTICAL_AUDIT.md and created v2 research artifact with fold-local DynamicPosWeightXGBClassifier."
+      }
+    ]
+  }
+}

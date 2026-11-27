@@ -28,6 +28,8 @@ from app.services.notify import notify, serialize_notification
 from app.services.phase2 import plain_text
 from app.services.privacy import CONSENT_VERSION, consent_is_withdrawn
 
+from app.services.pima_archive import archive_metadata, guideline_archive
+
 router = APIRouter(tags=["Platform"])
 
 
@@ -118,17 +120,19 @@ def patient_journey(
         events.append({
             "at": row.created_at.isoformat() if row.created_at else None,
             "kind": "screening",
-            "title_en": "Saved diabetes screening",
-            "title_bn": "সেভ করা ডায়াবেটিস স্ক্রিনিং",
-            "detail": row.risk_level,
+            **archive_metadata(),
+            "title_en": "Archived Pima record · invalid for care",
+            "title_bn": "সংরক্ষিত পিমা রেকর্ড · চিকিৎসায় ব্যবহারযোগ্য নয়",
+            "detail": "",
         })
     for row in db.query(CardioPredictionRecord).filter(CardioPredictionRecord.user_id == user.id).all():
         events.append({
             "at": row.created_at.isoformat() if row.created_at else None,
             "kind": "screening",
-            "title_en": "Saved heart screening",
-            "title_bn": "সেভ করা হার্ট স্ক্রিনিং",
-            "detail": row.risk_level,
+            **archive_metadata("heart"),
+            "title_en": "Archived Cleveland research score",
+            "title_bn": "ক্লিভল্যান্ড গবেষণার সংরক্ষিত স্কোর",
+            "detail": "",
         })
     for row in db.query(Appointment).filter(Appointment.patient_id == user.id).all():
         events.append({
@@ -136,6 +140,7 @@ def patient_journey(
             "kind": "appointment",
             "title_en": f"Appointment {row.status}",
             "title_bn": f"অ্যাপয়েন্টমেন্ট {row.status}",
+            **(archive_metadata(row.kind) if row.kind in {"diabetes", "heart"} else {}),
             "detail": row.kind,
         })
     for row in db.query(ClinicalGuideline).filter(ClinicalGuideline.patient_id == user.id).all():
@@ -144,6 +149,7 @@ def patient_journey(
             "kind": "guideline",
             "title_en": "Doctor guideline",
             "title_bn": "ডাক্তারের গাইডলাইন",
+            **guideline_archive(row.assessment_id, row.assessment_type),
             "detail": row.assessment_type,
         })
     for row in db.query(ScreeningReview).filter(ScreeningReview.patient_id == user.id).all():
@@ -152,6 +158,7 @@ def patient_journey(
             "kind": "review",
             "title_en": f"Review request {row.status}",
             "title_bn": f"রিভিউ অনুরোধ {row.status}",
+            **(archive_metadata(row.record_kind) if row.record_kind in {"diabetes", "heart"} else {}),
             "detail": row.record_kind,
         })
     events.sort(key=lambda item: item.get("at") or "", reverse=True)

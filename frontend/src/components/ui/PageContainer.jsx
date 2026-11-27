@@ -10,7 +10,7 @@ const MAX_WIDTH_CLASSES = {
 function PageContainer({
   children,
   size = 'default',
-  as: Component = 'main',
+  as: Component = 'div',
   className = '',
   ...rest
 }) {

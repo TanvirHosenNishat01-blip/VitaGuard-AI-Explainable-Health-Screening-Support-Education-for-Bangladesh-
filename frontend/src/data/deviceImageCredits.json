@@ -1,0 +1,114 @@
+{
+  "glucometer": {
+    "file": "/devices/glucometer.jpg",
+    "title": "Bayer Contour glucose meter test strip",
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bayer_Contour_glucose_meter_test_strip-0904.jpg"
+  },
+  "cgm": {
+    "file": "/devices/cgm.jpg",
+    "title": "FreeStyle Libre sensor on upper arm with reader",
+    "author": "Thirunavukkarasye-Raveendran",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:FreeStyle_libre_am_Oberarm_und_Ausleseger%C3%A4t-1.JPG"
+  },
+  "insulin-pen": {
+    "file": "/devices/insulin-pen.jpg",
+    "title": "Prefilled insulin pen injector",
+    "author": "Marius Vassnes",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Green_insulin_pen_(Insulatard_insulin).jpg"
+  },
+  "insulin-pen-labeled": {
+    "file": "/devices/insulin-pen-labeled.jpg",
+    "title": "Insulin pen diagram (labeled)",
+    "author": "Wesalius / Berchanhimez",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Insulin_pen_(labeled).jpg"
+  },
+  "insulin-cooler": {
+    "file": "/devices/insulin-cooler.jpg",
+    "title": "Evaporative insulin cooling travel pouch",
+    "author": "VitaGuard Clinical Illustration",
+    "license": "Educational Illustration",
+    "source": ""
+  },
+  "foot-monofilament": {
+    "file": "/devices/foot-monofilament.jpg",
+    "title": "10-g monofilament diabetic foot neuropathy sensory check",
+    "author": "Enter (Wikimedia Commons)",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Monofilament_bei_DFS.jpg"
+  },
+  "bp-monitor": {
+    "file": "/devices/bp-monitor.jpg",
+    "title": "Automatic oscillometric upper-arm blood pressure monitor",
+    "author": "Albarubescens",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sphygmomanometer,_automatic_blood_pressure_monitor._Oscillometric_measurements,_millimeter_of_mercury_(mmHg)_unit.jpg"
+  },
+  "manual-bp": {
+    "file": "/devices/manual-bp.jpg",
+    "title": "Aneroid sphygmomanometer with dial gauge and bulb",
+    "author": "Confidence24",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aneroid_Sphygmomanometer.jpg"
+  },
+  "manual-bp-use": {
+    "file": "/devices/manual-bp-use.jpg",
+    "title": "Clinical blood pressure measurement using aneroid sphygmomanometer",
+    "author": "Confidence24",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blood_pressure_measurement_using_an_aneroid_sphygmomanometer.jpg"
+  },
+  "pulse-oximeter": {
+    "file": "/devices/pulse-oximeter.jpg",
+    "title": "Fingertip pulse oximeter measuring SpO2 and pulse rate",
+    "author": "Jakub T. Jankiewicz",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pulse_oximeter_on_a_finger.jpg"
+  },
+  "portable-ecg": {
+    "file": "/devices/portable-ecg.jpg",
+    "title": "Handheld single-lead personal ECG monitor",
+    "author": "AliveCor Inc.",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:KardiaMobile.jpg"
+  },
+  "smartwatch-ecg": {
+    "file": "/devices/smartwatch-ecg.jpg",
+    "title": "Single-channel wrist wearable ECG waveform recording",
+    "author": "Laniakea-rubikon",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Herz-EKG1kanalVorhofflimmernSmartwatch-171021.jpg"
+  },
+  "weight-scale": {
+    "file": "/devices/weight-scale.jpg",
+    "title": "Digital weighing scale for BMI and fluid monitoring",
+    "author": "Qurren",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dretec_digital_bathroom_scale_BS-164.jpg"
+  },
+  "lipid-meter": {
+    "file": "/devices/lipid-meter.jpg",
+    "title": "Point-of-care handheld lipid and cholesterol analyzer",
+    "author": "VitaGuard Clinical Illustration",
+    "license": "Educational Illustration",
+    "source": ""
+  },
+  "smartwatch": {
+    "file": "/devices/smartwatch.jpg",
+    "title": "Wearable wrist heart-rate and rhythm tracker",
+    "author": "Laniakea-rubikon",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Herz-EKG1kanalVorhofflimmernSmartwatch-171021.jpg"
+  },
+  "hba1c-analyzer": {
+    "file": "/devices/hba1c-analyzer.jpg",
+    "title": "Benchtop point-of-care HbA1c analyzer with test cartridge",
+    "author": "VitaGuard Clinical Illustration",
+    "license": "Educational Illustration",
+    "source": ""
+  }
+}

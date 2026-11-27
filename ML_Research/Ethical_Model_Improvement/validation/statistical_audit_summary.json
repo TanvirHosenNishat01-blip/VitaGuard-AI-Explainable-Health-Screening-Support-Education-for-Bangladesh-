@@ -1,0 +1,320 @@
+{
+  "audited_at_utc": "2026-11-26T09:25:41.857082+00:00",
+  "cox_mle_note": "Cox-logistic offset MLE solves mean(expit(alpha + logit(p))) = mean(y), avoiding Jensen's inequality bias inherent in logit(mean(y)) - mean(logit(p)).",
+  "regularized_multi_seed_stability": {
+    "C0_baseline_xgb": {
+      "seeds": [
+        42,
+        1042,
+        2042
+      ],
+      "pr_auc_ap_per_seed": [
+        0.1463,
+        0.14,
+        0.1372
+      ],
+      "pr_auc_mean": 0.1412,
+      "pr_auc_sd": 0.0047,
+      "roc_auc_per_seed": [
+        0.721,
+        0.7205,
+        0.7195
+      ],
+      "roc_auc_mean": 0.7203,
+      "roc_auc_sd": 0.0008
+    },
+    "C1_l2_logistic_reg": {
+      "seeds": [
+        42,
+        1042,
+        2042
+      ],
+      "pr_auc_ap_per_seed": [
+        0.1419,
+        0.1421,
+        0.1401
+      ],
+      "pr_auc_mean": 0.1414,
+      "pr_auc_sd": 0.0011,
+      "roc_auc_per_seed": [
+        0.7204,
+        0.7197,
+        0.7188
+      ],
+      "roc_auc_mean": 0.7196,
+      "roc_auc_sd": 0.0008
+    },
+    "C3_spline_gam_reg": {
+      "seeds": [
+        42,
+        1042,
+        2042
+      ],
+      "pr_auc_ap_per_seed": [
+        0.1477,
+        0.1508,
+        0.1472
+      ],
+      "pr_auc_mean": 0.1486,
+      "pr_auc_sd": 0.002,
+      "roc_auc_per_seed": [
+        0.72,
+        0.7237,
+        0.7224
+      ],
+      "roc_auc_mean": 0.722,
+      "roc_auc_sd": 0.0019
+    },
+    "C4_monotonic_histgb_reg": {
+      "seeds": [
+        42,
+        1042,
+        2042
+      ],
+      "pr_auc_ap_per_seed": [
+        0.1459,
+        0.1473,
+        0.1466
+      ],
+      "pr_auc_mean": 0.1466,
+      "pr_auc_sd": 0.0007,
+      "roc_auc_per_seed": [
+        0.7273,
+        0.7186,
+        0.7213
+      ],
+      "roc_auc_mean": 0.7224,
+      "roc_auc_sd": 0.0045
+    }
+  },
+  "cox_calibration_records": [
+    {
+      "candidate_id": "C0_baseline_xgb",
+      "calibration_method": "uncalibrated",
+      "mean_predicted_prob": 0.3806,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": -2.5396,
+      "calibration_slope_mle": 0.7949,
+      "brier_score": 0.1871,
+      "brier_ci95_low": 0.1815,
+      "brier_ci95_high": 0.1927,
+      "log_loss": 0.5455,
+      "pr_auc_ap": 0.1463,
+      "pr_auc_ci95_low": 0.1249,
+      "pr_auc_ci95_high": 0.1762,
+      "roc_auc": 0.721,
+      "roc_auc_ci95_low": 0.6889,
+      "roc_auc_ci95_high": 0.7518,
+      "gate4_cox_mle_pass": false
+    },
+    {
+      "candidate_id": "C0_baseline_xgb",
+      "calibration_method": "platt_sigmoid",
+      "mean_predicted_prob": 0.0628,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0086,
+      "calibration_slope_mle": 1.1442,
+      "brier_score": 0.0568,
+      "brier_ci95_low": 0.0562,
+      "brier_ci95_high": 0.0575,
+      "log_loss": 0.2172,
+      "pr_auc_ap": 0.1436,
+      "pr_auc_ci95_low": 0.1245,
+      "pr_auc_ci95_high": 0.172,
+      "roc_auc": 0.7247,
+      "roc_auc_ci95_low": 0.6932,
+      "roc_auc_ci95_high": 0.7546,
+      "gate4_cox_mle_pass": true
+    },
+    {
+      "candidate_id": "C0_baseline_xgb",
+      "calibration_method": "isotonic",
+      "mean_predicted_prob": 0.0627,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0105,
+      "calibration_slope_mle": 0.9914,
+      "brier_score": 0.0568,
+      "brier_ci95_low": 0.056,
+      "brier_ci95_high": 0.0576,
+      "log_loss": 0.2175,
+      "pr_auc_ap": 0.1432,
+      "pr_auc_ci95_low": 0.1238,
+      "pr_auc_ci95_high": 0.1717,
+      "roc_auc": 0.7244,
+      "roc_auc_ci95_low": 0.6916,
+      "roc_auc_ci95_high": 0.755,
+      "gate4_cox_mle_pass": true
+    },
+    {
+      "candidate_id": "C1_l2_logistic_reg",
+      "calibration_method": "uncalibrated",
+      "mean_predicted_prob": 0.432,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": -2.705,
+      "calibration_slope_mle": 0.9126,
+      "brier_score": 0.2127,
+      "brier_ci95_low": 0.2076,
+      "brier_ci95_high": 0.2184,
+      "log_loss": 0.615,
+      "pr_auc_ap": 0.1419,
+      "pr_auc_ci95_low": 0.1218,
+      "pr_auc_ci95_high": 0.1725,
+      "roc_auc": 0.7204,
+      "roc_auc_ci95_low": 0.6885,
+      "roc_auc_ci95_high": 0.7513,
+      "gate4_cox_mle_pass": false
+    },
+    {
+      "candidate_id": "C1_l2_logistic_reg",
+      "calibration_method": "platt_sigmoid",
+      "mean_predicted_prob": 0.0629,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0069,
+      "calibration_slope_mle": 1.0489,
+      "brier_score": 0.057,
+      "brier_ci95_low": 0.0562,
+      "brier_ci95_high": 0.0578,
+      "log_loss": 0.2178,
+      "pr_auc_ap": 0.1428,
+      "pr_auc_ci95_low": 0.1224,
+      "pr_auc_ci95_high": 0.174,
+      "roc_auc": 0.7204,
+      "roc_auc_ci95_low": 0.6885,
+      "roc_auc_ci95_high": 0.7516,
+      "gate4_cox_mle_pass": true
+    },
+    {
+      "candidate_id": "C1_l2_logistic_reg",
+      "calibration_method": "isotonic",
+      "mean_predicted_prob": 0.0631,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0022,
+      "calibration_slope_mle": 0.852,
+      "brier_score": 0.0571,
+      "brier_ci95_low": 0.0562,
+      "brier_ci95_high": 0.058,
+      "log_loss": 0.2207,
+      "pr_auc_ap": 0.1333,
+      "pr_auc_ci95_low": 0.1161,
+      "pr_auc_ci95_high": 0.1579,
+      "roc_auc": 0.7135,
+      "roc_auc_ci95_low": 0.6825,
+      "roc_auc_ci95_high": 0.7438,
+      "gate4_cox_mle_pass": true
+    },
+    {
+      "candidate_id": "C3_spline_gam_reg",
+      "calibration_method": "uncalibrated",
+      "mean_predicted_prob": 0.4189,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": -2.688,
+      "calibration_slope_mle": 0.8329,
+      "brier_score": 0.211,
+      "brier_ci95_low": 0.2055,
+      "brier_ci95_high": 0.2168,
+      "log_loss": 0.6037,
+      "pr_auc_ap": 0.1477,
+      "pr_auc_ci95_low": 0.1251,
+      "pr_auc_ci95_high": 0.1801,
+      "roc_auc": 0.72,
+      "roc_auc_ci95_low": 0.687,
+      "roc_auc_ci95_high": 0.7502,
+      "gate4_cox_mle_pass": false
+    },
+    {
+      "candidate_id": "C3_spline_gam_reg",
+      "calibration_method": "platt_sigmoid",
+      "mean_predicted_prob": 0.0628,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0081,
+      "calibration_slope_mle": 1.0585,
+      "brier_score": 0.0569,
+      "brier_ci95_low": 0.0562,
+      "brier_ci95_high": 0.0576,
+      "log_loss": 0.2185,
+      "pr_auc_ap": 0.1474,
+      "pr_auc_ci95_low": 0.1254,
+      "pr_auc_ci95_high": 0.1785,
+      "roc_auc": 0.7202,
+      "roc_auc_ci95_low": 0.6873,
+      "roc_auc_ci95_high": 0.7503,
+      "gate4_cox_mle_pass": true
+    },
+    {
+      "candidate_id": "C3_spline_gam_reg",
+      "calibration_method": "isotonic",
+      "mean_predicted_prob": 0.0624,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0144,
+      "calibration_slope_mle": 0.7791,
+      "brier_score": 0.0573,
+      "brier_ci95_low": 0.0563,
+      "brier_ci95_high": 0.0583,
+      "log_loss": 0.2236,
+      "pr_auc_ap": 0.1374,
+      "pr_auc_ci95_low": 0.1189,
+      "pr_auc_ci95_high": 0.1612,
+      "roc_auc": 0.7171,
+      "roc_auc_ci95_low": 0.6851,
+      "roc_auc_ci95_high": 0.7477,
+      "gate4_cox_mle_pass": false
+    },
+    {
+      "candidate_id": "C4_monotonic_histgb_reg",
+      "calibration_method": "uncalibrated",
+      "mean_predicted_prob": 0.3955,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": -2.6013,
+      "calibration_slope_mle": 0.8359,
+      "brier_score": 0.1967,
+      "brier_ci95_low": 0.1912,
+      "brier_ci95_high": 0.2022,
+      "log_loss": 0.5671,
+      "pr_auc_ap": 0.1459,
+      "pr_auc_ci95_low": 0.1257,
+      "pr_auc_ci95_high": 0.1761,
+      "roc_auc": 0.7273,
+      "roc_auc_ci95_low": 0.6955,
+      "roc_auc_ci95_high": 0.7568,
+      "gate4_cox_mle_pass": false
+    },
+    {
+      "candidate_id": "C4_monotonic_histgb_reg",
+      "calibration_method": "platt_sigmoid",
+      "mean_predicted_prob": 0.0628,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0076,
+      "calibration_slope_mle": 1.2013,
+      "brier_score": 0.0567,
+      "brier_ci95_low": 0.0561,
+      "brier_ci95_high": 0.0574,
+      "log_loss": 0.217,
+      "pr_auc_ap": 0.1537,
+      "pr_auc_ci95_low": 0.131,
+      "pr_auc_ci95_high": 0.1875,
+      "roc_auc": 0.7281,
+      "roc_auc_ci95_low": 0.6961,
+      "roc_auc_ci95_high": 0.7584,
+      "gate4_cox_mle_pass": false
+    },
+    {
+      "candidate_id": "C4_monotonic_histgb_reg",
+      "calibration_method": "isotonic",
+      "mean_predicted_prob": 0.0625,
+      "observed_prevalence": 0.0632,
+      "cox_calibration_in_the_large_mle": 0.0134,
+      "calibration_slope_mle": 0.9903,
+      "brier_score": 0.0569,
+      "brier_ci95_low": 0.0561,
+      "brier_ci95_high": 0.0577,
+      "log_loss": 0.2179,
+      "pr_auc_ap": 0.138,
+      "pr_auc_ci95_low": 0.1197,
+      "pr_auc_ci95_high": 0.1615,
+      "roc_auc": 0.7182,
+      "roc_auc_ci95_low": 0.6851,
+      "roc_auc_ci95_high": 0.7499,
+      "gate4_cox_mle_pass": true
+    }
+  ]
+}

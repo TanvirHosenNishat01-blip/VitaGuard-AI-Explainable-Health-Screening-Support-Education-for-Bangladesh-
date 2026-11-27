@@ -1,0 +1,268 @@
+{
+  "manifest_id": "VITAGUARD_AI_FINAL_RESEARCH_FREEZE_HASH_MANIFEST",
+  "project": "TriNexus - VitaGuard AI",
+  "verified_at_local": "2026-11-27T13:05:00+06:00",
+  "verified_at_utc": "2026-11-27T07:05:00+00:00",
+  "final_freeze_status": "FROZEN WITH LIMITATIONS",
+  "governance_status": "NOT SUBMITTED \u2014 NOT APPROVED \u2014 NO RECRUITMENT AUTHORIZED",
+  "production_promotion_status": "PROHIBITED \u2014 RESEARCH FREEZE ONLY",
+  "git_verification": {
+    "branch": "main",
+    "head_commit": "8c4e9747fd72d706405bb237ce6157ed608c0b3a",
+    "git_mutations_performed": false,
+    "no_stage_commit_push_reset_checkout_stash": true,
+    "working_tree_short_status": [
+      " M backend/app/main.py",
+      " M backend/app/routes/appointments.py",
+      " M backend/app/routes/coordination.py",
+      " M backend/app/routes/dashboard.py",
+      " M backend/app/routes/evaluation.py",
+      " M backend/app/routes/notices.py",
+      " M backend/app/routes/prediction.py",
+      " M backend/tests/test_phase_c_platform.py",
+      " M backend/tests/test_phase_d_coordination.py",
+      " M backend/tests/test_phase_e_intelligence.py",
+      " M frontend/src/App.jsx",
+      " M frontend/src/components/Appointments.jsx",
+      " M frontend/src/components/CoordinationPanel.jsx",
+      " M frontend/src/components/Navbar.jsx",
+      " M frontend/src/components/NotificationCenter.jsx",
+      " M frontend/src/components/StoryModal.jsx",
+      " M frontend/src/i18n.js",
+      " M frontend/src/pages/AdminDashboard.jsx",
+      " M frontend/src/pages/Dashboard.jsx",
+      " M frontend/src/pages/DoctorDashboard.jsx",
+      " M frontend/src/pages/DoctorDirectory.jsx",
+      " M frontend/src/pages/ExplainCenter.jsx",
+      " M frontend/src/pages/FairnessDashboard.jsx",
+      " M frontend/src/pages/Messages.jsx",
+      " M frontend/src/pages/ModelEvaluation.jsx",
+      "?? ML_Research/Ethical_Model_Improvement/",
+      "?? ML_Research/Phase13_Final_Audit/",
+      "?? ML_Research/Phase14_Final_Statistical_Correction/",
+      "?? frontend/public/",
+      "?? frontend/src/data/",
+      "?? frontend/src/pages/HealthDevices.jsx"
+    ]
+  },
+  "protected_production_baseline_manifest": {
+    "path": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+    "bytes": 1903,
+    "sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+    "verified_unchanged": true
+  },
+  "protected_ml_artifacts_9_of_9": [
+    {
+      "path": "backend/app/ml_models/bd_diabetes.joblib",
+      "group": "production_runtime",
+      "bytes": 235255,
+      "sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+      "verified_unchanged": true
+    },
+    {
+      "path": "backend/app/ml_models/cardio_model.joblib",
+      "group": "production_runtime",
+      "bytes": 975,
+      "sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+      "verified_unchanged": true
+    },
+    {
+      "path": "backend/app/ml_models/cardio_scaler.joblib",
+      "group": "production_runtime",
+      "bytes": 1231,
+      "sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+      "verified_unchanged": true
+    },
+    {
+      "path": "ML_Model/models/best_model.pkl",
+      "group": "production_runtime",
+      "bytes": 243636,
+      "sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+      "verified_unchanged": true
+    },
+    {
+      "path": "ML_Model/models/imputer.pkl",
+      "group": "production_runtime",
+      "bytes": 919,
+      "sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+      "verified_unchanged": true
+    },
+    {
+      "path": "ML_Model/models/scaler.pkl",
+      "group": "production_runtime",
+      "bytes": 1127,
+      "sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+      "verified_unchanged": true
+    },
+    {
+      "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+      "group": "research_not_loaded_by_api",
+      "bytes": 227960,
+      "sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+      "verified_unchanged": true
+    },
+    {
+      "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+      "group": "research_not_loaded_by_api",
+      "bytes": 24803,
+      "sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+      "verified_unchanged": true
+    },
+    {
+      "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+      "group": "research_not_loaded_by_api",
+      "bytes": 4199,
+      "sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+      "verified_unchanged": true
+    }
+  ],
+  "production_sqlite_database": {
+    "path": "backend/vitaguard.db",
+    "current_bytes": 364544,
+    "immediate_pre_phase14_baseline_bytes": 364544,
+    "current_sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+    "immediate_pre_phase14_baseline_sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+    "last_modified_utc": "2026-11-26T17:47:21.242549+00:00",
+    "last_modified_local_dhaka": "2026-11-26T23:47:21.242549+06:00",
+    "matches_immediate_pre_phase14_baseline": true,
+    "historical_phase10_to_phase13_snapshot_bytes": 360448,
+    "historical_phase10_to_phase13_snapshot_sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+    "forensic_inter_phase_transition_explanation": "Read-only SQLite URI (?mode=ro) audit confirmed that between Phase 13 completion (2026-11-26T17:09:21Z / 23:09:21+06:00) and Phase 14 start (2026-11-26T18:13:24Z / 00:13:24+06:00), a live user web session executed normal clinical coordination actions: appointments.decided_at=2026-11-26 17:44:22.680856Z, coordination_threads.created_at=2026-11-26 17:46:07.045855Z, coordination_messages.created_at=2026-11-26 17:46:43.607573Z, notifications.created_at=2026-11-26 17:46:43.609712Z, audit_logs.created_at=2026-11-26 17:47:14.449820Z, and coordination_messages.read_at=2026-11-26 17:47:21.238792Z (+4,096 bytes = 1 SQLite B-tree page). Zero bytes changed during Phase 14 or during Research Freeze Verification."
+  },
+  "frozen_research_model_artifacts": {
+    "phase11_v1_harmonized_artifact": {
+      "path": "ML_Research/Ethical_Model_Improvement/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib",
+      "bytes": 1161689,
+      "sha256": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d",
+      "verified_unchanged": true
+    },
+    "phase13_v2_audited_artifact": {
+      "path": "ML_Research/Phase13_Final_Audit/models/d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v2_audited.joblib",
+      "bytes": 1398848,
+      "sha256": "5b5830999f678a838f78db6953b90ef5e834744b029ba844a84127cba3d03f82",
+      "verified_unchanged": true
+    }
+  },
+  "raw_source_datasets": {
+    "ML_Research/Phase06B/DiaBD/diabd_raw.csv": {
+      "bytes": 286998,
+      "sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+      "verified_unchanged": true
+    },
+    "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": {
+      "bytes": 23873,
+      "sha256": "698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72",
+      "verified_unchanged": true
+    },
+    "dataset/raw/diabetes.csv": {
+      "bytes": 25706,
+      "sha256": "e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697",
+      "verified_unchanged": true
+    },
+    "dataset/raw/heart_cleveland_upload.csv": {
+      "bytes": 11106,
+      "sha256": "386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f",
+      "verified_unchanged": true
+    }
+  },
+  "phase14_frozen_deliverables_and_code": {
+    "ML_Research/Phase14_Final_Statistical_Correction/PHASE14_FINAL_AUDIT_REPORT.md": {
+      "bytes": 34910,
+      "lines": 203,
+      "sha256": "6f19f68c25ad67f134b0ec7041b69f78a47ed9a233be9945380bfd3cc2f7bf7b",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/ece_consistency_audit.csv": {
+      "bytes": 8861,
+      "rows": 6,
+      "cols": 27,
+      "sha256": "f2067ae9fa45c0239503415ff6635575b4bfaaf71e3e11a376feb884b5584572",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/cv_inference_audit.csv": {
+      "bytes": 7708,
+      "rows": 5,
+      "cols": 27,
+      "sha256": "20cf051c418213f9a96bdc816918cd38fad84288dcbe39ef946f2ba77c14a444",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/threshold_provenance_audit.csv": {
+      "bytes": 8380,
+      "rows": 10,
+      "cols": 9,
+      "sha256": "c99541ce87dd105d642339cd69c9dc8bdcca71b2939b0d029a1f4be717def9a4",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/score_distribution_comparison.csv": {
+      "bytes": 8906,
+      "rows": 11,
+      "cols": 36,
+      "sha256": "867fa9e516ec5ba05a8b3ab90b2b9245e6d7cc336ee8446d7395486d52c5bb88",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/reproducibility_audit.json": {
+      "bytes": 38058,
+      "top_keys": 15,
+      "sha256": "4932b02e9b86f7b2decff0f5f5ed5ab5bddecd5d08c5fa2137336a274e6ef502",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/PHASE14_TEST_RESULTS.md": {
+      "bytes": 6447,
+      "lines": 41,
+      "sha256": "dd96a50a7a8286eb143a644ee6321ea6d679456e5ec25807fab67dbf211e102a",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/PHASE14_CHANGELOG.md": {
+      "bytes": 8809,
+      "lines": 57,
+      "sha256": "d16afa4888619e7de4c79aa17b55805111de539d924b68e89d69719c20cb2cd5",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/figures/phase14_audit_diagnostics.svg": {
+      "bytes": 13454,
+      "svg_xml_valid": true,
+      "sha256": "02f689b40fc5eed11c322addca09650c3b7adca908a00f8fc9ee38fbd383092b",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/scripts/phase14_statistical_correction_audit.py": {
+      "bytes": 89036,
+      "lines": 1706,
+      "sha256": "e40d400fc82c3ee3ecf7b2676c21a0a7e9e3d7593f6358e697c9dac37f2e6e21",
+      "readable_verified": true
+    },
+    "ML_Research/Phase14_Final_Statistical_Correction/tests/test_phase14_statistical_correction.py": {
+      "bytes": 7451,
+      "lines": 155,
+      "sha256": "ee1a72b197c7686cd8e2b3ff91785794ce8a1ad8c8476515e398db04919fcc8e",
+      "readable_verified": true
+    }
+  },
+  "test_re_execution_verification": {
+    "phase14_statistical_correction_suite": {
+      "executed": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend_phase_f_readiness_suite": {
+      "executed": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "legacy_phase13_final_audit_suite_readonly": {
+      "executed": 8,
+      "passed": 7,
+      "failed": 1,
+      "skipped": 0,
+      "failed_test": "test_02_production_protection_hashes_and_database_intact (line 70: PROD_DB_PATH.stat().st_size == 360448 vs live 364544)"
+    },
+    "legacy_phase11_12_leakage_suite_readonly": {
+      "executed": 20,
+      "passed": 19,
+      "failed": 1,
+      "skipped": 0,
+      "failed_test": "test_14_all_protected_ml_artifacts_and_db_match_baseline_manifest (line 223: db_digest == a804e065... vs live 48dede66...)"
+    }
+  }
+}

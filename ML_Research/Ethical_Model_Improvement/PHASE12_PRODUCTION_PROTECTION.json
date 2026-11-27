@@ -1,0 +1,361 @@
+{
+  "phase": "PHASE 12 \u2014 BANGLADESH EXTERNAL VALIDATION & RESEARCH MODEL DEVELOPMENT",
+  "production_boundary_mode": "STRICT_READ_ONLY_IMMUTABLE",
+  "pre_execution_verification": {
+    "timestamp_utc": "2026-11-26T16:26:08.819025+00:00",
+    "ml_artifact_baseline_json": {
+      "path": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+      "bytes": 1903,
+      "sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+      "unchanged": true
+    },
+    "protected_ml_artifacts": [
+      {
+        "path": "backend/app/ml_models/bd_diabetes.joblib",
+        "group": "production_runtime",
+        "bytes": 235255,
+        "sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "matches_baseline": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_model.joblib",
+        "group": "production_runtime",
+        "bytes": 975,
+        "sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "matches_baseline": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_scaler.joblib",
+        "group": "production_runtime",
+        "bytes": 1231,
+        "sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Model/models/best_model.pkl",
+        "group": "production_runtime",
+        "bytes": 243636,
+        "sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Model/models/imputer.pkl",
+        "group": "production_runtime",
+        "bytes": 919,
+        "sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Model/models/scaler.pkl",
+        "group": "production_runtime",
+        "bytes": 1127,
+        "sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+        "group": "research_not_loaded_by_api",
+        "bytes": 227960,
+        "sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+        "group": "research_not_loaded_by_api",
+        "bytes": 24803,
+        "sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+        "group": "research_not_loaded_by_api",
+        "bytes": 4199,
+        "sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "matches_baseline": true
+      }
+    ],
+    "production_database": {
+      "path": "backend/vitaguard.db",
+      "bytes": 360448,
+      "sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "unchanged": true
+    },
+    "source_datasets": {
+      "ML_Research/Phase06B/DiaBD/diabd_raw.csv": {
+        "bytes": 286998,
+        "sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+        "unchanged": true
+      },
+      "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": {
+        "bytes": 23873,
+        "sha256": "698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72",
+        "unchanged": true
+      },
+      "dataset/raw/diabetes.csv": {
+        "bytes": 25706,
+        "sha256": "e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697",
+        "unchanged": true
+      },
+      "dataset/raw/heart_cleveland_upload.csv": {
+        "bytes": 11106,
+        "sha256": "386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f",
+        "unchanged": true
+      }
+    },
+    "all_checks_passed": true
+  },
+  "post_execution_verification": {
+    "timestamp_utc": "2026-11-26T16:27:22.574921+00:00",
+    "ml_artifact_baseline_json": {
+      "path": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+      "bytes": 1903,
+      "sha256": "fc6e00d620819f47e513742281dfec2746f6a425046fe9c3c9db963f065ba0c6",
+      "unchanged": true
+    },
+    "protected_ml_artifacts": [
+      {
+        "path": "backend/app/ml_models/bd_diabetes.joblib",
+        "group": "production_runtime",
+        "bytes": 235255,
+        "sha256": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+        "matches_baseline": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_model.joblib",
+        "group": "production_runtime",
+        "bytes": 975,
+        "sha256": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+        "matches_baseline": true
+      },
+      {
+        "path": "backend/app/ml_models/cardio_scaler.joblib",
+        "group": "production_runtime",
+        "bytes": 1231,
+        "sha256": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Model/models/best_model.pkl",
+        "group": "production_runtime",
+        "bytes": 243636,
+        "sha256": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Model/models/imputer.pkl",
+        "group": "production_runtime",
+        "bytes": 919,
+        "sha256": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Model/models/scaler.pkl",
+        "group": "production_runtime",
+        "bytes": 1127,
+        "sha256": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl",
+        "group": "research_not_loaded_by_api",
+        "bytes": 227960,
+        "sha256": "631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl",
+        "group": "research_not_loaded_by_api",
+        "bytes": 24803,
+        "sha256": "e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614",
+        "matches_baseline": true
+      },
+      {
+        "path": "ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl",
+        "group": "research_not_loaded_by_api",
+        "bytes": 4199,
+        "sha256": "93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f",
+        "matches_baseline": true
+      }
+    ],
+    "production_database": {
+      "path": "backend/vitaguard.db",
+      "bytes": 360448,
+      "sha256": "a804e06546d0eda63f71426b35c43c64e6b6d5fb139095c3232a40dd819375c1",
+      "unchanged": true
+    },
+    "source_datasets": {
+      "ML_Research/Phase06B/DiaBD/diabd_raw.csv": {
+        "bytes": 286998,
+        "sha256": "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a",
+        "unchanged": true
+      },
+      "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": {
+        "bytes": 23873,
+        "sha256": "698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72",
+        "unchanged": true
+      },
+      "dataset/raw/diabetes.csv": {
+        "bytes": 25706,
+        "sha256": "e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697",
+        "unchanged": true
+      },
+      "dataset/raw/heart_cleveland_upload.csv": {
+        "bytes": 11106,
+        "sha256": "386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f",
+        "unchanged": true
+      }
+    },
+    "all_checks_passed": true
+  },
+  "phase11_7f_artifact_audit": {
+    "filename": "d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib",
+    "bytes": 1161689,
+    "sha256": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d",
+    "sha256_verified": true,
+    "status_tag": "RESEARCH_ONLY_FOR_EXTERNAL_STEPS_BDHS_VALIDATION",
+    "trained_on_diabd_train_rows": 4095,
+    "train_test_disjoint_verified": true,
+    "locked_test_rows_excluded": 1024,
+    "exact_7_features_in_order": [
+      "age",
+      "sex",
+      "bmi",
+      "systolic_bp",
+      "diastolic_bp",
+      "pulse_pressure",
+      "high_bp"
+    ],
+    "dropped_feature": "family_diabetes",
+    "base_estimator_class": "XGBClassifier",
+    "base_estimator_params": {
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "n_estimators": 200,
+      "max_depth": 3,
+      "learning_rate": 0.03,
+      "min_child_weight": 10,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 10,
+      "scale_pos_weight": 14.81081081081081,
+      "random_state": 42
+    },
+    "calibration_wrapper_class": "CalibratedClassifierCV",
+    "calibration_method": "sigmoid",
+    "calibration_folds": 5,
+    "inner_calibrators": [
+      {
+        "fold": 0,
+        "feature_names_in": [
+          "age",
+          "sex",
+          "bmi",
+          "systolic_bp",
+          "diastolic_bp",
+          "pulse_pressure",
+          "high_bp"
+        ],
+        "platt_a_slope": -3.017138,
+        "platt_b_intercept": 4.04971
+      },
+      {
+        "fold": 1,
+        "feature_names_in": [
+          "age",
+          "sex",
+          "bmi",
+          "systolic_bp",
+          "diastolic_bp",
+          "pulse_pressure",
+          "high_bp"
+        ],
+        "platt_a_slope": -3.408027,
+        "platt_b_intercept": 4.216915
+      },
+      {
+        "fold": 2,
+        "feature_names_in": [
+          "age",
+          "sex",
+          "bmi",
+          "systolic_bp",
+          "diastolic_bp",
+          "pulse_pressure",
+          "high_bp"
+        ],
+        "platt_a_slope": -3.435311,
+        "platt_b_intercept": 4.232264
+      },
+      {
+        "fold": 3,
+        "feature_names_in": [
+          "age",
+          "sex",
+          "bmi",
+          "systolic_bp",
+          "diastolic_bp",
+          "pulse_pressure",
+          "high_bp"
+        ],
+        "platt_a_slope": -4.062239,
+        "platt_b_intercept": 4.552941
+      },
+      {
+        "fold": 4,
+        "feature_names_in": [
+          "age",
+          "sex",
+          "bmi",
+          "systolic_bp",
+          "diastolic_bp",
+          "pulse_pressure",
+          "high_bp"
+        ],
+        "platt_a_slope": -5.341404,
+        "platt_b_intercept": 5.312416
+      }
+    ],
+    "in_sample_calibrated_prob_summary": {
+      "min": 0.0145,
+      "mean": 0.0633,
+      "median": 0.044,
+      "max": 0.2321,
+      "count_ge_0_51": 0
+    },
+    "in_sample_uncalibrated_base_score_summary": {
+      "min": 0.0473,
+      "mean": 0.3804,
+      "median": 0.3541,
+      "max": 0.8521,
+      "count_ge_0_51": 1279
+    },
+    "critical_audit_notes": [
+      "1. SCALE DISTINCTION: CalibratedClassifierCV.predict_proba() outputs Platt-calibrated probabilities in [0.0170, 0.2144] (mean 0.0634), where 0/4,095 rows exceed 0.51. Therefore, threshold 0.51 applies ONLY to the uncalibrated base XGBoost score (mean of base estimators or standalone uncalibrated fit), whereas calibrated probabilities must be evaluated via calibration curves, Brier score, DCA thresholds (0.03-0.12), or the matched-referral-rate probability equivalent (~0.0685 corresponding to raw score 0.51).",
+      "2. FULL-TRAIN SCALE_POS_WEIGHT: In Phase 11 save_harmonized_research_model(), scale_pos_weight=14.81081 was computed on all 4,095 training rows before 5-fold CalibratedClassifierCV fitting (minor weight sharing across inner folds; outer CV verification in phase11 script used strictly fold-local scale_pos_weight and showed identical ROC-AUC=0.7230, PR-AUC=0.1474)."
+    ]
+  },
+  "data_access_gate": {
+    "checked_at_utc": "2026-11-26T16:26:12.221530+00:00",
+    "external_microdata_directory_exists": false,
+    "steps_2018_microdata_present": false,
+    "steps_2018_files_found": [],
+    "steps_2018_status": "NOT_AVAILABLE_IN_WORKSPACE \u2014 BLOCKED_PENDING_WHO_LICENSED_ACCESS_UNDERTAKING",
+    "steps_2018_public_metadata_available": true,
+    "steps_2018_required_undertakings": [
+      "(1) Acknowledge NIPSOM and WHO as the data source",
+      "(2) Share any planned publications with WHO (ncdmonitoring@who.int) prior to publication",
+      "(3) Offer co-authorship of any reports or publications using the survey results to the NIPSOM survey coordinator",
+      "(4) Use the data strictly for non-commercial, not-for-profit public health purposes only"
+    ],
+    "bdhs_2022_microdata_present": false,
+    "bdhs_2022_files_found": [],
+    "bdhs_2022_status": "NOT_AVAILABLE_IN_WORKSPACE \u2014 BLOCKED_PENDING_DHS_PROGRAM_REGISTERED_ACCESS",
+    "bdhs_2022_public_report_available": true,
+    "access_control_compliance": "ZERO_LOGINS_BYPASSED_ZERO_SYNTHETIC_DATA_SUBSTITUTED"
+  },
+  "locked_test_touched_in_phase12": false,
+  "production_model_promoted": false,
+  "production_cutoff_0_51_changed": false,
+  "git_commit_or_push_performed": false,
+  "verification_status": "PASSED_100_PERCENT_BYTE_IDENTICAL"
+}

@@ -1,33 +1,35 @@
-import BloodNetwork from './pages/BloodNetwork';
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import DoctorDashboard from './pages/DoctorDashboard';
-import Assessment from './pages/Assessment';
-import DiabetesPredict from './pages/DiabetesPredict';
-import CardioPredict from './pages/CardioPredict';
-import AwarenessSection from './components/AwarenessSection';
-import HealthNotice from './pages/HealthNotice';
-import ModelEvaluation from './pages/ModelEvaluation';
-import BangladeshScreen from './pages/BangladeshScreen';
-import KnowledgeHub from './pages/KnowledgeHub';
-import KnowledgeGraph from './pages/KnowledgeGraph';
-import ExplainCenter from './pages/ExplainCenter';
-import FairnessDashboard from './pages/FairnessDashboard';
-import Competition from './pages/Competition';
-import Messages from './pages/Messages';
-import DoctorDirectory from './pages/DoctorDirectory';
-import KnowledgeArticle from './pages/KnowledgeArticle';
-import Hospitals from './pages/Hospitals';
-import HospitalDetail from './pages/HospitalDetail';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+
+const BloodNetwork = React.lazy(() => import('./pages/BloodNetwork'));
+const Home = React.lazy(() => import('./pages/Home'));
+const Login = React.lazy(() => import('./pages/Login'));
+const Register = React.lazy(() => import('./pages/Register'));
+const Dashboard = React.lazy(() => import('./pages/Dashboard'));
+const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
+const DoctorDashboard = React.lazy(() => import('./pages/DoctorDashboard'));
+const Assessment = React.lazy(() => import('./pages/Assessment'));
+const DiabetesPredict = React.lazy(() => import('./pages/DiabetesPredict'));
+const CardioPredict = React.lazy(() => import('./pages/CardioPredict'));
+const AwarenessSection = React.lazy(() => import('./components/AwarenessSection'));
+const HealthNotice = React.lazy(() => import('./pages/HealthNotice'));
+const ModelEvaluation = React.lazy(() => import('./pages/ModelEvaluation'));
+const BangladeshScreen = React.lazy(() => import('./pages/BangladeshScreen'));
+const KnowledgeHub = React.lazy(() => import('./pages/KnowledgeHub'));
+const KnowledgeGraph = React.lazy(() => import('./pages/KnowledgeGraph'));
+const ExplainCenter = React.lazy(() => import('./pages/ExplainCenter'));
+const FairnessDashboard = React.lazy(() => import('./pages/FairnessDashboard'));
+const Competition = React.lazy(() => import('./pages/Competition'));
+const Messages = React.lazy(() => import('./pages/Messages'));
+const DoctorDirectory = React.lazy(() => import('./pages/DoctorDirectory'));
+const KnowledgeArticle = React.lazy(() => import('./pages/KnowledgeArticle'));
+const Hospitals = React.lazy(() => import('./pages/Hospitals'));
+const HospitalDetail = React.lazy(() => import('./pages/HospitalDetail'));
+const HealthDevices = React.lazy(() => import('./pages/HealthDevices'));
 
 const SELF_FOOTER_PATHS = new Set(['/login', '/register']);
 
@@ -37,7 +39,7 @@ function Shell({ children }) {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-[#F6F9FC] text-[#12304A] flex flex-col justify-between overflow-x-hidden">
+      <div className="min-h-screen bg-[#F6F9FC] text-[#12304A] flex flex-col justify-between min-w-0">
         <Navbar />
         <main
           id="main-content"
@@ -46,7 +48,9 @@ function Shell({ children }) {
             hideGlobalFooter ? 'pb-16 md:pb-0' : ''
           }`}
         >
-          {children}
+          <React.Suspense fallback={<p role="status" className="p-4">{document.documentElement.lang === 'bn' ? 'লোড হচ্ছে…' : 'Loading…'}</p>}>
+            {children}
+          </React.Suspense>
         </main>
         {!hideGlobalFooter && <Footer />}
       </div>
@@ -72,6 +76,8 @@ function App() {
         <Route path="/knowledge/articles/:articleId" element={<Shell><KnowledgeArticle /></Shell>} />
         <Route path="/hospitals" element={<Shell><Hospitals /></Shell>} />
         <Route path="/hospitals/:hospitalId" element={<Shell><HospitalDetail /></Shell>} />
+        <Route path="/devices" element={<Shell><HealthDevices /></Shell>} />
+        <Route path="/health-devices" element={<Navigate to="/devices" replace />} />
         <Route path="/knowledge/graph" element={<Shell><KnowledgeGraph /></Shell>} />
         <Route path="/explain" element={<Shell><ExplainCenter /></Shell>} />
         <Route path="/fairness" element={<Shell><FairnessDashboard /></Shell>} />

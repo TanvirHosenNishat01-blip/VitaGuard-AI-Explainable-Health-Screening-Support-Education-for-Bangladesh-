@@ -28,9 +28,9 @@ These cards describe datasets already in the project. They are not a license gra
 | Historical file | `dataset/raw/diabetes.csv`. This is the file tied to the leaked pipeline. It is not the leakage-free research table. |
 | Leakage-free research file | `ML_Research/Phase06B/Pima/pima_canonical_raw.csv`, 768 rows, 268 positives |
 | Cohort | Historical Phoenix-area study population: women aged 21–81. Not a model for men, children, or patients in Bangladesh. |
-| Application permission | Consented access is open. `POST /api/predict` and `POST /api/predict/diabetes` accept guests and signed-in patients when `screening_consent` is true. A missing consent returns 400. The current route does not return 403 for a consented request. The API enforces the research-table ranges, including age 21–81. It has no sex field, so the women-only limit is stated, not enforced as a sex filter. |
-| Research restriction, historical | Older research notes said the patient path should stay closed. Those notes are archives. They do not describe the current route. |
-| Output | A screening estimate. Not a diagnosis. |
+| Application permission | Fixed server-side synthetic profiles only. Both former personal screening endpoints return HTTP 410. |
+| Historical patient outputs | Compromised legacy scores retained under existing authorization for archival access. |
+| Output | A synthetic demonstration score. No record saving or referral. |
 | Invalid historical accuracy | 87.66 percent in `ML_Model/evaluation/metrics.json` is invalid because insulin values were imputed using the label. |
 | Valid research result | Leakage-free logistic regression, C=0.3, median imputation inside training folds, seed 42, five-fold out-of-fold on 614 training rows: PR-AUC 0.7166, Brier score 0.1627. This is a research evaluation, not a production replacement and not a locked-test accuracy. |
 | Redistribution | NOT VERIFIED |
@@ -42,7 +42,7 @@ These cards describe datasets already in the project. They are not a license gra
 | File | `dataset/raw/heart_cleveland_upload.csv` |
 | Rows | 297 |
 | Origin described in project materials | Cleveland Clinic, 1984, Robert Detrano. Target is catheterization stenosis, not community screening. |
-| Product use | Historical referral model. Global coefficients, not local SHAP for this pathway. Do not present it as general-population screening. |
+| Product use | Synthetic examples only. Personal inference retired. Historical referral model. Global coefficients, not local SHAP for this pathway. Do not present it as general-population screening. |
 | External license | NOT VERIFIED |
 
 ## WHO South Asia non-laboratory CVD chart

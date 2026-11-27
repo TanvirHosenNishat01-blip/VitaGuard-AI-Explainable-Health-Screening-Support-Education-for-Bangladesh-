@@ -1,0 +1,157 @@
+{
+  "completed_at_utc": "2026-11-26T09:20:27.799116+00:00",
+  "young_adult_feature_signal_overlap": {
+    "21_40": {
+      "age": {
+        "pos_mean": 34.72,
+        "neg_mean": 33.25,
+        "cohens_d": 0.2966
+      },
+      "bmi": {
+        "pos_mean": 23.72,
+        "neg_mean": 22.82,
+        "cohens_d": 0.2301
+      },
+      "systolic_bp": {
+        "pos_mean": 135.23,
+        "neg_mean": 126.01,
+        "cohens_d": 0.5256
+      },
+      "diastolic_bp": {
+        "pos_mean": 86.47,
+        "neg_mean": 80.26,
+        "cohens_d": 0.5278
+      },
+      "pulse_pressure": {
+        "pos_mean": 48.75,
+        "neg_mean": 45.74,
+        "cohens_d": 0.2521
+      },
+      "glucose": {
+        "pos_mean": 11.57,
+        "neg_mean": 7.06,
+        "cohens_d": 1.8688
+      }
+    },
+    "41_60": {
+      "age": {
+        "pos_mean": 51.84,
+        "neg_mean": 51.27,
+        "cohens_d": 0.1006
+      },
+      "bmi": {
+        "pos_mean": 23.94,
+        "neg_mean": 21.97,
+        "cohens_d": 0.5494
+      },
+      "systolic_bp": {
+        "pos_mean": 148.72,
+        "neg_mean": 136.45,
+        "cohens_d": 0.5536
+      },
+      "diastolic_bp": {
+        "pos_mean": 90.44,
+        "neg_mean": 82.94,
+        "cohens_d": 0.6062
+      },
+      "pulse_pressure": {
+        "pos_mean": 58.28,
+        "neg_mean": 53.51,
+        "cohens_d": 0.3027
+      },
+      "glucose": {
+        "pos_mean": 11.07,
+        "neg_mean": 7.39,
+        "cohens_d": 1.2528
+      }
+    }
+  },
+  "extra_audits": {
+    "multi_seed_pr_auc_stability": {
+      "C0_baseline_xgb": [
+        0.1463,
+        0.14,
+        0.1372
+      ],
+      "C3_spline_gam_logistic": [
+        0.1387,
+        0.1394,
+        0.1348
+      ],
+      "C4_monotonic_histgb": [
+        0.1137,
+        0.1155,
+        0.1022
+      ]
+    },
+    "tier2_glucose_entanglement_check": {
+      "pr_auc_ap": 0.2683,
+      "roc_auc": 0.8233,
+      "entanglement_warning": "DiaBD glucose was likely used in defining or recording the diabetic label in smart-health-kit camps; apparent gain includes incorporation bias unless validated against an independent HbA1c/OGTT reference."
+    },
+    "cleveland_training_ablation": {
+      "full_13_referral_features": {
+        "n_train": 237,
+        "features": [
+          "age",
+          "sex",
+          "cp",
+          "trestbps",
+          "chol",
+          "fbs",
+          "restecg",
+          "thalach",
+          "exang",
+          "oldpeak",
+          "slope",
+          "ca",
+          "thal"
+        ],
+        "roc_auc": 0.8741,
+        "pr_auc_ap": 0.8523,
+        "sensitivity": 0.8073,
+        "specificity": 0.8281,
+        "brier": 0.139
+      },
+      "primary_care_5_non_fluoroscopy": {
+        "n_train": 237,
+        "features": [
+          "age",
+          "sex",
+          "trestbps",
+          "chol",
+          "fbs"
+        ],
+        "roc_auc": 0.6634,
+        "pr_auc_ap": 0.5982,
+        "sensitivity": 0.6239,
+        "specificity": 0.6172,
+        "brier": 0.232
+      }
+    }
+  },
+  "research_artifacts": {
+    "generated_at_utc": "2026-11-26T09:20:27.784280+00:00",
+    "governance": "RESEARCH ONLY \u2014 NOT APPROVED FOR PRODUCTION",
+    "artifacts": [
+      {
+        "filename": "c0_platt_calibrated_research_v1.joblib",
+        "bytes": 1162945,
+        "sha256": "7720f517a7d07ffb33b1422d604f355ecb09dcab1066011260c39502c3e67b64",
+        "status": "RESEARCH ONLY \u2014 EXTERNAL VALIDATION REQUIRED"
+      },
+      {
+        "filename": "c3_spline_gam_platt_research_v1.joblib",
+        "bytes": 34692,
+        "sha256": "2a6f9d67824cd3216c353c54cfe6b507880c8ad9c425416ec2a03af782fcf91e",
+        "status": "RESEARCH ONLY \u2014 EXTERNAL VALIDATION REQUIRED"
+      },
+      {
+        "filename": "c4_monotonic_histgb_platt_research_v1.joblib",
+        "bytes": 2748116,
+        "sha256": "c91673dd210ea2997c6878614905e947791ca9441a93ae6edc8f2de1c1c903ff",
+        "status": "RESEARCH ONLY \u2014 EXTERNAL VALIDATION REQUIRED"
+      }
+    ]
+  }
+}

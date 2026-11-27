@@ -1,0 +1,24 @@
+{
+  "seed": 2718,
+  "historical_split": {
+    "seed": 42,
+    "test_size": 0.2,
+    "stratified": true
+  },
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "C": [
+    0.1,
+    1
+  ],
+  "class_weight": [
+    null,
+    "balanced"
+  ],
+  "primary": "Average precision on outer validation folds. Compare paired predictions on identical rows.",
+  "question": "Does a penalized additive quadratic spline for continuous inputs outperform a similarly tuned linear model?",
+  "threshold": "Maximize F2 on inner out-of-fold scores only, breaking ties toward the higher cutoff. A research preference for sensitivity, without clinical cost interpretation.",
+  "calibration": "Separate sigmoid mapping on inner OOF scores, threshold selected on the same inner training rows. Outer labels untouched.",
+  "gate": "For promising research status require paired AP improvement lower 95% bootstrap bound above 0.01 versus tuned linear, no higher pooled Brier, no more false negatives or false positives at the designated inner F2 operating points. External validation and prospective subgroup safety review required for any further promotion.",
+  "resources": "One CPU worker, 2 regularization strengths x 2 class weight settings per family; no synthetic resampling."
+}

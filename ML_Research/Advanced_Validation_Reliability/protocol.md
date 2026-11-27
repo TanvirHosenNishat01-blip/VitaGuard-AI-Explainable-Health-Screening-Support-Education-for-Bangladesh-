@@ -1,0 +1,5 @@
+# Registered internal sensitivity analysis
+
+Recover the earlier spline out-of-fold scores because only pooled diagnostics were retained. Verify the earlier AP and confusion matrix before interpreting the recovered scores. Use the same eligible development records, grouping, five outer folds and inner fitting rule. The age boundary (≤40 vs >40) was fixed in the previous phase.
+
+Does removing age attenuate the younger sensitivity deficit without an unacceptable increase in false positives? Fit one age-omitted spline per outer fold using the same four-setting inner search and sigmoid/F2 rule. No age-specific cutoff or active model changes. Primary descriptive comparison is younger sensitivity at the fold-trained rules. Report pooled AP, both groups' errors, fold counts, distributions and burden. To warrant independent follow-up require at least five additional younger detections, no increase in overall FP or FN, and no fall in pooled AP. This exploratory follow-up to a previously observed disparity cannot establish efficacy. Budget is two procedures × five outer folds, one numerical worker. No holdout access or model export.

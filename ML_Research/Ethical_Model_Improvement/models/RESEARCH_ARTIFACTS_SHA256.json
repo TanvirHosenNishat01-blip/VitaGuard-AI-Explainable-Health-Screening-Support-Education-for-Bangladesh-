@@ -1,0 +1,30 @@
+{
+  "generated_at_utc": "2026-11-26T10:18:32.193946+00:00",
+  "governance": "RESEARCH ONLY — NOT APPROVED FOR PRODUCTION",
+  "artifacts": [
+    {
+      "filename": "c0_platt_calibrated_research_v1.joblib",
+      "bytes": 1162945,
+      "sha256": "7720f517a7d07ffb33b1422d604f355ecb09dcab1066011260c39502c3e67b64",
+      "status": "RESEARCH ONLY — EXTERNAL VALIDATION REQUIRED"
+    },
+    {
+      "filename": "c3_spline_gam_platt_research_v1.joblib",
+      "bytes": 34692,
+      "sha256": "2a6f9d67824cd3216c353c54cfe6b507880c8ad9c425416ec2a03af782fcf91e",
+      "status": "RESEARCH ONLY — EXTERNAL VALIDATION REQUIRED"
+    },
+    {
+      "filename": "c4_monotonic_histgb_platt_research_v1.joblib",
+      "bytes": 2748116,
+      "sha256": "c91673dd210ea2997c6878614905e947791ca9441a93ae6edc8f2de1c1c903ff",
+      "status": "RESEARCH ONLY — EXTERNAL VALIDATION REQUIRED"
+    },
+    {
+      "filename": "d1_7feat_steps_bdhs_harmonized_xgb_platt_research_v1.joblib",
+      "bytes": 1161689,
+      "sha256": "f45d4ef481c0e855812a33c1795ad52d6de3749b44fb8b7189c8dab31c2ca84d",
+      "status": "RESEARCH ONLY — 7-FEATURE HARMONIZED FOR STEPS 2018 & BDHS 2022 EXTERNAL VALIDATION"
+    }
+  ]
+}

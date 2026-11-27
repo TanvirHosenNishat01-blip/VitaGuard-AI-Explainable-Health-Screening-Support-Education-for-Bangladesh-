@@ -29,7 +29,7 @@ CHUNKS = [
         "license": "NOT VERIFIED for redistribution",
         "text": (
             "The Pima diabetes table is a Native American community dataset from Arizona, "
-            "768 women aged 21 to 81. The screening estimate is not a diagnosis. "
+            "768 women aged 21 to 81. A label leaked into preprocessing. Only predefined synthetic examples can run. "
             "It is not a model for men, children, or patients in Bangladesh."
         ),
     },
@@ -92,7 +92,7 @@ GRAPH = {
         {"id": "diabd", "label": "DiaBD screening score", "label_bn": "ডায়াবিডি স্ক্রিনিং স্কোর", "kind": "pathway", "description": "Uncalibrated Bangladesh screening score (0–100) using 6 non-invasive inputs. Not a diagnosis.", "description_bn": "৬টি বাহ্যিক তথ্যে তৈরি বাংলাদেশের আনক্যালিব্রেটেড স্ক্রিনিং সূচক (০–১০০)। রোগ নির্ণয় নয়।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
         {"id": "who", "label": "WHO South Asia chart", "label_bn": "ডব্লিউএইচও দক্ষিণ এশিয়া চার্ট", "kind": "lookup", "description": "Deterministic 10-year non-laboratory CVD chart lookup for ages 40–74. Not a trained model.", "description_bn": "৪০–৭৪ বছর বয়সীদের জন্য প্রকাশিত ১০-বছরের নন-ল্যাবরেটরি সিভিডি চার্ট খোঁজ। প্রশিক্ষিত মডেল নয়।", "source": "backend/app/services/bd_cvd_chart.py", "license": "NOT VERIFIED"},
         {"id": "cleveland", "label": "Cleveland historical model", "label_bn": "ক্লিভল্যান্ড ঐতিহাসিক মডেল", "kind": "pathway", "description": "1984 catheterization referral cohort (297 rows). Global coefficients, not local SHAP.", "description_bn": "১৯৮৪ সালের ক্যাথেটারাইজেশন রেফারাল দল (২৯৭ সারি)। গ্লোবাল সহগ দেখায়, লোকাল SHAP নয়।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
-        {"id": "pima", "label": "Pima research pathway", "label_bn": "পিমা গবেষণা পাথওয়ে", "kind": "restricted", "description": "Historical Phoenix-area women cohort (ages 21–81) with stated cohort limits. Not a diagnosis.", "description_bn": "নির্দিষ্ট কোহর্ট সীমাসহ ফিনিক্স অঞ্চলের ঐতিহাসিক গবেষণা টেবিল (বয়স ২১–৮১)। রোগ নির্ণয় নয়।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
+        {"id": "pima", "label": "Pima research pathway", "label_bn": "পিমা গবেষণা পাথওয়ে", "kind": "restricted", "description": "Historical Phoenix-area cohort. Confirmed target leakage. Synthetic demonstration only.", "description_bn": "ফিনিক্স অঞ্চলের ঐতিহাসিক ডেটা। ফলাফলের লেবেল দিয়ে ইনসুলিনের মান পূরণ করা হয়েছিল। শুধু কৃত্রিম উদাহরণ চলে।", "source": "docs/governance/DATA_CARDS.md", "license": "NOT VERIFIED"},
         {"id": "treeshap", "label": "Local TreeSHAP attributions", "label_bn": "লোকাল TreeSHAP ব্যাখ্যা", "kind": "governance", "description": "Explains mathematical feature shifts on DiaBD trees. Reflects model behavior, never biological causation.", "description_bn": "ডায়াবিডি ট্রি মডেলের গাণিতিক ফিচার অবদান দেখায়। এটি জৈবিক কারণ প্রমাণ করে না।", "source": "SHAP_EXPLAINABILITY_AUDIT.md", "license": "Project documentation"},
         {"id": "safety_gates", "label": "Input & prior-event safety gates", "label_bn": "ইনপুট ও পূর্ব-ইতিহাস সেফটি গেট", "kind": "governance", "description": "Halts out-of-range ages, inverted BP, or prior heart attack/stroke on primary risk charts.", "description_bn": "বয়সসীমার বাইরে, উল্টো রক্তচাপ বা পূর্ববর্তী হার্ট অ্যাটাক/স্ট্রোক থাকলে গণনা থামিয়ে দেয়।", "source": "backend/app/services/bd_cvd_chart.py", "license": "Project documentation"},
         {"id": "consent", "label": "Screening consent v1", "label_bn": "স্ক্রিনিং সম্মতি সংস্করণ ১", "kind": "governance", "description": "Stores pathway, version, language, and time. Raw measurements are not stored on consent rows.", "description_bn": "পাথওয়ে, সংস্করণ, ভাষা ও সময় সংরক্ষণ করে; সম্মতি সারিতে শারীরিক মাপ থাকে না।", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md", "license": "Project documentation"},
@@ -102,7 +102,6 @@ GRAPH = {
         {"from": "diabd", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
         {"from": "who", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
         {"from": "cleveland", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
-        {"from": "pima", "to": "consent", "relation": "requires", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_RETENTION_AND_DELETION.md"},
         {"from": "diabd", "to": "treeshap", "relation": "explained_by", "relation_code": "DESCRIBED_BY", "source": "SHAP_EXPLAINABILITY_AUDIT.md"},
         {"from": "who", "to": "safety_gates", "relation": "guarded_by", "relation_code": "LIMITED_BY", "source": "backend/app/services/bd_cvd_chart.py"},
         {"from": "diabd", "to": "safety_gates", "relation": "guarded_by", "relation_code": "LIMITED_BY", "source": "docs/governance/DATA_CARDS.md"},

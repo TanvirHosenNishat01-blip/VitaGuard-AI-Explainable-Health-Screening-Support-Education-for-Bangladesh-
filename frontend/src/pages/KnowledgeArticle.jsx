@@ -12,11 +12,12 @@ import {
   Printer,
   Stethoscope,
 } from 'lucide-react';
-import API, { getApiError } from '../services/api';
+import API from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import PageContainer from '../components/ui/PageContainer';
 import ClinicalCard from '../components/ui/ClinicalCard';
 import AlertBanner from '../components/ui/AlertBanner';
+import EvidenceDetails from '../components/ui/EvidenceDetails';
 
 const BOOKMARK_KEY = 'vitaguard-knowledge-bookmarks';
 const RECENT_KEY = 'vitaguard-knowledge-recent';
@@ -36,12 +37,14 @@ function KnowledgeArticle() {
   const isBn = lang === 'bn';
   const [article, setArticle] = useState(null);
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     setError('');
     setArticle(null);
-    API.get(`/api/knowledge/articles/${articleId}`)
+    API.get(`/api/knowledge/articles/${articleId}`, { signal: controller.signal })
       .then((response) => {
         const data = response.data;
         setArticle(data);
@@ -55,8 +58,11 @@ function KnowledgeArticle() {
         ].slice(0, 6);
         localStorage.setItem(RECENT_KEY, JSON.stringify(nextRecent));
       })
-      .catch((err) => setError(getApiError(err, isBn ? 'নিবন্ধটি পাওয়া যায়নি।' : 'Article not found.')));
-  }, [articleId]);
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.response?.status === 404 ? 'missing' : 'unavailable');
+      });
+    return () => controller.abort();
+  }, [articleId, retry]);
 
   const toggleBookmark = () => {
     if (!article) return;
@@ -73,8 +79,15 @@ function KnowledgeArticle() {
           <ArrowLeft className="w-4 h-4" />
           {isBn ? 'জ্ঞান হাবে ফিরে যান' : 'Back to Knowledge Hub'}
         </Link>
-        <ClinicalCard tone="critical" title={isBn ? 'নিবন্ধ পাওয়া যায়নি' : 'Article Not Found'}>
-          <p className="text-sm text-[#B91C1C]">{error}</p>
+        <ClinicalCard headingAs="h1" tone="warning" title={error === 'missing' ? (isBn ? 'নিবন্ধ পাওয়া যায়নি' : 'Article Not Found') : (isBn ? 'তথ্য আনা যায়নি' : 'Unable to load this page')}>
+          <p role="alert" className="text-sm text-slate-700">
+            {error === 'missing'
+              ? (isBn ? 'তালিকায় ফিরে অন্য একটি বেছে নিন।' : 'Return to the directory to choose another entry.')
+              : (isBn ? 'সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।' : 'Check your connection and try again.')}
+          </p>
+          {error === 'unavailable' && <button type="button" className="mt-3 rounded-lg border px-4 py-2" onClick={() => setRetry((value) => value + 1)}>
+            {isBn ? 'আবার চেষ্টা করুন' : 'Retry'}
+          </button>}
         </ClinicalCard>
       </PageContainer>
     );
@@ -83,7 +96,7 @@ function KnowledgeArticle() {
   if (!article) {
     return (
       <PageContainer className="py-8 max-w-4xl">
-        <p className="text-sm text-[#64748B]">{isBn ? 'নিবন্ধ লোড হচ্ছে...' : 'Loading article...'}</p>
+        <p role="status" className="text-sm text-[#64748B]">{isBn ? 'নিবন্ধ লোড হচ্ছে...' : 'Loading article...'}</p>
       </PageContainer>
     );
   }
@@ -135,6 +148,7 @@ function KnowledgeArticle() {
 
       {/* Main Article Body */}
       <ClinicalCard
+        headingAs="h1"
         tone="teal"
         icon={BookOpen}
         title={isBn ? article.title_bn : article.title_en}
@@ -233,23 +247,27 @@ function KnowledgeArticle() {
           </div>
         )}
 
-        {/* Questions to Ask Your Doctor */}
+        {/* Questions to Ask Your Doctor (Under Action Disclosure) */}
         {doctorQuestions.length > 0 && (
-          <div className="mt-6 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] p-4 sm:p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <Stethoscope className="w-4 h-4 text-[#0E7490]" />
-              <h4 className="text-sm font-bold text-[#12304A]">
-                {isBn ? 'চেম্বারে চিকিৎসককে জিজ্ঞাসা করার মতো প্রশ্ন' : 'Questions You Can Bring to Your Clinician'}
-              </h4>
-            </div>
-            <ul className="space-y-2">
-              {doctorQuestions.map((q, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-sm text-[#334155]">
-                  <HelpCircle className="w-4 h-4 text-[#0E7490] shrink-0 mt-0.5" />
-                  <span>{q}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="mt-6">
+            <EvidenceDetails
+              tone="teal"
+              badge={isBn ? `${doctorQuestions.length}টি প্রশ্ন` : `${doctorQuestions.length} Questions`}
+              label={
+                isBn
+                  ? 'চেম্বারে চিকিৎসককে জিজ্ঞাসা করার মতো প্রশ্নাবলি দেখুন'
+                  : 'View questions you can bring to your clinician'
+              }
+            >
+              <ul className="space-y-2">
+                {doctorQuestions.map((q, idx) => (
+                  <li key={idx} className="flex items-start gap-2 text-sm text-[#334155]">
+                    <HelpCircle className="w-4 h-4 text-[#0E7490] shrink-0 mt-0.5" />
+                    <span>{q}</span>
+                  </li>
+                ))}
+              </ul>
+            </EvidenceDetails>
           </div>
         )}
 
@@ -260,7 +278,7 @@ function KnowledgeArticle() {
               <p className="text-xs text-[#99F6E4] font-semibold">
                 {isBn ? 'সম্পর্কিত ভিটাগার্ড টুল (শিক্ষামূলক ও স্ক্রিনিং সহায়তা)' : 'Related VitaGuard Workspace (Educational & Screening Support)'}
               </p>
-              <p className="text-sm font-bold mt-0.5">
+              <p className="text-sm font-bold text-white mt-0.5">
                 {isBn ? article.related_pathway.label_bn : article.related_pathway.label_en}
               </p>
             </div>

@@ -1,0 +1,326 @@
+[
+  {
+    "input": [
+      45,
+      1,
+      3,
+      120,
+      230,
+      0,
+      1,
+      150,
+      0,
+      1.5,
+      2,
+      0,
+      2
+    ],
+    "expected": {
+      "prediction": 1,
+      "risk_level": "High Risk",
+      "risk_probability_percentage": 73.47,
+      "feature_importance": [
+        {
+          "feature": "Age",
+          "value": 45.0,
+          "importance": 0.0889,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Sex",
+          "value": 1.0,
+          "importance": 0.397,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Chest pain type",
+          "value": 3.0,
+          "importance": 0.4664,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Resting blood pressure",
+          "value": 120.0,
+          "importance": 0.3022,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Cholesterol",
+          "value": 230.0,
+          "importance": 0.1721,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Fasting blood sugar",
+          "value": 0.0,
+          "importance": 0.2885,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Resting ECG",
+          "value": 1.0,
+          "importance": 0.1289,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Max heart rate",
+          "value": 150.0,
+          "importance": 0.4904,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Exercise angina",
+          "value": 0.0,
+          "importance": 0.4417,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "ST depression",
+          "value": 1.5,
+          "importance": 0.4045,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Slope",
+          "value": 2.0,
+          "importance": 0.2593,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Major vessels",
+          "value": 0.0,
+          "importance": 1.0641,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Thalassemia",
+          "value": 2.0,
+          "importance": 0.5738,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        }
+      ],
+      "model_name": "LogisticRegression",
+      "decision_threshold": 0.5,
+      "display_bands": {
+        "low_below": 40,
+        "high_from": 70
+      }
+    }
+  },
+  {
+    "input": [
+      32,
+      0,
+      1,
+      100,
+      180,
+      0,
+      0,
+      180,
+      0,
+      0,
+      1,
+      0,
+      3
+    ],
+    "expected": {
+      "prediction": 0,
+      "risk_level": "Low Risk",
+      "risk_probability_percentage": 9.33,
+      "feature_importance": [
+        {
+          "feature": "Age",
+          "value": 32.0,
+          "importance": 0.0889,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Sex",
+          "value": 0.0,
+          "importance": 0.397,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Chest pain type",
+          "value": 1.0,
+          "importance": 0.4664,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Resting blood pressure",
+          "value": 100.0,
+          "importance": 0.3022,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Cholesterol",
+          "value": 180.0,
+          "importance": 0.1721,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Fasting blood sugar",
+          "value": 0.0,
+          "importance": 0.2885,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Resting ECG",
+          "value": 0.0,
+          "importance": 0.1289,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Max heart rate",
+          "value": 180.0,
+          "importance": 0.4904,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Exercise angina",
+          "value": 0.0,
+          "importance": 0.4417,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "ST depression",
+          "value": 0.0,
+          "importance": 0.4045,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Slope",
+          "value": 1.0,
+          "importance": 0.2593,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Major vessels",
+          "value": 0.0,
+          "importance": 1.0641,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Thalassemia",
+          "value": 3.0,
+          "importance": 0.5738,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        }
+      ],
+      "model_name": "LogisticRegression",
+      "decision_threshold": 0.5,
+      "display_bands": {
+        "low_below": 40,
+        "high_from": 70
+      }
+    }
+  },
+  {
+    "input": [
+      72,
+      1,
+      4,
+      170,
+      310,
+      1,
+      2,
+      95,
+      1,
+      3,
+      3,
+      2,
+      7
+    ],
+    "expected": {
+      "prediction": 1,
+      "risk_level": "High Risk",
+      "risk_probability_percentage": 99.99,
+      "feature_importance": [
+        {
+          "feature": "Age",
+          "value": 72.0,
+          "importance": 0.0889,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Sex",
+          "value": 1.0,
+          "importance": 0.397,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Chest pain type",
+          "value": 4.0,
+          "importance": 0.4664,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Resting blood pressure",
+          "value": 170.0,
+          "importance": 0.3022,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Cholesterol",
+          "value": 310.0,
+          "importance": 0.1721,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Fasting blood sugar",
+          "value": 1.0,
+          "importance": 0.2885,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Resting ECG",
+          "value": 2.0,
+          "importance": 0.1289,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Max heart rate",
+          "value": 95.0,
+          "importance": 0.4904,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Exercise angina",
+          "value": 1.0,
+          "importance": 0.4417,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "ST depression",
+          "value": 3.0,
+          "importance": 0.4045,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Slope",
+          "value": 3.0,
+          "importance": 0.2593,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Major vessels",
+          "value": 2.0,
+          "importance": 1.0641,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        },
+        {
+          "feature": "Thalassemia",
+          "value": 7.0,
+          "importance": 0.5738,
+          "description": "Global weight in the trained heart model. The same weights are used for every person."
+        }
+      ],
+      "model_name": "LogisticRegression",
+      "decision_threshold": 0.5,
+      "display_bands": {
+        "low_below": 40,
+        "high_from": 70
+      }
+    }
+  }
+]

@@ -1,0 +1,13 @@
+policy_type,threshold_spec,assumed_fn_fp_cost_ratio,referrals,referral_rate,tp,fp,fn,tn,sensitivity,specificity,ppv,npv
+uncalibrated_c0_global_cutoff,score >= 0.30,N/A (score cutoff),2340,0.5714,218,2122,41,1714,0.8417,0.4468,0.0932,0.9766
+uncalibrated_c0_global_cutoff,score >= 0.40,N/A (score cutoff),1839,0.4491,196,1643,63,2193,0.7568,0.5717,0.1066,0.9721
+uncalibrated_c0_global_cutoff,score >= 0.45,N/A (score cutoff),1608,0.3927,183,1425,76,2411,0.7066,0.6285,0.1138,0.9694
+uncalibrated_c0_global_cutoff,score >= 0.51,N/A (score cutoff),1308,0.3194,163,1145,96,2691,0.6293,0.7015,0.1246,0.9656
+uncalibrated_c0_global_cutoff,score >= 0.55,N/A (score cutoff),1115,0.2723,149,966,110,2870,0.5753,0.7482,0.1336,0.9631
+uncalibrated_c0_global_cutoff,score >= 0.60,N/A (score cutoff),866,0.2115,120,746,139,3090,0.4633,0.8055,0.1386,0.957
+uncalibrated_c0_global_cutoff,score >= 0.70,N/A (score cutoff),384,0.0938,69,315,190,3521,0.2664,0.9179,0.1797,0.9488
+calibrated_c0_cost_sensitive,cal_prob >= 0.1667,5:1 (assumption),84,0.0205,18,66,241,3770,0.0695,0.9828,0.2143,0.9399
+calibrated_c0_cost_sensitive,cal_prob >= 0.0909,10:1 (assumption),980,0.2393,135,845,124,2991,0.5212,0.7797,0.1378,0.9602
+calibrated_c0_cost_sensitive,cal_prob >= 0.0625,15:1 (assumption),1685,0.4115,191,1494,68,2342,0.7375,0.6105,0.1134,0.9718
+calibrated_c0_cost_sensitive,cal_prob >= 0.0476,20:1 (assumption),2156,0.5265,218,1938,41,1898,0.8417,0.4948,0.1011,0.9789
+research_age_specific_cutoff_hypothesis,age<=40: 0.32; age>40: 0.51,Exploratory subgroup hypothesis,1676,0.4093,173,1503,86,2333,0.668,0.6082,0.1032,0.9644

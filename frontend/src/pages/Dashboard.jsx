@@ -1,3 +1,4 @@
+import ArchivedPima from '../components/ArchivedPima';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -166,7 +167,7 @@ function Dashboard() {
     return measurements;
   }, [measurements, diabetesRecords, cardioRecords, historyFilter]);
 
-  const latestOverall = measurements[0] || null;
+  const latestOverall = measurements.find(record => !record.historical_only) || null;
   const latestDiabetes = diabetesRecords[0] || null;
   const latestCardio = cardioRecords[0] || null;
 
@@ -321,13 +322,11 @@ function Dashboard() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="p-3.5 rounded-xl bg-[#F6F9FC] border border-[#E2E8F0]">
                         <p className="text-xs font-semibold text-[#64748B]">
-                          {isBn ? 'ডায়াবেটিস স্ক্রিনিং' : 'Latest Diabetes Screening'}
+                          {isBn ? 'সংরক্ষিত পিমা রেকর্ড' : 'Archived Pima record'}
                         </p>
                         {latestDiabetes ? (
                           <div className="mt-1 space-y-1">
-                            <p className="text-sm font-bold text-[#12304A]">
-                              {latestDiabetes.risk_level} ({latestDiabetes.probability ?? '—'}%)
-                            </p>
+                            <ArchivedPima record={latestDiabetes} isBn={isBn} />
                             <p className="text-[11px] font-mono text-[#64748B]">
                               {latestDiabetes.created_at || latestDiabetes.date}
                             </p>
@@ -392,8 +391,8 @@ function Dashboard() {
                     </h2>
                     <p className="text-sm text-[#475569] leading-relaxed">
                       {isBn
-                        ? 'আপনার অ্যাকাউন্টে এখনো কোনো সেভ করা স্ক্রিনিং রেকর্ড নেই। আপনার কাছে থাকা ল্যাব রিপোর্ট অথবা রক্তচাপ ও বিএমআই দিয়ে প্রথম ৫-ধাপের গাইডেড মূল্যায়ন শুরু করুন।'
-                        : 'You do not have any saved screening records yet. Complete a guided 5-step Diabetes or Cardiovascular assessment to build your longitudinal health record and unlock doctor review requests.'}
+                        ? 'ইতিহাসে ক্লিভল্যান্ড ও পিমার পুরোনো ফল গবেষণার রেকর্ড হিসেবে দেখা যায়।'
+                        : 'Earlier Cleveland and Pima results remain available as research archives in your history.'}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3 pt-5 mt-5 border-t border-[#E2E8F0]">
@@ -420,15 +419,15 @@ function Dashboard() {
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs flex flex-col justify-between">
                 <p className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
-                  {isBn ? 'মোট মূল্যায়ন' : 'Total Screenings'}
+                  {isBn ? 'সংরক্ষিত রেকর্ড' : 'Stored records'}
                 </p>
                 <p className="text-3xl font-extrabold font-mono text-[#12304A] mt-2">
                   {measurements.length}
                 </p>
                 <p className="text-xs text-[#64748B] mt-1">
                   {isBn
-                    ? `ডায়াবেটিস: ${diabetesRecords.length} · হৃদরোগ: ${cardioRecords.length}`
-                    : `Diabetes: ${diabetesRecords.length} · Cardiac: ${cardioRecords.length}`}
+                    ? `পিমা আর্কাইভ: ${diabetesRecords.length} · হৃদরোগ: ${cardioRecords.length}`
+                    : `Pima archive: ${diabetesRecords.length} · Cardiac: ${cardioRecords.length}`}
                 </p>
               </div>
 
@@ -442,8 +441,8 @@ function Dashboard() {
                 <p className="text-xs text-[#0F766E] font-medium mt-1">
                   {doctorGuidelines.length > 0
                     ? isBn
-                      ? 'যাচাইকৃত পরামর্শ পাওয়া গেছে'
-                      : 'Verified advice attached'
+                      ? 'সংরক্ষিত চিকিৎসকের নোট'
+                      : 'Saved clinician notes'
                     : isBn
                     ? 'এখনো কোনো গাইডলাইন নেই'
                     : 'No guidelines attached yet'}
@@ -497,15 +496,15 @@ function Dashboard() {
                   <div className="w-10 h-10 rounded-xl bg-[#F0F5FA] text-[#12304A] flex items-center justify-center">
                     <Activity className="w-5 h-5 text-[#0D9488]" aria-hidden="true" />
                   </div>
-                  <StatusBadge tone="info" size="sm" label={isBn ? '৮টি ইনপুট' : '8 Biomarkers'} />
+                  <StatusBadge tone="info" size="sm" label={isBn ? 'শুধু গবেষণা' : 'Research only'} />
                 </div>
                 <h3 className="text-base font-bold text-[#12304A]">
-                  {isBn ? 'পিমা স্ক্রিনিং' : 'Pima screening'}
+                  {isBn ? 'ঐতিহাসিক পিমা প্রদর্শনী' : 'Historical Pima demonstration'}
                 </h3>
                 <p className="text-xs text-[#475569] leading-relaxed">
                   {isBn
-                    ? 'গ্লুকোজ, ইনসুলিনসহ আটটি পরিমাপ থাকলে বিদ্যমান মডেল সেগুলো পড়ে। DiaBD এই সংখ্যাগুলো নেয় না।'
-                    : 'When glucose, insulin, and the other six measurements are already known, the existing model reads them. DiaBD does not use those numbers.'}
+                    ? 'নির্ধারিত কৃত্রিম উদাহরণ দিয়ে পুরোনো মডেলের আউটপুট দেখুন। ব্যক্তিগত পরিমাপ দেওয়া যায় না।'
+                    : 'Explore the historical model using fixed synthetic examples. Personal measurements are disabled.'}
                 </p>
                 <p className="text-xs font-semibold text-[#92400E] leading-relaxed">
                   {isBn ? '২১–৮১ বছরের ৭৬৮ জন নারীর টেবিল। রোগ নির্ণয় নয়।' : 'A table of 768 women aged 21–81. Not a diagnosis.'}
@@ -518,7 +517,7 @@ function Dashboard() {
                   fullWidth
                   onClick={() => navigate('/predict/diabetes')}
                 >
-                  {isBn ? 'পিমা স্ক্রিনিং শুরু করুন' : 'Start Pima screening'}
+                  {isBn ? 'পিমা প্রদর্শনী দেখুন' : 'Open Pima demonstration'}
                 </MedicalButton>
               </div>
             </ClinicalCard>
@@ -532,12 +531,12 @@ function Dashboard() {
                   <StatusBadge tone="moderate" size="sm" label={isBn ? '১৩টি ইনপুট' : '13 Cardiac Inputs'} />
                 </div>
                 <h3 className="text-base font-bold text-[#12304A]">
-                  {isBn ? 'হৃদরোগ ঝুঁকি মূল্যায়ন' : 'Cardiovascular Risk Assessment'}
+                  {isBn ? 'ক্লিভল্যান্ড গবেষণা প্রদর্শনী' : 'Cleveland research demonstration'}
                 </h3>
                 <p className="text-xs text-[#475569] leading-relaxed">
                   {isBn
-                    ? 'রক্তচাপ, কোলেস্টেরল, ইসিজি এবং ব্যায়ামের হার্ট রেটসহ ৫ ধাপে হৃদরোগ স্ক্রিনিং।'
-                    : 'Guided 5-step cardiac screening covering resting BP, cholesterol, ECG, and exercise stress findings.'}
+                    ? 'নির্দিষ্ট কৃত্রিম উদাহরণের ১৩টি মান ও মডেলের সহগ দেখুন।'
+                    : 'Explore 13 named model inputs and global coefficients on fixed invented profiles.'}
                 </p>
               </div>
               <div className="pt-4 mt-4 border-t border-[#E2E8F0]">
@@ -547,7 +546,7 @@ function Dashboard() {
                   fullWidth
                   onClick={() => navigate('/predict/cardio')}
                 >
-                  {isBn ? 'হৃদরোগ পরীক্ষা শুরু করুন →' : 'Start Cardiac Wizard →'}
+                  {isBn ? 'ক্লিভল্যান্ড প্রদর্শনী দেখুন →' : 'Open Cleveland demonstration →'}
                 </MedicalButton>
               </div>
             </ClinicalCard>
@@ -619,8 +618,8 @@ function Dashboard() {
               {doctorGuidelines.length === 0 ? (
                 <p className="text-xs text-[#64748B] py-2 leading-relaxed">
                   {isBn
-                    ? 'এখনো কোনো ডাক্তার গাইডলাইন যুক্ত করেননি। আপনি নিচের যেকোনো সেভ করা রেকর্ডের "বিস্তারিত দেখুন" বাটনে ক্লিক করে ডাক্তারের রিভিউ অনুরোধ পাঠাতে পারেন।'
-                    : 'No doctor guidelines have been attached yet. You can open any saved screening record below and click "Ask an admin-reviewed doctor" to request a review.'}
+                    ? 'এখনো কোনো ডাক্তার গাইডলাইন যুক্ত করেননি। আপনি নিচের সেভ করা হৃদরোগ রেকর্ডের "বিস্তারিত দেখুন" বাটনে ক্লিক করে ডাক্তারের রিভিউ অনুরোধ পাঠাতে পারেন।'
+                    : 'No doctor guidelines have been attached yet. You can open a saved cardiovascular record below and click "Ask an admin-reviewed doctor" to request a review.'}
                 </p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -639,6 +638,27 @@ function Dashboard() {
                       <p className="text-[11px] font-bold text-[#12304A] uppercase tracking-wider">
                         {isBn ? 'সংশ্লিষ্ট মূল্যায়ন:' : 'Related to:'} {g.assessment_type}
                       </p>
+                      {g.historical_only && <ArchivedPima record={g} isBn={isBn} />}
+                      {g.doctor_id && !g.historical_only && (
+                        <div className="pt-2 flex flex-wrap gap-2">
+                          <MedicalButton
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            onClick={() => navigate(`/messages?doctor=${g.doctor_id}`)}
+                          >
+                            {isBn ? 'ডাক্তারকে বার্তা পাঠান' : 'Message Doctor'}
+                          </MedicalButton>
+                          <MedicalButton
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate(`/dashboard?section=appointments&doctor=${g.doctor_id}`)}
+                          >
+                            {isBn ? 'ফলো-আপ সময় নিন' : 'Book Follow-Up'}
+                          </MedicalButton>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -665,7 +685,7 @@ function Dashboard() {
                     <p className="text-xs text-[#64748B] mt-0.5">
                       {isBn
                         ? 'ডায়াবেটিস ও হৃদরোগ মূল্যায়নের কালানুক্রমিক তালিকা, ফলাফল এবং এআই ব্যাখ্যা।'
-                        : 'Chronological history of your saved Diabetes and Cardiovascular assessments.'}
+                        : 'Saved cardiovascular assessments and historical Pima records, ordered by date.'}
                     </p>
                   </div>
 
@@ -676,8 +696,8 @@ function Dashboard() {
                       {
                         id: 'DIABETES',
                         label: isBn
-                          ? `ডায়াবেটিস (${diabetesRecords.length})`
-                          : `Diabetes (${diabetesRecords.length})`,
+                          ? `পিমা আর্কাইভ (${diabetesRecords.length})`
+                          : `Archived Pima (${diabetesRecords.length})`,
                       },
                       {
                         id: 'CARDIO',
@@ -689,6 +709,7 @@ function Dashboard() {
                       <button
                         key={tab.id}
                         type="button"
+                        aria-pressed={historyFilter === tab.id}
                         onClick={() => setHistoryFilter(tab.id)}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                           historyFilter === tab.id
@@ -710,8 +731,8 @@ function Dashboard() {
                     }
                     description={
                       isBn
-                        ? 'আপনার প্রথম ডায়াবেটিস বা হৃদরোগ মূল্যায়ন সম্পন্ন করলে তা এখানে সংরক্ষিত হবে।'
-                        : 'Complete a Diabetes or Cardiovascular screening assessment to save records to your chronological history.'
+                        ? 'সংরক্ষিত হৃদরোগ ও পুরোনো পিমা রেকর্ড এখানে দেখা যায়।'
+                        : 'Saved cardiovascular records and historical Pima records appear here.'
                     }
                     actionLabel={isBn ? 'মূল্যায়ন শুরু করুন' : 'Start Assessment'}
                     onAction={() => navigate('/assessment')}
@@ -730,7 +751,14 @@ function Dashboard() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E2E8F0]">
-                        {filteredMeasurements.map((record, idx) => (
+                        {filteredMeasurements.map((record, idx) => record.historical_only ? (
+                          <tr key={`${record.pathway}-${record.id}`}>
+                            <td className="p-3">#{record.id}</td>
+                            <td className="p-3">{record.pathway === 'cleveland' ? 'Cleveland' : 'Pima'}</td>
+                            <td className="p-3">{record.date}</td>
+                            <td className="p-3" colSpan={3}><ArchivedPima record={record} isBn={isBn} /></td>
+                          </tr>
+                        ) : (
                           <tr key={`${record.type}-${record.id || idx}`} className="hover:bg-[#F6F9FC] transition">
                             <td className="py-3.5 px-3.5 font-mono text-xs text-[#64748B]">
                               #{record.id || idx + 1}
@@ -838,6 +866,7 @@ function Dashboard() {
 
       {/* TWO-STEP DESTRUCTIVE DELETE CONFIRMATION MODAL */}
       <AccessibleModal
+        closeLabel={isBn ? 'বন্ধ করুন' : 'Close dialog'}
         isOpen={deleteModalOpen}
         onClose={closeDeleteModal}
         title={isBn ? 'ডেটা মুছে ফেলার অনুরোধ' : 'Deletion request'}

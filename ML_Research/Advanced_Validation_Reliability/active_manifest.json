@@ -1,0 +1,9 @@
+{
+  "ML_Model/models/best_model.pkl": "b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5",
+  "ML_Model/models/imputer.pkl": "8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336",
+  "ML_Model/models/scaler.pkl": "5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3",
+  "backend/app/ml_models/bd_diabetes.joblib": "d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7",
+  "backend/app/ml_models/cardio_model.joblib": "d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f",
+  "backend/app/ml_models/cardio_scaler.joblib": "7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4",
+  "backend/app/services/bd_cvd_chart.py": "6571630535f80c508acfc7172981a5784db1e281a50738cc3b28d4563cfd5d7b"
+}

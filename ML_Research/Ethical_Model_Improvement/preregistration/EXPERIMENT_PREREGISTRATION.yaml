@@ -1,0 +1,104 @@
+program_id: "VITAGUARD-ETHICAL-ML-2026-V1"
+version: "1.0.0"
+registered_before_candidate_fitting: true
+governance_status: "RESEARCH_ONLY_NOT_APPROVED_FOR_PRODUCTION"
+
+research_questions:
+  primary_diabd: "Can bounded, leakage-free model families, monotonic constraints, spline additive terms, or cross-fitted probability calibration improve sensitivity/precision trade-offs, calibration, or young-adult (21-40) detection on the 4,095 DiaBD training partition without violating recall safety floors?"
+  secondary_tiered: "What is the exact information gain vs. target-entanglement risk of an optional Tier-2 lab/device-assisted pathway?"
+  tertiary_cardio: "How severely does removing hospital-only exercise-ECG and fluoroscopy variables degrade discrimination on the Cleveland training partition, and what cohort design is required for Bangladesh primary-care CVD risk estimation?"
+
+intended_use: "Non-diagnostic community diabetes triage support for adults aged 21-80 in Bangladesh, prioritizing confirmatory laboratory testing (FPG/HbA1c)."
+prohibited_use:
+  - "Clinical diagnosis of diabetes or cardiovascular disease"
+  - "Initiating, titrating, or stopping insulin or oral hypoglycemic/antihypertensive medication"
+  - "Treating a below-cutoff score as medical clearance"
+
+pathway_a_diabd:
+  dataset_path: "ML_Research/Phase06B/DiaBD/diabd_raw.csv"
+  dataset_sha256: "d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a"
+  target_column: "diabetic"
+  clean_rows: 5119
+  training_partition_rows: 4095
+  locked_test_rows: 1024
+  locked_test_policy: "DO_NOT_TOUCH_FOR_MODEL_OR_THRESHOLD_SELECTION"
+  feature_allowlist:
+    - "age"
+    - "sex"
+    - "bmi"
+    - "systolic_bp"
+    - "diastolic_bp"
+    - "family_diabetes"
+    - "pulse_pressure"
+    - "high_bp"
+  feature_exclusion_list:
+    - "glucose"
+    - "pulse_rate"
+    - "hypertensive"
+    - "family_hypertension"
+    - "cardiovascular_disease"
+    - "stroke"
+
+validation_design:
+  method: "5x5_Nested_Stratified_Cross_Validation_on_Training_Partition"
+  outer_folds: 5
+  inner_folds: 5
+  random_seeds:
+    primary: 42
+    stability_repeats: [42, 1042, 2042]
+  preprocessing_rule: "Strictly fold-local inside sklearn Pipeline; zero global fitting"
+  calibration_rule: "Cross-fitted out-of-fold predictions inside outer-training partition only (Platt sigmoid and Isotonic); never fit calibrator on base-model training predictions directly"
+  pr_auc_definition: "Both Average Precision (stepwise, primary) and Trapezoidal PR-AUC reported side-by-side"
+
+bounded_candidates:
+  - id: "C0_baseline_xgb"
+    family: "XGBClassifier (Published Baseline Config)"
+    hypothesis: "Reference benchmark reproducing current production specification on 5x5 outer folds."
+  - id: "C1_l2_logistic"
+    family: "Regularized L2 LogisticRegression"
+    grid: {"C": [0.05, 0.2, 1.0]}
+    hypothesis: "Low-variance linear baseline may calibrate more smoothly under 6.3% prevalence."
+  - id: "C2_elasticnet_logistic"
+    family: "ElasticNet LogisticRegression (saga)"
+    grid: {"C": [0.1, 0.5], "l1_ratio": [0.3, 0.7]}
+    hypothesis: "Sparse regularization reduces collinearity between systolic_bp, diastolic_bp, and pulse_pressure."
+  - id: "C3_spline_gam_logistic"
+    family: "Generalized Additive Spline Logistic Model (SplineTransformer + L2 Logistic)"
+    grid: {"n_knots": [4, 5], "C": [0.1, 0.5]}
+    hypothesis: "Smooth non-linear age and BMI curves may improve young-adult score continuity without tree step-artifacts."
+  - id: "C4_monotonic_histgb"
+    family: "Monotonic HistGradientBoostingClassifier"
+    monotonic_cst: {"age": 1, "sex": 0, "bmi": 1, "systolic_bp": 1, "diastolic_bp": 0, "family_diabetes": 0, "pulse_pressure": 0, "high_bp": 1}
+    grid: {"max_leaf_nodes": [7, 15], "min_samples_leaf": [30, 60], "learning_rate": [0.03, 0.05]}
+    hypothesis: "Enforcing biologically monotonic risk on age, BMI, and SBP prevents paradoxical tree inversions in sparse young-adult strata."
+  - id: "C5_balanced_rf"
+    family: "Balanced RandomForestClassifier"
+    grid: {"max_depth": [4, 6], "min_samples_leaf": [20, 40]}
+    hypothesis: "Bagged shallow trees reduce variance vs boosted trees."
+  - id: "C6_extra_trees"
+    family: "Balanced ExtraTreesClassifier"
+    grid: {"max_depth": [5, 7], "min_samples_leaf": [20, 40]}
+    hypothesis: "Randomized split thresholds smooth boundary variance on continuous BP/BMI."
+  - id: "C7_gaussian_nb"
+    family: "GaussianNB"
+    grid: {"var_smoothing": [1e-9, 1e-2]}
+    hypothesis: "Transparent generative benchmark."
+
+threshold_and_subgroup_rules:
+  minimum_acceptable_overall_recall_oof: 0.640
+  max_relative_false_positive_increase: 1.05
+  minimum_meaningful_pr_auc_gain: 0.010
+  subgroup_minimum_counts:
+    min_total_n: 30
+    min_positive_n: 15
+    below_threshold_label: "INSUFFICIENT EVIDENCE"
+  confidence_intervals:
+    proportions: "Wilson 95% score interval"
+    ranking_metrics: "Stratified bootstrap 95% percentile interval (2,000 resamples, seed=42)"
+
+stopping_and_promotion_gate:
+  require_nested_cv_superiority: true
+  require_calibration_slope_between: [0.85, 1.15]
+  require_independent_external_cohort_validation: true
+  require_verified_data_license: true
+  if_external_cohort_absent: "RETAIN_RESEARCH_ONLY_NO_PRODUCTION_REPLACEMENT"

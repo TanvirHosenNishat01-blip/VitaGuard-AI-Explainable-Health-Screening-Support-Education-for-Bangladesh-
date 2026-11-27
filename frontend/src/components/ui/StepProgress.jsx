@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { Check } from 'lucide-react';
 
 function StepProgress({
@@ -8,6 +9,7 @@ function StepProgress({
   ariaLabel = 'Assessment Progress',
   className = '',
 }) {
+  const { lang } = useLanguage();
   if (!Array.isArray(steps) || steps.length === 0) return null;
 
   const activeIdx = Math.min(Math.max(Number(currentStep) || 0, 0), steps.length - 1);
@@ -22,7 +24,7 @@ function StepProgress({
       <div className="sm:hidden space-y-2 bg-white p-4 rounded-xl border border-[#E2E8F0]">
         <div className="flex items-center justify-between text-xs font-semibold text-[#12304A]">
           <span>
-            Step {activeIdx + 1} of {steps.length}:{' '}
+            {lang === 'bn' ? `ধাপ ${(activeIdx + 1).toLocaleString('bn')} / ${steps.length.toLocaleString('bn')}` : `Step ${activeIdx + 1} of ${steps.length}`} ·{' '}
             <strong className="text-[#0D9488]">{activeLabel}</strong>
           </span>
           <span className="tabular-nums text-[#64748B]">{progressPercent}%</span>
@@ -30,6 +32,7 @@ function StepProgress({
         <div
           className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"
           role="progressbar"
+          aria-label={ariaLabel}
           aria-valuenow={progressPercent}
           aria-valuemin={0}
           aria-valuemax={100}

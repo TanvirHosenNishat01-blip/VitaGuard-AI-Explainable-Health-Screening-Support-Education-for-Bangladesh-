@@ -1,0 +1,37 @@
+﻿[
+    {
+        "file":  "test_phase_a_security.py",
+        "exit":  0,
+        "result":  "Ran 14 tests in 5.822s OK"
+    },
+    {
+        "file":  "test_phase_b_privacy.py",
+        "exit":  0,
+        "result":  "Ran 6 tests in 5.228s OK"
+    },
+    {
+        "file":  "test_phase_c_platform.py",
+        "exit":  0,
+        "result":  "Ran 8 tests in 2.761s OK"
+    },
+    {
+        "file":  "test_phase_d_coordination.py",
+        "exit":  0,
+        "result":  "Ran 5 tests in 2.519s OK"
+    },
+    {
+        "file":  "test_phase_e_intelligence.py",
+        "exit":  0,
+        "result":  "Ran 8 tests in 0.950s OK"
+    },
+    {
+        "file":  "test_phase_f_readiness.py",
+        "exit":  0,
+        "result":  "Ran 4 tests in 1.148s OK"
+    },
+    {
+        "file":  "test_phase_g_ecosystem.py",
+        "exit":  0,
+        "result":  "Ran 4 tests in 1.106s OK"
+    }
+]

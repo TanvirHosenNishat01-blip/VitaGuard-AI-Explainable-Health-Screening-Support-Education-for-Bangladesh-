@@ -5,22 +5,32 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
  
 function HealthNotice() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isBn = lang === 'bn';
   const { token, user } = useAuth();
   const [notices, setNotices] = useState([]);
   const [drafts, setDrafts] = useState({});
   const [reports, setReports] = useState({});
   const [message, setMessage] = useState('');
 
-  const loadNotices = () => {
-    API.get('/api/notices')
-      .then((res) => setNotices(res.data.notices || []))
-      .catch(() => setNotices([]));
-  };
+  const [status, setStatus] = useState('loading');
+  const [refresh, setRefresh] = useState(0);
+  const loadNotices = () => setRefresh((value) => value + 1);
 
   useEffect(() => {
-    loadNotices();
-  }, [token]);
+    const controller = new AbortController();
+    setStatus('loading');
+    API.get('/api/notices', { signal: controller.signal })
+      .then(({ data }) => {
+        if (!Array.isArray(data.notices)) throw new Error();
+        setNotices(data.notices);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus('error');
+      });
+    return () => controller.abort();
+  }, [token, refresh]);
 
   const sendReport = async (noticeId) => {
     const reason = (reports[noticeId] || '').trim();
@@ -31,7 +41,7 @@ function HealthNotice() {
       setMessage(t('reportSent'));
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setMessage(typeof detail === 'string' ? detail : 'Report was not sent.');
+      setMessage(typeof detail === 'string' ? detail : (isBn ? 'রিপোর্ট পাঠানো যায়নি।' : 'Report was not sent.'));
     }
   };
 
@@ -39,33 +49,38 @@ function HealthNotice() {
     const content = (drafts[noticeId] || '').trim();
     setMessage('');
     if (content.length < 8) {
-      setMessage('Write at least 8 characters. Do not include a phone number, report, or symptom list.');
+      setMessage((isBn ? 'অন্তত ৮টি অক্ষর লিখুন। ফোন নম্বর, রিপোর্ট বা উপসর্গের তালিকা দেবেন না।' : 'Write at least 8 characters. Do not include a phone number, report, or symptom list.'));
       return;
     }
     try {
       await API.post(`/api/notices/${noticeId}/replies`, { content });
       setDrafts((current) => ({ ...current, [noticeId]: '' }));
-      setMessage('Reply published on this notice.');
+      setMessage((isBn ? 'উত্তর প্রকাশিত হয়েছে।' : 'Reply published on this notice.'));
       loadNotices();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setMessage(typeof detail === 'string' ? detail : 'Reply was not published.');
+      setMessage(typeof detail === 'string' ? detail : (isBn ? 'উত্তর প্রকাশ করা যায়নি।' : 'Reply was not published.'));
     }
   };
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 space-y-4">
+    <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
         <h1 className="text-2xl font-extrabold text-slate-900">{t('notice')}</h1>
         <p className="text-sm text-slate-500 mt-2">{t('replyPublic')}</p>
       </div>
-      {message && <p className="text-sm font-semibold text-slate-700">{message}</p>}
-      {notices.length === 0 && (
+      {message && <p role="status" className="text-sm font-semibold text-slate-700">{message}</p>}
+      {status === 'loading' && <p role="status">{isBn ? 'নোটিশ লোড হচ্ছে…' : 'Loading notices…'}</p>}
+      {status === 'error' && <div className="space-y-2 rounded-xl bg-white p-4">
+        <p role="alert">{isBn ? 'নোটিশ আনা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।' : 'Notices could not be loaded. Check your connection and try again.'}</p>
+        <button type="button" onClick={loadNotices} className="rounded-lg border px-4 py-2">{isBn ? 'আবার চেষ্টা করুন' : 'Retry'}</button>
+      </div>}
+      {status === 'ready' && notices.length === 0 && (
         <div className="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500">
           {t('noNoticeYet')}
         </div>
       )}
-      {notices.map((item) => (
+      {status === 'ready' && notices.map((item) => (
         <article key={item.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <div className="flex justify-between text-xs">
             <span className="px-2 py-0.5 bg-blue-50 text-blue-700 font-bold rounded">{item.category}</span>
@@ -78,7 +93,7 @@ function HealthNotice() {
             {(item.replies || []).map((reply) => (
               <div key={reply.id} className="bg-slate-50 border border-slate-100 rounded-xl p-3">
                 <p className="text-[11px] font-bold text-slate-500">
-                  {reply.author_name} · {reply.author_role === 'doctor' ? 'Doctor reply' : 'Patient reply'} · {reply.date}
+                  {reply.author_name} · {reply.author_role === 'doctor' ? (isBn ? 'চিকিৎসকের উত্তর' : 'Doctor reply') : (isBn ? 'রোগীর উত্তর' : 'Patient reply')} · {reply.date}
                 </p>
                 <p className="text-sm text-slate-700 mt-1">{reply.content}</p>
               </div>
@@ -89,7 +104,8 @@ function HealthNotice() {
                   rows={2}
                   value={drafts[item.id] || ''}
                   onChange={(e) => setDrafts((current) => ({ ...current, [item.id]: e.target.value }))}
-                  placeholder={user?.role === 'doctor' ? 'Answer this patient reply' : 'Reply to this notice'}
+                  aria-label={t('replyButton')}
+                  placeholder={isBn ? 'নোটিশের উত্তর লিখুন' : user?.role === 'doctor' ? 'Answer this patient reply' : 'Reply to this notice'}
                   className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
                 />
                 <button type="button" onClick={() => sendReply(item.id)} className="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg">
@@ -98,7 +114,7 @@ function HealthNotice() {
               </div>
             ) : (
               <p className="text-xs text-slate-500">
-                {token ? 'Only a patient, or the doctor who published this notice, can reply.' : (
+                {token ? (isBn ? 'রোগী বা নোটিশ প্রকাশকারী চিকিৎসক উত্তর দিতে পারেন।' : 'Only a patient, or the doctor who published this notice, can reply.') : (
                   <Link to="/login" className="text-blue-600 font-semibold">{t('signInToReply')}</Link>
                 )}
               </p>
@@ -109,6 +125,7 @@ function HealthNotice() {
                   rows={2}
                   value={reports[item.id] || ''}
                   onChange={(e) => setReports((current) => ({ ...current, [item.id]: e.target.value }))}
+                  aria-label={t('reportNotice')}
                   placeholder={t('reportPlaceholder')}
                   className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
                 />
@@ -124,7 +141,7 @@ function HealthNotice() {
           </div>
         </article>
       ))}
-    </main>
+    </div>
   );
 }
 

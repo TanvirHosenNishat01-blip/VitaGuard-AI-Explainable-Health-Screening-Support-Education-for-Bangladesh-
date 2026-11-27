@@ -1,0 +1,10 @@
+candidate_id,model_family,calibration_method,mean_predicted_prob,observed_prevalence,brier_score,log_loss,ece_10bin,calibration_in_the_large,calibration_slope,pr_auc_ap,roc_auc,gate4_calibration_pass
+C0_baseline_xgb,XGBClassifier (Published Baseline),uncalibrated,0.3806,0.0632,0.1871,0.5455,0.3173,-2.0693,0.7949,0.1463,0.721,False
+C0_baseline_xgb,XGBClassifier (Published Baseline),platt_sigmoid,0.0627,0.0632,0.0568,0.2171,0.005,0.2523,1.159,0.1436,0.7255,False
+C0_baseline_xgb,XGBClassifier (Published Baseline),isotonic,0.0623,0.0632,0.0569,0.2185,0.001,0.3098,0.9744,0.1404,0.7153,False
+C3_spline_gam_logistic,Spline Additive Logistic Model (GAM-style),uncalibrated,0.4187,0.0632,0.2111,0.6038,0.3555,-2.2647,0.8265,0.1474,0.7198,False
+C3_spline_gam_logistic,Spline Additive Logistic Model (GAM-style),platt_sigmoid,0.0628,0.0632,0.0568,0.2184,0.0029,0.2832,1.0532,0.1476,0.7203,False
+C3_spline_gam_logistic,Spline Additive Logistic Model (GAM-style),isotonic,0.0624,0.0632,0.0571,0.2208,0.0034,0.3529,0.8676,0.1385,0.7146,False
+C4_monotonic_histgb,Monotonic HistGradientBoosting,uncalibrated,0.3916,0.0632,0.1949,0.5625,0.3284,-2.0988,0.8171,0.1487,0.7263,False
+C4_monotonic_histgb,Monotonic HistGradientBoosting,platt_sigmoid,0.0627,0.0632,0.0568,0.2174,0.0069,0.2462,1.2083,0.1472,0.7277,False
+C4_monotonic_histgb,Monotonic HistGradientBoosting,isotonic,0.0623,0.0632,0.0567,0.2163,0.0034,0.3012,1.0581,0.1457,0.7271,False

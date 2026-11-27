@@ -27,6 +27,10 @@ class ThreadCreate(BaseModel):
     doctor_id: int
 
 
+class DoctorThreadCreate(BaseModel):
+    patient_id: int
+
+
 class MessageCreate(BaseModel):
     body: str
 
@@ -65,31 +69,86 @@ def list_threads(
     current_user: Optional[User] = Depends(get_current_user),
 ):
     user = _user(current_user)
-    if not phase2_ready(db):
-        return {"threads": [], "phase2_ready": False, "notice": MESSAGE_LIMIT_EN}
-    if (user.role or "").lower() == "patient":
-        rows = db.query(CoordinationThread).filter(CoordinationThread.patient_id == user.id).all()
-    elif (user.role or "").lower() == "doctor":
-        rows = db.query(CoordinationThread).filter(CoordinationThread.doctor_id == user.id).all()
-    else:
+    role = (user.role or "").lower()
+    if role not in {"patient", "doctor"}:
         raise HTTPException(status_code=403, detail="This mailbox is for patients and doctors.")
+    if not phase2_ready(db):
+        return {
+            "threads": [],
+            "eligible_partners": [],
+            "phase2_ready": False,
+            "notice": MESSAGE_LIMIT_EN,
+        }
+    if role == "patient":
+        rows = db.query(CoordinationThread).filter(CoordinationThread.patient_id == user.id).all()
+    else:
+        rows = db.query(CoordinationThread).filter(CoordinationThread.doctor_id == user.id).all()
     payload = []
+    thread_by_partner = {}
     for row in rows:
         other_id = row.doctor_id if user.id == row.patient_id else row.patient_id
         other = db.query(User).filter(User.id == other_id).first()
+        patient_obj = user if role == "patient" else other
+        doctor_obj = other if role == "patient" else user
+        active_access = pair_can_coordinate(db, patient_obj, doctor_obj)
+        thread_by_partner[other_id] = row.id
         unread = db.query(CoordinationMessage).filter(
             CoordinationMessage.thread_id == row.id,
             CoordinationMessage.sender_id != user.id,
             CoordinationMessage.read_at.is_(None),
         ).count()
+        other_label = (other.full_name or other.name or other.username) if other else "Participant"
+        if other and (other.role or "").lower() == "doctor" and not other_label.lower().startswith("dr."):
+            other_label = f"Dr. {other_label}"
         payload.append({
             "id": row.id,
-            "other_name": (other.full_name or other.name or other.username) if other else "Participant",
+            "other_id": other_id,
+            "other_name": other_label,
             "other_role": (other.role if other else ""),
+            "active_access": active_access,
             "unread": unread,
             "created_at": row.created_at.isoformat() if row.created_at else None,
         })
-    return {"threads": payload, "phase2_ready": True, "notice": MESSAGE_LIMIT_EN}
+
+    eligible_partners = []
+    if role == "patient":
+        doctors = db.query(User).filter(
+            User.role == "doctor",
+            User.verification_status == "approved",
+            User.is_active == 1,
+        ).all()
+        for doc in doctors:
+            if pair_can_coordinate(db, user, doc):
+                d_name = (doc.full_name or doc.name or doc.username or "Doctor").strip()
+                if not d_name.lower().startswith("dr."):
+                    d_name = f"Dr. {d_name}"
+                eligible_partners.append({
+                    "id": doc.id,
+                    "name": d_name,
+                    "role": "doctor",
+                    "specialty": doc.specialty or "",
+                    "workplace": doc.workplace or "",
+                    "thread_id": thread_by_partner.get(doc.id),
+                })
+    else:
+        if (user.verification_status or "").lower() == "approved":
+            patients = db.query(User).filter(User.role == "patient", User.is_active == 1).all()
+            for pat in patients:
+                if pair_can_coordinate(db, pat, user):
+                    eligible_partners.append({
+                        "id": pat.id,
+                        "name": (pat.full_name or pat.name or pat.username or "Patient").strip(),
+                        "role": "patient",
+                        "blood_group": pat.blood_group or "",
+                        "thread_id": thread_by_partner.get(pat.id),
+                    })
+
+    return {
+        "threads": payload,
+        "eligible_partners": eligible_partners,
+        "phase2_ready": True,
+        "notice": MESSAGE_LIMIT_EN,
+    }
 
 
 @router.post("/messages/threads")
@@ -115,6 +174,33 @@ def open_thread(
     db.add(row)
     db.flush()
     db.add(AuditLog(user_id=patient.id, action="MESSAGE_THREAD", details=f"thread {row.id} opened"))
+    db.commit()
+    return {"id": row.id, "notice": MESSAGE_LIMIT_EN}
+
+
+@router.post("/doctor/messages/threads")
+def open_doctor_thread(
+    payload: DoctorThreadCreate,
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+):
+    doctor = _user(current_user)
+    if (doctor.role or "").lower() != "doctor" or (doctor.verification_status or "").lower() != "approved":
+        raise HTTPException(status_code=403, detail="Only an admin-approved doctor can open a care coordination thread.")
+    require_phase2(db)
+    patient = db.query(User).filter(User.id == payload.patient_id, User.role == "patient", User.is_active == 1).first()
+    if not patient or not pair_can_coordinate(db, patient, doctor):
+        raise HTTPException(status_code=404, detail="No confirmed coordination relationship was found.")
+    existing = db.query(CoordinationThread).filter(
+        CoordinationThread.patient_id == patient.id,
+        CoordinationThread.doctor_id == doctor.id,
+    ).first()
+    if existing:
+        return {"id": existing.id, "notice": MESSAGE_LIMIT_EN}
+    row = CoordinationThread(patient_id=patient.id, doctor_id=doctor.id, created_at=datetime.utcnow())
+    db.add(row)
+    db.flush()
+    db.add(AuditLog(user_id=doctor.id, action="MESSAGE_THREAD", details=f"thread {row.id} opened by doctor"))
     db.commit()
     return {"id": row.id, "notice": MESSAGE_LIMIT_EN}
 

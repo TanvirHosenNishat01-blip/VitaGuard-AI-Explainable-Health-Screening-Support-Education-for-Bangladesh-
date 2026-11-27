@@ -15,7 +15,7 @@ SHAP_POLICY = {
     "diabd": "Existing local TreeSHAP on the DiaBD model. A feature contribution is not a cause.",
     "cleveland": "Global model coefficients only. They are not an individual SHAP explanation.",
     "who_chart": "Deterministic published-chart lookup. There is no trained model and no SHAP vector.",
-    "pima": "Existing model output. Kept for the eight historical measurements. The cohort is women aged 21 to 81, not a Bangladesh patient model, and the score is not a diagnosis.",
+    "pima": "Historical model with confirmed target leakage. Only fixed synthetic profiles can run.",
 }
 
 
@@ -103,14 +103,14 @@ def governance_snapshot() -> dict:
                 "name": "Pima",
                 "source": "docs/governance/DATA_CARDS.md",
                 "license": "NOT VERIFIED",
-                "intended_use": "Consented guests and patients. Historical Phoenix-area women, ages 21-81. Not a diagnosis.",
+                "intended_use": "Synthetic demonstration only. Historical Phoenix-area women, ages 21-81. Personal screening is closed.",
                 "redistribution": "NOT VERIFIED",
             },
             {
                 "name": "Cleveland",
                 "source": "docs/governance/DATA_CARDS.md",
                 "license": "NOT VERIFIED",
-                "intended_use": "Historical catheterization cohort",
+                "intended_use": "Fixed synthetic profiles from a historical referral-cohort model",
                 "redistribution": "NOT VERIFIED",
             },
             {

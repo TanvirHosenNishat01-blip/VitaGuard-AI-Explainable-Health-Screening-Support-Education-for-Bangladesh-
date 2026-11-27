@@ -170,6 +170,24 @@ class PlatformTests(unittest.TestCase):
         self.assertTrue(app_row["synthetic"])
         self.assertFalse(app_row["independently_verified"])
 
+    def test_doctor_resubmission_notifies_admin_and_never_auto_approves(self):
+        admin = add_user("admin", "resub-admin")
+        doctor = add_user("doctor", "resub-doc", status="information_requested")
+        res = client.post(
+            "/api/doctor/resubmit-verification",
+            json={
+                "bmdc_number": "A-99881",
+                "specialty": "Cardiology",
+                "workplace": "Dhaka Medical College Hospital",
+            },
+            headers=headers(doctor, "resub-doc", "doctor"),
+        )
+        self.assertEqual(res.status_code, 200, res.text)
+        self.assertEqual(res.json()["verification_status"], "pending")
+        self.assertFalse(res.json()["independently_verified"])
+        admin_notes = client.get("/api/notifications", headers=headers(admin, "resub-admin", "admin")).json()
+        self.assertGreater(admin_notes["unread"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

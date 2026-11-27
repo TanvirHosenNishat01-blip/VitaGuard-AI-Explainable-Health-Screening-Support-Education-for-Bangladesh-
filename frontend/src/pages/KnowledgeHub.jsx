@@ -1,3 +1,4 @@
+import SectionLinks from '../components/ui/SectionLinks';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -80,7 +81,9 @@ function KnowledgeHub() {
   const [interests, setInterests] = useState(() => readList(INTEREST_KEY));
   const [bookmarks, setBookmarks] = useState(() => readList(BOOKMARK_KEY));
   const [expandedCardId, setExpandedCardId] = useState(null);
-  const [openFaqId, setOpenFaqId] = useState('screening-not-diagnosis');
+  const [openFaqId, setOpenFaqId] = useState(null);
+  const [showAllArticles, setShowAllArticles] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [showInterestPicker, setShowInterestPicker] = useState(false);
   const [adminNote, setAdminNote] = useState('');
 
@@ -226,6 +229,7 @@ function KnowledgeHub() {
     <PageContainer className="space-y-6 py-8">
       {/* 1. HERO & SEARCH WORKSPACE */}
       <ClinicalCard
+        headingAs="h1"
         tone="teal"
         title={isBn ? 'স্বাস্থ্য জ্ঞান ও শিক্ষা হাব' : 'Health Knowledge & Literacy Hub'}
         subtitle={
@@ -244,7 +248,7 @@ function KnowledgeHub() {
               {isBn ? 'কনসেপ্ট গ্রাফ' : 'Concept Graph'}
             </Link>
             <Link
-              to="/ai/explain"
+              to="/explain"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F8FAFC] text-[#12304A] border border-[#CBD5E1] hover:bg-[#F1F5F9] transition-colors"
             >
               <Compass className="w-3.5 h-3.5" />
@@ -367,8 +371,15 @@ function KnowledgeHub() {
         )}
       </ClinicalCard>
 
+      <SectionLinks items={[
+          ['topics', 'Browse topics', 'বিষয় বাছুন'],
+          ['articles', 'Article catalog', 'নিবন্ধের তালিকা'],
+          ['questions', 'Common questions', 'সাধারণ প্রশ্ন'],
+          ['bookmarks', 'Saved articles', 'সংরক্ষিত নিবন্ধ'],
+        ]} />
+
       {/* 2. SYNCED TOPIC FILTER BAR + PERSONAL INTEREST PINNER */}
-      <ClinicalCard
+      <ClinicalCard id="topics"
         padding="sm"
         className="bg-white"
       >
@@ -381,6 +392,7 @@ function KnowledgeHub() {
           </div>
           <button
             type="button"
+            aria-expanded={showInterestPicker}
             onClick={() => setShowInterestPicker((prev) => !prev)}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E7490] hover:underline"
           >
@@ -547,61 +559,52 @@ function KnowledgeHub() {
           icon={Sparkles}
         >
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {featuredGuides.map((item) => {
-              const points = isBn ? item.key_points_bn : item.key_points_en;
-              return (
-                <div
-                  key={`featured-${item.id}`}
-                  className="rounded-2xl border border-[#CBD5E1] bg-gradient-to-b from-[#F8FAFC] to-white p-4 flex flex-col justify-between hover:border-[#0D9488] transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E0F2FE] text-[#0369A1]">
-                        {isBn ? item.category_label_bn : item.category_label_en}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B]">
-                        <Clock className="w-3 h-3" />
-                        {isBn ? `${item.reading_minutes} মিনিট পাঠ` : `${item.reading_minutes} min read`}
-                      </span>
-                    </div>
-                    <Link
-                      to={`/knowledge/articles/${item.id}`}
-                      onClick={() => remember(item)}
-                      className="text-base font-bold text-[#12304A] hover:text-[#0E7490] leading-snug block"
-                    >
-                      {titleOf(item)}
-                    </Link>
-                    <p className="text-xs sm:text-sm text-[#475569] mt-2 leading-relaxed">
-                      {summaryOf(item)}
-                    </p>
-                    {points?.[0] && (
-                      <div className="mt-3 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] p-2.5 text-xs text-[#115E59] flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
-                        <span>{points[0]}</span>
-                      </div>
-                    )}
+            {featuredGuides.map((item) => (
+              <div
+                key={`featured-${item.id}`}
+                className="rounded-2xl border border-[#CBD5E1] bg-gradient-to-b from-[#F8FAFC] to-white p-4 flex flex-col justify-between hover:border-[#0D9488] transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E0F2FE] text-[#0369A1]">
+                      {isBn ? item.category_label_bn : item.category_label_en}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B]">
+                      <Clock className="w-3 h-3" />
+                      {isBn ? `${item.reading_minutes} মিনিট পাঠ` : `${item.reading_minutes} min read`}
+                    </span>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark(item.id)}
-                      className="inline-flex items-center gap-1 text-xs text-[#64748B] hover:text-[#0E7490]"
-                    >
-                      <Bookmark className={`w-3.5 h-3.5 ${bookmarks.includes(item.id) ? 'fill-[#0E7490] text-[#0E7490]' : ''}`} />
-                      {bookmarks.includes(item.id) ? (isBn ? 'সংরক্ষিত' : 'Saved') : (isBn ? 'সংরক্ষণ' : 'Save')}
-                    </button>
-                    <Link
-                      to={`/knowledge/articles/${item.id}`}
-                      onClick={() => remember(item)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] hover:underline"
-                    >
-                      {isBn ? 'বিস্তারিত পড়ুন' : 'Read full guide'}
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
+                  <Link
+                    to={`/knowledge/articles/${item.id}`}
+                    onClick={() => remember(item)}
+                    className="text-base font-bold text-[#12304A] hover:text-[#0E7490] leading-snug block"
+                  >
+                    {titleOf(item)}
+                  </Link>
+                  <p className="text-xs sm:text-sm text-[#475569] mt-1.5 leading-relaxed line-clamp-2">
+                    {summaryOf(item)}
+                  </p>
                 </div>
-              );
-            })}
+                <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(item.id)}
+                    className="inline-flex items-center gap-1 text-xs text-[#64748B] hover:text-[#0E7490]"
+                  >
+                    <Bookmark className={`w-3.5 h-3.5 ${bookmarks.includes(item.id) ? 'fill-[#0E7490] text-[#0E7490]' : ''}`} />
+                    {bookmarks.includes(item.id) ? (isBn ? 'সংরক্ষিত' : 'Saved') : (isBn ? 'সংরক্ষণ' : 'Save')}
+                  </button>
+                  <Link
+                    to={`/knowledge/articles/${item.id}`}
+                    onClick={() => remember(item)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] hover:underline"
+                  >
+                    {isBn ? 'বিস্তারিত পড়ুন' : 'Read full guide'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
         </ClinicalCard>
       )}
@@ -634,7 +637,7 @@ function KnowledgeHub() {
       {/* 6. MAIN EDUCATIONAL ARTICLES CATALOG + SIDEBAR */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_21rem] gap-6 items-start">
         <div className="space-y-6">
-          <ClinicalCard
+          <ClinicalCard id="articles"
             title={
               category === 'ALL'
                 ? (isBn ? `সকল শিক্ষামূলক নিবন্ধ ও গাইড (${displayedArticles.length})` : `Educational Articles & Guides (${displayedArticles.length})`)
@@ -691,168 +694,165 @@ function KnowledgeHub() {
                 </MedicalButton>
               </div>
             ) : (
-              <ul className="space-y-4">
-                {displayedArticles.map((item) => {
-                  const typeInfo = TYPE_META[item.article_type] || TYPE_META.guide;
-                  const points = (isBn ? item.key_points_bn : item.key_points_en) || [];
-                  const tags = (isBn ? item.tags_bn : item.tags_en) || [];
-                  const isExpanded = expandedCardId === item.id;
-                  const isSaved = bookmarks.includes(item.id);
-                  const careAlert = isBn ? item.when_to_seek_care_bn : item.when_to_seek_care_en;
+              <div className="space-y-4">
+                <ul className="space-y-3">
+                  {(hasActiveFilter || showAllArticles
+                    ? displayedArticles
+                    : displayedArticles.slice(0, 8)
+                  ).map((item) => {
+                    const typeInfo = TYPE_META[item.article_type] || TYPE_META.guide;
+                    const points = (isBn ? item.key_points_bn : item.key_points_en) || [];
+                    const tags = (isBn ? item.tags_bn : item.tags_en) || [];
+                    const isExpanded = expandedCardId === item.id;
+                    const isSaved = bookmarks.includes(item.id);
+                    const careAlert = isBn ? item.when_to_seek_care_bn : item.when_to_seek_care_en;
 
-                  return (
-                    <li
-                      key={item.id}
-                      className="rounded-2xl border border-[#E2E8F0] bg-white hover:border-[#CBD5E1] transition-all p-4 sm:p-5 shadow-clinical-xs"
-                    >
-                      {/* Top Meta Row */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div className="flex flex-wrap items-center gap-2">
+                    return (
+                      <li
+                        key={item.id}
+                        className="rounded-2xl border border-[#E2E8F0] bg-white hover:border-[#99F6E4] transition-all p-4 sm:p-5 shadow-clinical-xs"
+                      >
+                        {/* Top Meta Row */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleCategorySelect(item.category)}
+                              className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F1F5F9] text-[#12304A] hover:bg-[#E2E8F0]"
+                            >
+                              {isBn ? item.category_label_bn || categoryLabelOf(item.category) : item.category_label_en || categoryLabelOf(item.category)}
+                            </button>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${typeInfo.cls}`}>
+                              {isBn ? typeInfo.bn : typeInfo.en}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
+                              <Clock className="w-3.5 h-3.5" />
+                              {isBn ? `${item.reading_minutes || 4} মিনিট পাঠ` : `${item.reading_minutes || 4} min read`}
+                            </span>
+                          </div>
                           <button
                             type="button"
-                            onClick={() => handleCategorySelect(item.category)}
-                            className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F1F5F9] text-[#12304A] hover:bg-[#E2E8F0]"
+                            onClick={() => toggleBookmark(item.id)}
+                            aria-label={isBn ? 'বুকমার্ক টগল করুন' : 'Toggle bookmark'}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs border transition-colors ${
+                              isSaved
+                                ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] font-semibold'
+                                : 'bg-white text-[#64748B] border-[#E2E8F0] hover:text-[#12304A]'
+                            }`}
                           >
-                            {isBn ? item.category_label_bn || categoryLabelOf(item.category) : item.category_label_en || categoryLabelOf(item.category)}
+                            <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#0F766E]' : ''}`} />
+                            {isSaved ? (isBn ? 'সংরক্ষিত' : 'Saved') : (isBn ? 'বুকমার্ক' : 'Save')}
                           </button>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${typeInfo.cls}`}>
-                            {isBn ? typeInfo.bn : typeInfo.en}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
-                            <Clock className="w-3.5 h-3.5" />
-                            {isBn ? `${item.reading_minutes || 4} মিনিট পাঠ` : `${item.reading_minutes || 4} min read`}
-                          </span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleBookmark(item.id)}
-                          aria-label={isBn ? 'বুকমার্ক টগল করুন' : 'Toggle bookmark'}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs border transition-colors ${
-                            isSaved
-                              ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] font-semibold'
-                              : 'bg-white text-[#64748B] border-[#E2E8F0] hover:text-[#12304A]'
-                          }`}
+
+                        {/* Title & Concise 2-Line Summary */}
+                        <Link
+                          to={`/knowledge/articles/${item.id}`}
+                          onClick={() => remember(item)}
+                          className="text-base sm:text-lg font-bold text-[#12304A] hover:text-[#0E7490] leading-snug block"
                         >
-                          <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#0F766E]' : ''}`} />
-                          {isSaved ? (isBn ? 'সংরক্ষিত' : 'Saved') : (isBn ? 'বুকমার্ক' : 'Save')}
-                        </button>
-                      </div>
+                          {titleOf(item)}
+                        </Link>
+                        <p className="text-xs sm:text-sm text-[#475569] mt-1 leading-relaxed line-clamp-2">
+                          {summaryOf(item)}
+                        </p>
 
-                      {/* Title & Summary */}
-                      <Link
-                        to={`/knowledge/articles/${item.id}`}
-                        onClick={() => remember(item)}
-                        className="text-base sm:text-lg font-bold text-[#12304A] hover:text-[#0E7490] leading-snug block"
-                      >
-                        {titleOf(item)}
-                      </Link>
-                      <p className="text-sm text-[#334155] mt-1.5 leading-relaxed">
-                        {summaryOf(item)}
-                      </p>
-
-                      {/* Preview Key Takeaways (First 2 shown immediately!) */}
-                      {points.length > 0 && !isExpanded && (
-                        <ul className="mt-3 space-y-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3">
-                          {points.slice(0, 2).map((pt, idx) => (
-                            <li key={idx} className="text-xs text-[#334155] flex items-start gap-2 leading-relaxed">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] shrink-0 mt-0.5" />
-                              <span>{pt}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {/* Expanded Inline Quick-Read Panel */}
-                      {isExpanded && (
-                        <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-3 bg-[#F8FAFC] -mx-4 sm:-mx-5 px-4 sm:px-5 py-4">
-                          <div>
-                            <p className="text-xs font-bold uppercase tracking-wide text-[#0F766E] mb-1">
-                              {isBn ? 'সারসংক্ষেপ ও মূল ধারণা' : 'Core Clinical & Educational Context'}
-                            </p>
-                            <p className="text-sm text-[#1E293B] leading-relaxed">{leadOf(item)}</p>
-                          </div>
-
-                          {points.length > 0 && (
+                        {/* Expanded Inline Quick-Read Panel (Under Action Button) */}
+                        {isExpanded && (
+                          <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-3 bg-[#F8FAFC] rounded-xl p-4">
                             <div>
-                              <p className="text-xs font-bold text-[#12304A] mb-1.5">
-                                {isBn ? 'মূল শিক্ষণীয় পয়েন্টসমূহ:' : 'Key Takeaways:'}
+                              <p className="text-xs font-bold uppercase tracking-wide text-[#0F766E] mb-1">
+                                {isBn ? 'সারসংক্ষেপ ও মূল ধারণা' : 'Core Clinical & Educational Context'}
                               </p>
-                              <ul className="space-y-1.5">
-                                {points.map((pt, idx) => (
-                                  <li key={idx} className="text-xs sm:text-sm text-[#334155] flex items-start gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
-                                    <span>{pt}</span>
-                                  </li>
+                              <p className="text-sm text-[#1E293B] leading-relaxed">{leadOf(item)}</p>
+                            </div>
+
+                            {points.length > 0 && (
+                              <div>
+                                <p className="text-xs font-bold text-[#12304A] mb-1.5">
+                                  {isBn ? 'মূল শিক্ষণীয় পয়েন্টসমূহ:' : 'Key Takeaways:'}
+                                </p>
+                                <ul className="space-y-1.5">
+                                  {points.map((pt, idx) => (
+                                    <li key={idx} className="text-xs sm:text-sm text-[#334155] flex items-start gap-2">
+                                      <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
+                                      <span>{pt}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {item.myth_vs_fact && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                                <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3">
+                                  <p className="text-[11px] font-bold text-[#991B1B]">
+                                    {isBn ? 'প্রচলিত ভুল ধারণা' : 'Common Myth'}
+                                  </p>
+                                  <p className="text-xs text-[#7F1D1D] mt-1">
+                                    {isBn ? item.myth_vs_fact.myth_bn : item.myth_vs_fact.myth_en}
+                                  </p>
+                                </div>
+                                <div className="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-3">
+                                  <p className="text-[11px] font-bold text-[#166534]">
+                                    {isBn ? 'বাস্তব বৈজ্ঞানিক তথ্য' : 'Evidence-Based Fact'}
+                                  </p>
+                                  <p className="text-xs text-[#14532D] mt-1">
+                                    {isBn ? item.myth_vs_fact.fact_bn : item.myth_vs_fact.fact_en}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+
+                            {careAlert && (
+                              <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-3 flex items-start gap-2">
+                                <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+                                <p className="text-xs text-[#92400E] leading-relaxed">
+                                  <span className="font-bold">{isBn ? 'কখন চিকিৎসকের কাছে যাবেন: ' : 'When to seek care: '}</span>
+                                  {careAlert}
+                                </p>
+                              </div>
+                            )}
+
+                            {tags.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                                {tags.map((tag) => (
+                                  <button
+                                    key={tag}
+                                    type="button"
+                                    onClick={() => {
+                                      setQuery(tag);
+                                      loadArticles(category, tag);
+                                    }}
+                                    className="text-[11px] px-2 py-0.5 rounded-md bg-white text-[#64748B] border border-[#E2E8F0] hover:text-[#0E7490]"
+                                  >
+                                    #{tag}
+                                  </button>
                                 ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {item.myth_vs_fact && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                              <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3">
-                                <p className="text-[11px] font-bold text-[#991B1B]">
-                                  {isBn ? 'প্রচলিত ভুল ধারণা' : 'Common Myth'}
-                                </p>
-                                <p className="text-xs text-[#7F1D1D] mt-1">
-                                  {isBn ? item.myth_vs_fact.myth_bn : item.myth_vs_fact.myth_en}
-                                </p>
                               </div>
-                              <div className="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-3">
-                                <p className="text-[11px] font-bold text-[#166534]">
-                                  {isBn ? 'বাস্তব বৈজ্ঞানিক তথ্য' : 'Evidence-Based Fact'}
-                                </p>
-                                <p className="text-xs text-[#14532D] mt-1">
-                                  {isBn ? item.myth_vs_fact.fact_bn : item.myth_vs_fact.fact_en}
-                                </p>
-                              </div>
-                            </div>
-                          )}
+                            )}
+                          </div>
+                        )}
 
-                          {careAlert && (
-                            <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-3 flex items-start gap-2">
-                              <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
-                              <p className="text-xs text-[#92400E] leading-relaxed">
-                                <span className="font-bold">{isBn ? 'কখন চিকিৎসকের কাছে যাবেন: ' : 'When to seek care: '}</span>
-                                {careAlert}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Tags + Action Bar */}
-                      <div className="mt-3 pt-3 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {tags.slice(0, 4).map((tag) => (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() => {
-                                setQuery(tag);
-                                loadArticles(category, tag);
-                              }}
-                              className="text-[11px] px-2 py-0.5 rounded-md bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] hover:text-[#0E7490]"
-                            >
-                              #{tag}
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3">
+                        {/* Action Bar */}
+                        <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => setExpandedCardId(isExpanded ? null : item.id)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#12304A]"
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                              isExpanded
+                                ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]'
+                                : 'bg-[#F8FAFC] text-[#12304A] border-[#E2E8F0] hover:border-[#0D9488] hover:bg-white'
+                            }`}
                           >
                             {isExpanded ? (
                               <>
-                                {isBn ? 'সংক্ষিপ্ত ভিউ বন্ধ করুন' : 'Hide quick read'}
+                                <span>{isBn ? 'সংক্ষিপ্ত ভিউ বন্ধ করুন' : 'Hide quick read'}</span>
                                 <ChevronUp className="w-3.5 h-3.5" />
                               </>
                             ) : (
                               <>
-                                {isBn ? 'সংক্ষেপে পড়ুন' : 'Quick read'}
+                                <span>{isBn ? 'সংক্ষেপে মূল পয়েন্ট ও সতর্কতা দেখুন' : 'Quick read · Key points & safety'}</span>
                                 <ChevronDown className="w-3.5 h-3.5" />
                               </>
                             )}
@@ -861,22 +861,57 @@ function KnowledgeHub() {
                           <Link
                             to={`/knowledge/articles/${item.id}`}
                             onClick={() => remember(item)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#12304A] text-white hover:bg-[#1E3A5F] transition-colors"
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#12304A] text-white hover:bg-[#1E3A5F] transition-colors"
                           >
                             {isBn ? 'সম্পূর্ণ নিবন্ধ পড়ুন' : 'Read full article'}
                             <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
                         </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {!hasActiveFilter && displayedArticles.length > 8 && (
+                  <div className="pt-2 flex items-center justify-between gap-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
+                    <span className="text-xs font-semibold text-[#475569]">
+                      {showAllArticles
+                        ? isBn
+                          ? `সব ${displayedArticles.length}টি নিবন্ধ দেখানো হচ্ছে`
+                          : `Showing all ${displayedArticles.length} articles`
+                        : isBn
+                        ? `${displayedArticles.length}টি নিবন্ধের মধ্যে প্রথম ৮টি সংক্ষিপ্ত আকারে দেখানো হচ্ছে`
+                        : `Showing 8 of ${displayedArticles.length} articles for comfortable reading`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllArticles((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold shadow-clinical-xs transition cursor-pointer"
+                    >
+                      {showAllArticles ? (
+                        <>
+                          <span>{isBn ? 'সংক্ষিপ্ত তালিকা দেখুন (৮টি)' : 'Show concise list (8)'}</span>
+                          <ChevronUp className="w-4 h-4" />
+                        </>
+                      ) : (
+                        <>
+                          <span>
+                            {isBn
+                              ? `সব ${displayedArticles.length}টি নিবন্ধ খুলুন`
+                              : `Show all ${displayedArticles.length} articles`}
+                          </span>
+                          <ChevronDown className="w-4 h-4" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </ClinicalCard>
 
           {/* 7. INTERACTIVE EXPANDABLE FAQ ACCORDION */}
-          <ClinicalCard
+          <ClinicalCard id="questions"
             title={isBn ? 'সচরাচর জিজ্ঞাসিত প্রশ্ন ও ভ্রান্ত ধারণা নিরসন' : 'Frequently Asked Questions & Common Myths'}
             subtitle={
               isBn
@@ -886,7 +921,7 @@ function KnowledgeHub() {
             icon={HelpCircle}
           >
             <div className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] overflow-hidden">
-              {faqs.map((faqItem) => {
+              {(showAllFaqs ? faqs : faqs.slice(0, 5)).map((faqItem) => {
                 const isOpen = openFaqId === faqItem.id;
                 const faqPoints = (isBn ? faqItem.key_points_bn : faqItem.key_points_en) || [];
                 return (
@@ -894,7 +929,7 @@ function KnowledgeHub() {
                     <button
                       type="button"
                       onClick={() => setOpenFaqId(isOpen ? null : faqItem.id)}
-                      className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-[#F8FAFC] transition-colors"
+                      className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                     >
                       <div>
                         <span className="text-[11px] font-semibold text-[#0F766E] block">
@@ -937,6 +972,23 @@ function KnowledgeHub() {
                 );
               })}
             </div>
+            {faqs.length > 5 && (
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowAllFaqs((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F0FDFA] text-[#0F766E] border border-[#E2E8F0] hover:border-[#99F6E4] text-xs font-bold transition cursor-pointer"
+                >
+                  {showAllFaqs
+                    ? isBn
+                      ? 'সংক্ষিপ্ত প্রশ্ন তালিকা দেখুন (৫টি)'
+                      : 'Show fewer FAQs (5)'
+                    : isBn
+                    ? `সব ${faqs.length}টি সচরাচর প্রশ্ন দেখুন`
+                    : `Show all ${faqs.length} FAQs`}
+                </button>
+              </div>
+            )}
           </ClinicalCard>
         </div>
 
@@ -967,7 +1019,7 @@ function KnowledgeHub() {
           </ClinicalCard>
 
           {/* Saved Bookmarks */}
-          <ClinicalCard
+          <ClinicalCard id="bookmarks"
             title={isBn ? `সংরক্ষিত বুকমার্ক (${bookmarkedArticles.length})` : `Saved Bookmarks (${bookmarkedArticles.length})`}
             subtitle={isBn ? 'এই ব্রাউজারে সংরক্ষিত আপনার পাঠতালিকা' : 'Stored locally in this browser'}
             padding="sm"

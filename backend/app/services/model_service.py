@@ -1,7 +1,11 @@
-import os
+from types import MappingProxyType
 from pathlib import Path
 import joblib
 import numpy as np
+import pandas as pd
+
+CARDIO_FEATURES = ("age", "sex", "cp", "trestbps", "chol", "fbs", "restecg",
+                  "thalach", "exang", "oldpeak", "slope", "ca", "thal")
 
 # Dynamic path resolution to eliminate hardcoded path errors
 CURRENT_FILE_DIR = Path(__file__).resolve().parent      # backend/app/services
@@ -61,7 +65,7 @@ def predict_cardio(input_data: list):
         features_array = np.array(input_data).reshape(1, -1)
 
         # Scale features using the pre-fitted scaler
-        scaled_features = cardio_scaler.transform(features_array)
+        scaled_features = cardio_scaler.transform(pd.DataFrame(features_array, columns=CARDIO_FEATURES))
 
         # Predict target class (0 or 1)
         prediction = int(cardio_model.predict(scaled_features)[0])
@@ -109,3 +113,16 @@ def predict_cardio(input_data: list):
 
     except Exception as e:
         raise RuntimeError(f"Prediction execution failed: {str(e)}")
+
+# Invented examples, in CARDIO_FEATURES order. No patient values enter the demo.
+CLEVELAND_PROFILES = MappingProxyType({
+    "example_a": (45, 0, 1, 118, 190, 0, 0, 161, 0, 0.4, 1, 0, 2),
+    "example_b": (62, 1, 3, 148, 256, 1, 1, 123, 1, 2.1, 2, 2, 1),
+})
+
+
+def run_cleveland_demo(profile_id: str) -> dict:
+    result = predict_cardio(CLEVELAND_PROFILES[profile_id])
+    return {"profile_id": profile_id, "demo_score": result["risk_probability_percentage"],
+            "feature_importance": result["feature_importance"], "explanation_type": "global_coefficients",
+            "research_only": True, "saved": False}

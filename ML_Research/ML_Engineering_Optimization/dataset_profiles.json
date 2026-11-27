@@ -1,0 +1,911 @@
+{
+  "dataset/processed/test.csv": {
+    "rows": 154,
+    "columns": {
+      "Pregnancies": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 16,
+        "zero": 0,
+        "quartiles": [
+          -1.1533377517161998,
+          -0.8513550738681201,
+          -0.247389718171961,
+          0.6585583153722777,
+          3.3764024160049937
+        ]
+      },
+      "Glucose": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 85,
+        "zero": 0,
+        "quartiles": [
+          -2.5898510833324746,
+          -0.7236125124274573,
+          -0.15707580340271995,
+          0.659403571368225,
+          2.508979297890161
+        ]
+      },
+      "BloodPressure": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 32,
+        "zero": 0,
+        "quartiles": [
+          -1.9674207705844533,
+          -0.5007630284172834,
+          -0.01187711436156,
+          0.639970771046071,
+          2.758476398620872
+        ]
+      },
+      "SkinThickness": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 40,
+        "zero": 0,
+        "quartiles": [
+          -2.118030450505244,
+          -0.4474763313690535,
+          -0.1133655075418154,
+          0.332115590894502,
+          3.7845941037759623
+        ]
+      },
+      "Insulin": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 63,
+        "zero": 0,
+        "quartiles": [
+          -1.5256469425241213,
+          -0.441462947103756,
+          -0.4108362805664575,
+          0.3793317160958425,
+          8.666907681088803
+        ]
+      },
+      "BMI": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 109,
+        "zero": 0,
+        "quartiles": [
+          -2.085033066405914,
+          -0.8540757120607098,
+          -0.1213630011409452,
+          0.6113497097788191,
+          3.952519671572944
+        ]
+      },
+      "DiabetesPedigreeFunction": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 138,
+        "zero": 0,
+        "quartiles": [
+          -1.2102745132195951,
+          -0.7285018673471302,
+          -0.43762026983922664,
+          0.31988389033760506,
+          5.886024459316966
+        ]
+      },
+      "Age": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 40,
+        "zero": 0,
+        "quartiles": [
+          -1.045894865027786,
+          -0.8767444772687815,
+          -0.4538685078712702,
+          0.539890020212881,
+          2.92913924730882
+        ]
+      },
+      "Outcome": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 100,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "class_counts": {
+      "0": 100,
+      "1": 54
+    },
+    "duplicate_rows": 0,
+    "conflicting_feature_groups": 0,
+    "high_absolute_correlations": []
+  },
+  "dataset/processed/train.csv": {
+    "rows": 614,
+    "columns": {
+      "Pregnancies": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 16,
+        "zero": 0,
+        "quartiles": [
+          -1.1533377517161998,
+          -0.8513550738681201,
+          -0.247389718171961,
+          0.6585583153722777,
+          3.980367771701153
+        ]
+      },
+      "Glucose": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 130,
+        "zero": 0,
+        "quartiles": [
+          -2.189942818138542,
+          -0.7569382011936183,
+          -0.1570758034027199,
+          0.6094150382189835,
+          2.575630675422484
+        ]
+      },
+      "BloodPressure": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 46,
+        "zero": 0,
+        "quartiles": [
+          -3.922964426807346,
+          -0.6637249997691911,
+          -0.01187711436156,
+          0.639970771046071,
+          4.062172169436134
+        ]
+      },
+      "SkinThickness": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 49,
+        "zero": 0,
+        "quartiles": [
+          -2.452141274332482,
+          -0.4474763313690535,
+          -0.1133655075418154,
+          0.332115590894502,
+          7.79392398970282
+        ]
+      },
+      "Insulin": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 164,
+        "zero": 0,
+        "quartiles": [
+          -1.513396275909202,
+          -0.441462947103756,
+          -0.441462947103756,
+          0.3793317160958425,
+          7.417339686367026
+        ]
+      },
+      "BMI": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 232,
+        "zero": 0,
+        "quartiles": [
+          -2.085033066405914,
+          -0.7038696063221579,
+          -0.0041289673937833,
+          0.5966954555604236,
+          5.08089724638938
+        ]
+      },
+      "DiabetesPedigreeFunction": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 442,
+        "zero": 0,
+        "quartiles": [
+          -1.192094413375351,
+          -0.7042617342214715,
+          -0.28763444612421385,
+          0.49032232637739237,
+          5.6102929450126
+        ]
+      },
+      "Age": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 51,
+        "zero": 0,
+        "quartiles": [
+          -1.045894865027786,
+          -0.7921692833892792,
+          -0.369293313991768,
+          0.6456090125622588,
+          4.028616767742348
+        ]
+      },
+      "Outcome": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 400,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "class_counts": {
+      "0": 400,
+      "1": 214
+    },
+    "duplicate_rows": 0,
+    "conflicting_feature_groups": 0,
+    "high_absolute_correlations": []
+  },
+  "dataset/raw/diabetes.csv": {
+    "rows": 768,
+    "columns": {
+      "Pregnancies": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 17,
+        "zero": 111,
+        "quartiles": [
+          0.0,
+          1.0,
+          3.0,
+          6.0,
+          17.0
+        ]
+      },
+      "Glucose": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 135,
+        "zero": 0,
+        "quartiles": [
+          44.0,
+          99.75,
+          117.0,
+          140.25,
+          199.0
+        ]
+      },
+      "BloodPressure": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 47,
+        "zero": 0,
+        "quartiles": [
+          24.0,
+          64.0,
+          72.0,
+          80.0,
+          122.0
+        ]
+      },
+      "SkinThickness": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 50,
+        "zero": 0,
+        "quartiles": [
+          7.0,
+          25.0,
+          28.0,
+          32.0,
+          99.0
+        ]
+      },
+      "Insulin": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 187,
+        "zero": 0,
+        "quartiles": [
+          14.0,
+          102.5,
+          102.5,
+          169.5,
+          846.0
+        ]
+      },
+      "BMI": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 247,
+        "zero": 0,
+        "quartiles": [
+          18.2,
+          27.5,
+          32.05,
+          36.6,
+          67.1
+        ]
+      },
+      "DiabetesPedigreeFunction": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 517,
+        "zero": 0,
+        "quartiles": [
+          0.078,
+          0.24375,
+          0.3725,
+          0.62625,
+          2.42
+        ]
+      },
+      "Age": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 52,
+        "zero": 0,
+        "quartiles": [
+          21.0,
+          24.0,
+          29.0,
+          41.0,
+          81.0
+        ]
+      },
+      "Outcome": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 500,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "class_counts": {
+      "0": 500,
+      "1": 268
+    },
+    "duplicate_rows": 0,
+    "conflicting_feature_groups": 0,
+    "high_absolute_correlations": []
+  },
+  "dataset/raw/heart_cleveland_upload.csv": {
+    "rows": 297,
+    "columns": {
+      "age": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 41,
+        "zero": 0,
+        "quartiles": [
+          29.0,
+          48.0,
+          56.0,
+          61.0,
+          77.0
+        ]
+      },
+      "sex": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 96,
+        "quartiles": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "cp": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 4,
+        "zero": 23,
+        "quartiles": [
+          0.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0
+        ]
+      },
+      "trestbps": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 50,
+        "zero": 0,
+        "quartiles": [
+          94.0,
+          120.0,
+          130.0,
+          140.0,
+          200.0
+        ]
+      },
+      "chol": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 152,
+        "zero": 0,
+        "quartiles": [
+          126.0,
+          211.0,
+          243.0,
+          276.0,
+          564.0
+        ]
+      },
+      "fbs": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 254,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "restecg": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 3,
+        "zero": 147,
+        "quartiles": [
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0
+        ]
+      },
+      "thalach": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 91,
+        "zero": 0,
+        "quartiles": [
+          71.0,
+          133.0,
+          153.0,
+          166.0,
+          202.0
+        ]
+      },
+      "exang": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 200,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      },
+      "oldpeak": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 40,
+        "zero": 96,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.8,
+          1.6,
+          6.2
+        ]
+      },
+      "slope": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 3,
+        "zero": 139,
+        "quartiles": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          2.0
+        ]
+      },
+      "ca": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 4,
+        "zero": 174,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          3.0
+        ]
+      },
+      "thal": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 3,
+        "zero": 164,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          2.0,
+          2.0
+        ]
+      },
+      "condition": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 160,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "class_counts": {
+      "0": 160,
+      "1": 137
+    },
+    "duplicate_rows": 0,
+    "conflicting_feature_groups": 0,
+    "high_absolute_correlations": []
+  },
+  "ML_Research/Phase06B/DiaBD/diabd_raw.csv": {
+    "rows": 5288,
+    "columns": {
+      "age": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 60,
+        "zero": 0,
+        "quartiles": [
+          21.0,
+          35.0,
+          45.0,
+          55.0,
+          80.0
+        ]
+      },
+      "gender": {
+        "type": "str",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 0
+      },
+      "pulse_rate": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 91,
+        "zero": 0,
+        "quartiles": [
+          5.0,
+          69.0,
+          76.0,
+          84.0,
+          133.0
+        ]
+      },
+      "systolic_bp": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 136,
+        "zero": 0,
+        "quartiles": [
+          62.0,
+          119.0,
+          130.0,
+          147.0,
+          231.0
+        ]
+      },
+      "diastolic_bp": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 73,
+        "zero": 0,
+        "quartiles": [
+          45.0,
+          73.0,
+          81.0,
+          90.0,
+          119.0
+        ]
+      },
+      "glucose": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 937,
+        "zero": 1,
+        "quartiles": [
+          0.0,
+          6.0,
+          6.93,
+          8.13,
+          33.46
+        ]
+      },
+      "height": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 54,
+        "zero": 0,
+        "quartiles": [
+          0.36,
+          1.52,
+          1.55,
+          1.6,
+          1.96
+        ]
+      },
+      "weight": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 509,
+        "zero": 0,
+        "quartiles": [
+          3.0,
+          46.775,
+          53.0,
+          59.9,
+          100.7
+        ]
+      },
+      "bmi": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 1370,
+        "zero": 0,
+        "quartiles": [
+          1.22,
+          19.62,
+          21.87,
+          24.4725,
+          574.13
+        ]
+      },
+      "family_diabetes": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 5119,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "hypertensive": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 4701,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "family_hypertension": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 5110,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "cardiovascular_disease": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 5228,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "stroke": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 5268,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "diabetic": {
+        "type": "str",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 0
+      }
+    },
+    "class_counts": {
+      "No": 4946,
+      "Yes": 342
+    },
+    "duplicate_rows": 0,
+    "conflicting_feature_groups": 0,
+    "high_absolute_correlations": [
+      [
+        "family_diabetes",
+        "family_hypertension",
+        0.9675730340432082
+      ]
+    ]
+  },
+  "ML_Research/Phase06B/Pima/pima_canonical_raw.csv": {
+    "rows": 768,
+    "columns": {
+      "Pregnancies": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 17,
+        "zero": 111,
+        "quartiles": [
+          0.0,
+          1.0,
+          3.0,
+          6.0,
+          17.0
+        ]
+      },
+      "Glucose": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 136,
+        "zero": 5,
+        "quartiles": [
+          0.0,
+          99.0,
+          117.0,
+          140.25,
+          199.0
+        ]
+      },
+      "BloodPressure": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 47,
+        "zero": 35,
+        "quartiles": [
+          0.0,
+          62.0,
+          72.0,
+          80.0,
+          122.0
+        ]
+      },
+      "SkinThickness": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 51,
+        "zero": 227,
+        "quartiles": [
+          0.0,
+          0.0,
+          23.0,
+          32.0,
+          99.0
+        ]
+      },
+      "Insulin": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 186,
+        "zero": 374,
+        "quartiles": [
+          0.0,
+          0.0,
+          30.5,
+          127.25,
+          846.0
+        ]
+      },
+      "BMI": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 248,
+        "zero": 11,
+        "quartiles": [
+          0.0,
+          27.3,
+          32.0,
+          36.6,
+          67.1
+        ]
+      },
+      "DiabetesPedigreeFunction": {
+        "type": "float64",
+        "missing": 0,
+        "distinct": 517,
+        "zero": 0,
+        "quartiles": [
+          0.078,
+          0.24375,
+          0.3725,
+          0.62625,
+          2.42
+        ]
+      },
+      "Age": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 52,
+        "zero": 0,
+        "quartiles": [
+          21.0,
+          24.0,
+          29.0,
+          41.0,
+          81.0
+        ]
+      },
+      "Outcome": {
+        "type": "int64",
+        "missing": 0,
+        "distinct": 2,
+        "zero": 500,
+        "quartiles": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "class_counts": {
+      "0": 500,
+      "1": 268
+    },
+    "duplicate_rows": 0,
+    "conflicting_feature_groups": 0,
+    "high_absolute_correlations": []
+  }
+}

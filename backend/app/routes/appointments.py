@@ -4,16 +4,18 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import or_
+from sqlalchemy import inspect, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database.database import get_db
-from app.models.models import Appointment, AuditLog, CardioPredictionRecord, PredictionRecord, User
+from app.models.models import Appointment, AuditLog, User
 from app.models.phase2 import DoctorTimeBlock
 from app.services.notify import notify
 from app.services.phase2 import extra_for, phase2_ready, plain_text, require_phase2, upsert_extra
+
+from app.services.pima_archive import archive_metadata, reject_archive_use
 
 router = APIRouter(tags=["Appointments"])
 
@@ -77,6 +79,17 @@ def _parse_start(date_text: str, time_text: str) -> datetime:
     return start
 
 
+def _check_doctor_block(db: Session, doctor_id: int, start: datetime):
+    # Older databases may not have the optional scheduling tables.
+    if inspect(db.connection()).has_table(DoctorTimeBlock.__tablename__):
+        blocked = db.query(DoctorTimeBlock.id).filter_by(
+            doctor_id=doctor_id, block_date=start.date().isoformat(),
+            block_time=start.strftime("%H:%M"),
+        ).first()
+        if blocked:
+            raise HTTPException(status_code=409, detail="That time is blocked by the doctor.")
+
+
 def _held_overlap(db: Session, doctor_id: int, patient_id: int, start: datetime, end: datetime):
     rows = db.query(Appointment).filter(
         Appointment.status.in_(ACTIVE),
@@ -90,19 +103,13 @@ def _held_overlap(db: Session, doctor_id: int, patient_id: int, start: datetime,
             raise HTTPException(status_code=409, detail="You already hold another time then.")
 
 
-def _screening(db: Session, user: User, kind: str):
-    if kind == "diabetes":
-        return db.query(PredictionRecord).filter(PredictionRecord.user_id == user.id).order_by(PredictionRecord.id.desc()).first()
-    if kind == "heart":
-        return db.query(CardioPredictionRecord).filter(CardioPredictionRecord.user_id == user.id).order_by(CardioPredictionRecord.id.desc()).first()
-    raise HTTPException(status_code=400, detail="Choose diabetes or heart.")
-
-
 def _row_payload(row: Appointment, person_name: str, person_key: str, db: Session | None = None) -> dict:
     extra = extra_for(db, row.id) if db is not None else None
     suggested = extra.suggested_starts_at if extra and extra.suggested_starts_at else None
     return {
         "id": row.id,
+        "doctor_id": row.doctor_id,
+        "patient_id": row.patient_id,
         "kind": row.kind,
         "status": row.status,
         "date": row.starts_at.strftime("%Y-%m-%d") if row.starts_at else "",
@@ -110,8 +117,13 @@ def _row_payload(row: Appointment, person_name: str, person_key: str, db: Sessio
         "suggested_date": suggested.strftime("%Y-%m-%d") if suggested else "",
         "suggested_time": suggested.strftime("%H:%M") if suggested else "",
         "doctor_note": (extra.doctor_note or "") if extra else "",
-        "screening_risk": row.screening_risk,
-        "screening_probability": row.screening_probability,
+        "reschedule_note": (extra.reschedule_note or "") if extra else "",
+        **({
+            **archive_metadata(row.kind),
+            "archived_result": {"risk_level": row.screening_risk, "score": row.screening_probability},
+        } if row.kind in {"diabetes", "heart"} else {
+            "screening_risk": row.screening_risk, "screening_probability": row.screening_probability,
+        }),
         "note": row.note or "",
         person_key: person_name,
     }
@@ -178,26 +190,27 @@ def list_slots(
     now = datetime.now()
     if day < now.date() or day > now.date() + timedelta(days=21):
         raise HTTPException(status_code=400, detail="Choose a date within 21 days.")
+    day_start = datetime.combine(day, datetime.min.time())
+    reservations = db.query(Appointment.starts_at, Appointment.ends_at).filter(
+        Appointment.status.in_(ACTIVE),
+        Appointment.starts_at < day_start + timedelta(days=1),
+        Appointment.ends_at > day_start,
+        or_(Appointment.doctor_id == doctor.id, Appointment.patient_id == patient.id),
+    ).all()
+    blocked_times = set()
+    if phase2_ready(db):
+        blocked_times = {time for (time,) in db.query(DoctorTimeBlock.block_time).filter(
+            DoctorTimeBlock.doctor_id == doctor.id,
+            DoctorTimeBlock.block_date == date,
+        )}
     slots = []
     for time_text in SLOT_TIMES:
         start = datetime.strptime(f"{date} {time_text}", "%Y-%m-%d %H:%M")
         end = start + SLOT_LENGTH
         if start <= now + timedelta(hours=1):
             continue
-        taken = db.query(Appointment).filter(
-            Appointment.status.in_(ACTIVE),
-            Appointment.starts_at < end,
-            Appointment.ends_at > start,
-            or_(Appointment.doctor_id == doctor.id, Appointment.patient_id == patient.id),
-        ).first()
-        blocked = False
-        if phase2_ready(db):
-            blocked = db.query(DoctorTimeBlock).filter(
-                DoctorTimeBlock.doctor_id == doctor.id,
-                DoctorTimeBlock.block_date == date,
-                DoctorTimeBlock.block_time == time_text,
-            ).first() is not None
-        slots.append({"time": time_text, "available": taken is None and not blocked})
+        taken = any(begin < end and finish > start for begin, finish in reservations)
+        slots.append({"time": time_text, "available": not taken and time_text not in blocked_times})
     return {"slots": slots}
 
 
@@ -209,9 +222,10 @@ def book_appointment(
 ):
     patient = _patient(current_user)
     kind = (payload.kind or "").strip().lower()
-    record = _screening(db, patient, kind)
-    if not record:
-        raise HTTPException(status_code=400, detail="Save a screening of this kind on your account before asking for a time.")
+    if kind in {"diabetes", "heart"}:
+        reject_archive_use(kind)
+    if kind != "general":
+        raise HTTPException(status_code=400, detail="Choose a general appointment.")
     doctor = db.query(User).filter(User.id == payload.doctor_id, User.role == "doctor").first()
     if not doctor or (doctor.verification_status or "").lower() != "approved" or doctor.is_active == 0:
         raise HTTPException(status_code=403, detail="Choose a doctor who has passed admin review.")
@@ -222,14 +236,15 @@ def book_appointment(
         raise HTTPException(status_code=400, detail="Write at least 8 characters, or leave the note empty.")
     if PHONE_PATTERN.search(note):
         raise HTTPException(status_code=400, detail="Do not include a phone number in an appointment note.")
+    _check_doctor_block(db, doctor.id, start)
     _held_overlap(db, doctor.id, patient.id, start, end)
     row = Appointment(
         patient_id=patient.id,
         doctor_id=doctor.id,
         kind=kind,
-        record_id=record.id,
-        screening_risk=record.risk_level,
-        screening_probability=record.risk_probability_percentage,
+        record_id=0,  # Legacy non-null column; general appointments have no screening record.
+        screening_risk=None,
+        screening_probability=None,
         starts_at=start,
         ends_at=end,
         status="pending",
@@ -245,7 +260,7 @@ def book_appointment(
         "appointment",
         "New appointment request",
         "নতুন অ্যাপয়েন্টমেন্ট অনুরোধ",
-        "A patient asked for a screening follow-up time.",
+        "A patient requested a general appointment.",
         "একজন রোগী স্ক্রিনিং ফলো-আপের সময় চেয়েছে।",
         "/doctor/dashboard?tab=appointments",
     )
@@ -317,6 +332,7 @@ def doctor_appointments(
 
 
 def _apply_suggested_time(db: Session, row: Appointment, start: datetime):
+    _check_doctor_block(db, row.doctor_id, start)
     end = start + SLOT_LENGTH
     others = db.query(Appointment).filter(
         Appointment.id != row.id,
@@ -467,6 +483,40 @@ def suggest_time(
         "Open your dashboard to accept or cancel the simulated time.",
         "সিমুলেটেড সময় গ্রহণ বা বাতিল করতে ড্যাশবোর্ড খুলুন।",
         "/dashboard?section=appointments",
+    )
+    db.commit()
+    return {"status": row.status}
+
+
+@router.post("/appointments/{appointment_id}/accept-suggestion")
+def accept_suggested_time(
+    appointment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    patient = _patient(current_user)
+    row = db.query(Appointment).filter(Appointment.id == appointment_id, Appointment.patient_id == patient.id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Appointment not found.")
+    if row.status != "reschedule_requested":
+        raise HTTPException(status_code=400, detail="No alternative time is waiting for confirmation.")
+    extra = extra_for(db, row.id)
+    if not extra or not extra.suggested_starts_at:
+        raise HTTPException(status_code=400, detail="No suggested time was recorded for this appointment.")
+    _apply_suggested_time(db, row, extra.suggested_starts_at)
+    extra.suggested_starts_at = None
+    row.status = "confirmed"
+    row.decided_at = datetime.utcnow()
+    db.add(AuditLog(user_id=patient.id, action="APPOINTMENT_SUGGESTION_ACCEPTED", details=f"appointment {row.id} confirmed"))
+    notify(
+        db,
+        row.doctor_id,
+        "appointment",
+        "Suggested time accepted",
+        "প্রস্তাবিত সময় গৃহীত হয়েছে",
+        "The patient accepted the suggested follow-up time.",
+        "রোগী প্রস্তাবিত ফলো-আপ সময় গ্রহণ করেছে।",
+        "/doctor/dashboard?tab=appointments",
     )
     db.commit()
     return {"status": row.status}

@@ -33,6 +33,7 @@ function DoctorDirectory() {
   return (
     <PageContainer className="space-y-6 py-8">
       <ClinicalCard
+        headingAs="h1"
         title={isBn ? 'ডাক্তার ডিরেক্টরি' : 'Doctor directory'}
         subtitle={isBn ? 'শুধু অ্যাডমিন-রিভিউ করা অ্যাকাউন্ট' : 'Only admin-reviewed accounts'}
         icon={Users}
@@ -70,9 +71,14 @@ function DoctorDirectory() {
                   <p className="text-xs text-[#92400E] mt-1">{isBn ? 'হাসপাতাল শাখার সাথে যাচাইকৃত সংযুক্তি নেই।' : 'No verified hospital-branch affiliation.'}</p>
                   <p className="text-xs text-[#64748B] mt-1">{isBn ? doctor.credential_note_bn : doctor.credential_note_en}</p>
                 </div>
-                <MedicalButton variant="outline" size="sm" onClick={() => navigate('/dashboard?section=appointments')}>
-                  {isBn ? 'সময় চান' : 'Request a time'}
-                </MedicalButton>
+                <div className="flex flex-wrap items-center gap-2 self-start">
+                  <MedicalButton variant="primary" size="sm" onClick={() => navigate(`/dashboard?section=appointments&doctor=${doctor.id}`)}>
+                    {isBn ? 'সময় চান' : 'Request a time'}
+                  </MedicalButton>
+                  <MedicalButton variant="outline" size="sm" onClick={() => navigate('/notices')}>
+                    {isBn ? 'পাবলিক নোটিশ' : 'Health notices'}
+                  </MedicalButton>
+                </div>
               </li>
             ))}
           </ul>

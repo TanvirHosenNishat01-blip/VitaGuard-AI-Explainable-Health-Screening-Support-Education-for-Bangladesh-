@@ -1,0 +1,379 @@
+{
+  "reproduced_at_utc": "2026-11-26T09:11:43.525373+00:00",
+  "diabd_cleaning_exclusions": {
+    "sex_not_female_or_male": 0,
+    "label_not_yes_or_no": 0,
+    "age_outside_21_80": 0,
+    "bmi_outside_14_45": 36,
+    "sbp_outside_80_220": 6,
+    "dbp_outside_50_130": 6,
+    "dbp_not_below_sbp": 0,
+    "family_not_binary": 0,
+    "height_outside_1_35_2_05": 66,
+    "weight_outside_35_140": 85,
+    "bmi_disagrees_with_height_weight": 0
+  },
+  "diabd_locked_test": {
+    "n": 1024,
+    "positives": 65,
+    "negatives": 959,
+    "prevalence": 0.0635,
+    "threshold": 0.51,
+    "tn": 669,
+    "fp": 290,
+    "fn": 27,
+    "tp": 38,
+    "accuracy": 0.6904,
+    "accuracy_ci95": [
+      0.6614,
+      0.718
+    ],
+    "majority_baseline_accuracy": 0.9365,
+    "sensitivity": 0.5846,
+    "sensitivity_ci95": [
+      0.4634,
+      0.6964
+    ],
+    "specificity": 0.6976,
+    "specificity_ci95": [
+      0.6678,
+      0.7258
+    ],
+    "ppv": 0.1159,
+    "ppv_ci95": [
+      0.0856,
+      0.155
+    ],
+    "npv": 0.9612,
+    "npv_ci95": [
+      0.9441,
+      0.9732
+    ],
+    "f1": 0.1934,
+    "roc_auc": 0.7038,
+    "roc_auc_ci95": [
+      0.6397,
+      0.7624
+    ],
+    "pr_auc_ap": 0.1658,
+    "pr_auc_ap_ci95": [
+      0.1153,
+      0.2557
+    ],
+    "pr_auc_trapezoid": 0.1603,
+    "brier": 0.1921
+  },
+  "diabd_training_5fold_oof": {
+    "n": 4095,
+    "positives": 259,
+    "negatives": 3836,
+    "prevalence": 0.0632,
+    "threshold": 0.51,
+    "tn": 2691,
+    "fp": 1145,
+    "fn": 96,
+    "tp": 163,
+    "accuracy": 0.6969,
+    "accuracy_ci95": [
+      0.6827,
+      0.7108
+    ],
+    "majority_baseline_accuracy": 0.9368,
+    "sensitivity": 0.6293,
+    "sensitivity_ci95": [
+      0.569,
+      0.6859
+    ],
+    "specificity": 0.7015,
+    "specificity_ci95": [
+      0.6868,
+      0.7158
+    ],
+    "ppv": 0.1246,
+    "ppv_ci95": [
+      0.1078,
+      0.1436
+    ],
+    "npv": 0.9656,
+    "npv_ci95": [
+      0.9581,
+      0.9717
+    ],
+    "f1": 0.208,
+    "roc_auc": 0.721,
+    "roc_auc_ci95": [
+      0.6889,
+      0.7518
+    ],
+    "pr_auc_ap": 0.1463,
+    "pr_auc_ap_ci95": [
+      0.1249,
+      0.1762
+    ],
+    "pr_auc_trapezoid": 0.1438,
+    "brier": 0.1871
+  },
+  "diabd_training_oof_age_bands": {
+    "21-40": {
+      "n": 1796,
+      "positives": 53,
+      "negatives": 1743,
+      "prevalence": 0.0295,
+      "threshold": 0.51,
+      "tn": 1604,
+      "fp": 139,
+      "fn": 36,
+      "tp": 17,
+      "accuracy": 0.9026,
+      "accuracy_ci95": [
+        0.888,
+        0.9154
+      ],
+      "majority_baseline_accuracy": 0.9705,
+      "sensitivity": 0.3208,
+      "sensitivity_ci95": [
+        0.2109,
+        0.4548
+      ],
+      "specificity": 0.9203,
+      "specificity_ci95": [
+        0.9066,
+        0.9321
+      ],
+      "ppv": 0.109,
+      "ppv_ci95": [
+        0.0692,
+        0.1676
+      ],
+      "npv": 0.978,
+      "npv_ci95": [
+        0.9698,
+        0.9841
+      ],
+      "f1": 0.1627,
+      "roc_auc": 0.6472,
+      "roc_auc_ci95": [
+        0.5625,
+        0.7256
+      ],
+      "pr_auc_ap": 0.0745,
+      "pr_auc_ap_ci95": [
+        0.049,
+        0.1299
+      ],
+      "pr_auc_trapezoid": 0.0703,
+      "brier": 0.0962,
+      "median_positive_score": 0.3205
+    },
+    "41-60": {
+      "n": 1756,
+      "positives": 154,
+      "negatives": 1602,
+      "prevalence": 0.0877,
+      "threshold": 0.51,
+      "tn": 851,
+      "fp": 751,
+      "fn": 46,
+      "tp": 108,
+      "accuracy": 0.5461,
+      "accuracy_ci95": [
+        0.5228,
+        0.5693
+      ],
+      "majority_baseline_accuracy": 0.9123,
+      "sensitivity": 0.7013,
+      "sensitivity_ci95": [
+        0.6248,
+        0.768
+      ],
+      "specificity": 0.5312,
+      "specificity_ci95": [
+        0.5067,
+        0.5555
+      ],
+      "ppv": 0.1257,
+      "ppv_ci95": [
+        0.1052,
+        0.1496
+      ],
+      "npv": 0.9487,
+      "npv_ci95": [
+        0.9323,
+        0.9613
+      ],
+      "f1": 0.2132,
+      "roc_auc": 0.6903,
+      "roc_auc_ci95": [
+        0.6489,
+        0.7321
+      ],
+      "pr_auc_ap": 0.1636,
+      "pr_auc_ap_ci95": [
+        0.1395,
+        0.2055
+      ],
+      "pr_auc_trapezoid": 0.1609,
+      "brier": 0.2529,
+      "median_positive_score": 0.6543
+    },
+    "61-80": {
+      "n": 543,
+      "positives": 52,
+      "negatives": 491,
+      "prevalence": 0.0958,
+      "threshold": 0.51,
+      "tn": 236,
+      "fp": 255,
+      "fn": 14,
+      "tp": 38,
+      "accuracy": 0.5046,
+      "accuracy_ci95": [
+        0.4627,
+        0.5465
+      ],
+      "majority_baseline_accuracy": 0.9042,
+      "sensitivity": 0.7308,
+      "sensitivity_ci95": [
+        0.5975,
+        0.8323
+      ],
+      "specificity": 0.4807,
+      "specificity_ci95": [
+        0.4368,
+        0.5248
+      ],
+      "ppv": 0.1297,
+      "ppv_ci95": [
+        0.096,
+        0.173
+      ],
+      "npv": 0.944,
+      "npv_ci95": [
+        0.9082,
+        0.9664
+      ],
+      "f1": 0.2203,
+      "roc_auc": 0.6303,
+      "roc_auc_ci95": [
+        0.5511,
+        0.7043
+      ],
+      "pr_auc_ap": 0.1586,
+      "pr_auc_ap_ci95": [
+        0.118,
+        0.2459
+      ],
+      "pr_auc_trapezoid": 0.1481,
+      "brier": 0.2747,
+      "median_positive_score": 0.6176
+    }
+  },
+  "cleveland_locked_test": {
+    "n": 60,
+    "positives": 28,
+    "negatives": 32,
+    "prevalence": 0.4667,
+    "threshold": 0.5,
+    "tn": 32,
+    "fp": 0,
+    "fn": 5,
+    "tp": 23,
+    "accuracy": 0.9167,
+    "accuracy_ci95": [
+      0.8193,
+      0.9639
+    ],
+    "majority_baseline_accuracy": 0.5333,
+    "sensitivity": 0.8214,
+    "sensitivity_ci95": [
+      0.6441,
+      0.9212
+    ],
+    "specificity": 1.0,
+    "specificity_ci95": [
+      0.8928,
+      1.0
+    ],
+    "ppv": 1.0,
+    "ppv_ci95": [
+      0.8569,
+      1.0
+    ],
+    "npv": 0.8649,
+    "npv_ci95": [
+      0.7202,
+      0.9409
+    ],
+    "f1": 0.902,
+    "roc_auc": 0.9542,
+    "roc_auc_ci95": [
+      0.894,
+      0.9978
+    ],
+    "pr_auc_ap": 0.9626,
+    "pr_auc_ap_ci95": [
+      0.9173,
+      0.9975
+    ],
+    "pr_auc_trapezoid": 0.9621,
+    "brier": 0.0797
+  },
+  "who_south_asia_lookup": {
+    "total_cells": 700,
+    "matched_cells": 700,
+    "age_39_refused": true,
+    "age_75_refused": true
+  },
+  "pima_leakage_free_train_oof": {
+    "n": 614,
+    "positives": 214,
+    "negatives": 400,
+    "prevalence": 0.3485,
+    "threshold": 0.5,
+    "tn": 312,
+    "fp": 88,
+    "fn": 59,
+    "tp": 155,
+    "accuracy": 0.7606,
+    "accuracy_ci95": [
+      0.7253,
+      0.7927
+    ],
+    "majority_baseline_accuracy": 0.6515,
+    "sensitivity": 0.7243,
+    "sensitivity_ci95": [
+      0.6609,
+      0.7798
+    ],
+    "specificity": 0.78,
+    "specificity_ci95": [
+      0.7368,
+      0.8178
+    ],
+    "ppv": 0.6379,
+    "ppv_ci95": [
+      0.5757,
+      0.6957
+    ],
+    "npv": 0.841,
+    "npv_ci95": [
+      0.8003,
+      0.8747
+    ],
+    "f1": 0.6783,
+    "roc_auc": 0.8399,
+    "roc_auc_ci95": [
+      0.8077,
+      0.8721
+    ],
+    "pr_auc_ap": 0.7166,
+    "pr_auc_ap_ci95": [
+      0.6615,
+      0.7836
+    ],
+    "pr_auc_trapezoid": 0.7131,
+    "brier": 0.1627
+  },
+  "pabna_refusal_verified": true,
+  "protected_hashes_unchanged": true
+}

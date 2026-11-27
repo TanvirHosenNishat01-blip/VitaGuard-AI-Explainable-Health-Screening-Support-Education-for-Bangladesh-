@@ -106,10 +106,10 @@ class IntelligenceTests(unittest.TestCase):
         self.assertEqual(by_id["diabd"]["shap"], "local_treeshap")
         self.assertEqual(by_id["cleveland"]["shap"], "global_coefficients")
         self.assertEqual(by_id["who_chart"]["shap"], "none")
-        self.assertEqual(by_id["pima"]["patient_access"], "allowed_with_stated_limits")
+        self.assertEqual(by_id["pima"]["patient_access"], "synthetic_demo_only")
         opened = client.post("/api/predict", json={"screening_consent": True, "age": 35, "bmi": 25.5, "glucose": 120, "blood_pressure": 80, "insulin": 85, "skin_thickness": 20, "pregnancies": 2, "diabetes_pedigree": 0.5})
-        self.assertEqual(opened.status_code, 200)
-        self.assertNotEqual(opened.json().get("disclaimer_code"), "diagnosis")
+        self.assertEqual(opened.status_code, 410)
+        self.assertEqual(opened.json()["detail"]["code"], "PIMA_SYNTHETIC_ONLY")
         baseline = json.loads((ROOT / "ML_Research" / "Competition_Readiness" / "ML_ARTIFACT_BASELINE.json").read_text(encoding="utf-8"))
         named = {item["path"]: item for item in baseline["production_runtime"]}
         self.assertEqual(by_id["diabd"]["artifact_sha256"], named["backend/app/ml_models/bd_diabetes.joblib"]["sha256"])
@@ -136,6 +136,20 @@ class IntelligenceTests(unittest.TestCase):
         self.assertEqual(allowed.status_code, 200)
         self.assertTrue(allowed.json()["admin_approval_is_not_regulatory_approval"])
         self.assertTrue(all(row["license"] == "NOT VERIFIED" for row in allowed.json()["dataset_registry"]))
+
+    def test_evaluation_exposes_ethical_disclosures_and_locked_lineage(self):
+        res = client.get("/api/evaluation")
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body["disclaimer_code"], "screening_only")
+        self.assertFalse(body["pima_historical_file"]["displayed_as_performance"])
+        self.assertFalse(body["bangladesh_external"]["scored"])
+        self.assertFalse(body["diabetes"]["validated_on_bangladesh"])
+        self.assertFalse(body["cardio"]["validated_on_bangladesh"])
+        self.assertIn("ppv_interval_95", body["diabetes"]["clinical"])
+        self.assertIn("npv_interval_95", body["diabetes"]["clinical"])
+        self.assertIn("glucose", body["diabetes"]["excluded_inputs"])
+        self.assertEqual(len(body["lineage"]), 4)
 
 
 if __name__ == "__main__":

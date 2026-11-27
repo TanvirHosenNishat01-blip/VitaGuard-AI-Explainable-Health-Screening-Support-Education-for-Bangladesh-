@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import DiaBDAgeEvidence from '../components/DiaBDAgeEvidence';
+import EvidenceDetails from '../components/ui/EvidenceDetails';
+import React, { useEffect, useState } from 'react';
 
 import { Printer, Activity, HeartPulse, AlertTriangle } from 'lucide-react';
 
+import { useLocation } from 'react-router-dom';
 import API, { getApiError } from '../services/api';
 
 import ShapChart from '../components/ShapChart';
@@ -106,13 +109,118 @@ function riskLabel(key, t) {
 
 }
 
+export function toBnDigits(value) {
+  return String(value).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
+}
 
+export function resolveBdThresholdDisplay(diabetesResult) {
+  const rawPct = diabetesResult?.threshold_percent;
+  if (rawPct === null || rawPct === undefined || rawPct === '' || typeof rawPct === 'boolean') {
+    return null;
+  }
+  const pct = Number(rawPct);
+  if (!Number.isFinite(pct) || pct <= 0 || pct >= 100) {
+    return null;
+  }
+  const pctEn = Number.isInteger(pct) ? String(pct) : pct.toFixed(1);
+  const decEn = (pct / 100).toFixed(2);
+  return {
+    pct,
+    pctEn,
+    decEn,
+    pctBn: toBnDigits(pctEn),
+    decBn: toBnDigits(decEn),
+  };
+}
+
+export function formatBdCutoffNotice(diabetesResult, isBn) {
+  const info = resolveBdThresholdDisplay(diabetesResult);
+  if (!info) {
+    return isBn
+      ? 'মডেলটির স্ক্রিনিং কাটঅফ সংবেদনশীলতা সর্বোচ্চ রাখার উদ্দেশ্যে নির্ধারিত। উচ্চ স্কোর কোনো রোগনির্ণয় নয়, বরং রেজিস্টার্ড চিকিৎসকের মাধ্যমে FPG বা HbA1c পরীক্ষার সুপারিশ।'
+      : 'Screening cutoff configured to optimize sensitivity for population screening. Elevated scores indicate a recommendation for formal diagnostic lab evaluation, not an absolute disease probability.';
+  }
+  return isBn
+    ? `মডেলটির সিদ্ধান্ত সীমা ${info.pctBn}% (${info.decBn} কাটঅফ) সংবেদনশীলতা সর্বোচ্চ রাখার উদ্দেশ্যে নির্ধারিত। উচ্চ স্কোর কোনো রোগনির্ণয় নয়, বরং রেজিস্টার্ড চিকিৎসকের মাধ্যমে FPG বা HbA1c পরীক্ষার সুপারিশ।`
+    : `Threshold set at ${info.pctEn}% (${info.decEn} cutoff) to optimize sensitivity for population screening. Elevated scores indicate a recommendation for formal diagnostic lab evaluation, not an absolute disease probability.`;
+}
+
+export function formatBdFlagSummary(diabetesResult, isBn, t) {
+  const info = resolveBdThresholdDisplay(diabetesResult);
+  if (!info) {
+    if (diabetesResult?.flagged) {
+      return isBn ? 'স্ক্রিনিং কাটঅফে বা তার উপরে' : 'At or above the configured screening cutoff';
+    }
+    return isBn ? 'স্ক্রিনিং কাটঅফের নিচে' : 'Under the configured screening cutoff';
+  }
+  const template = diabetesResult?.flagged ? t('bdFlagYes') : t('bdFlagNo');
+  return template.replace('{cutoff}', isBn ? info.pctBn : info.pctEn);
+}
+
+
+
+export const SYNTHETIC_DEMO_BANNER = 'Synthetic Demo Data — Not a Real Patient';
+
+export const SYNTHETIC_DIABD_PRESETS = {
+  low: {
+    age: '29',
+    sex: 'female',
+    bmi: '21.8',
+    systolic_bp: '114',
+    diastolic_bp: '74',
+    family_diabetes: '0',
+  },
+  elevated: {
+    age: '56',
+    sex: 'male',
+    bmi: '29.4',
+    systolic_bp: '148',
+    diastolic_bp: '94',
+    family_diabetes: '1',
+  },
+};
+
+export const SYNTHETIC_WHO_CVD_PRESETS = {
+  low: {
+    age: '44',
+    sex: 'female',
+    smoker: '0',
+    systolic_bp: '118',
+    bmi: '22.5',
+    prior_cvd: '0',
+  },
+  elevated: {
+    age: '62',
+    sex: 'male',
+    smoker: '1',
+    systolic_bp: '168',
+    bmi: '29.0',
+    prior_cvd: '0',
+  },
+};
+
+export function applySyntheticDiabetesPreset(currentState, presetKey) {
+  const preset = SYNTHETIC_DIABD_PRESETS[presetKey];
+  if (!preset) return currentState;
+  return { ...currentState, ...preset };
+}
+
+export function applySyntheticCvdPreset(currentState, presetKey) {
+  const preset = SYNTHETIC_WHO_CVD_PRESETS[presetKey];
+  if (!preset) return currentState;
+  return { ...currentState, ...preset };
+}
 
 function BangladeshScreen() {
 
   const { lang, t } = useLanguage();
 
   const isBn = lang === 'bn';
+
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#who-chart') document.getElementById('who-chart')?.focus();
+  }, [hash]);
 
   const [diabetes, setDiabetes] = useState({
 
@@ -184,6 +292,12 @@ function BangladeshScreen() {
 
   };
 
+  const selectDiabetesPreset = (presetKey) => {
+    setDiabetes((current) => applySyntheticDiabetesPreset(current, presetKey));
+    setDiabetesError('');
+    setDiabetesResult(null);
+  };
+
 
 
   const editCvd = (patch) => {
@@ -192,6 +306,12 @@ function BangladeshScreen() {
 
     setCvdResult(null);
 
+  };
+
+  const selectCvdPreset = (presetKey) => {
+    setCvd((current) => applySyntheticCvdPreset(current, presetKey));
+    setCvdError('');
+    setCvdResult(null);
   };
 
 
@@ -330,7 +450,7 @@ function BangladeshScreen() {
 
       <SectionHeader
 
-        badge={isBn ? 'বাংলাদেশ নন-ইনভেসিভ স্ক্রিনিং' : 'Bangladesh Non-Invasive Screening'}
+        badge={isBn ? 'স্থানীয় গবেষণা প্রদর্শনী · কৃত্রিম উদাহরণ ব্যবহার করুন' : 'Local research demonstration · use synthetic examples'}
 
         title={t('bdTitle')}
 
@@ -357,23 +477,63 @@ function BangladeshScreen() {
           <form onSubmit={runDiabetes} className="space-y-5">
 
             <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
-
-              <div className="space-y-1">
-
+              <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-
                   <Activity className="w-5 h-5 text-[#0D9488]" aria-hidden="true" />
-
                   <h2 className="text-lg font-bold text-[#12304A]">{t('bdDiabetesTitle')}</h2>
-
                 </div>
-
-                <p className="text-xs text-[#64748B] leading-relaxed">{t('bdDiabetesLimit')}</p>
-
+                <p className="text-xs font-semibold text-[#0F766E]">
+                  {isBn
+                    ? '৬টি বাহ্যিক পরিমাপ থেকে আনক্যালিব্রেটেড স্ক্রিনিং সূচক (০–১০০) · রোগ নির্ণয় নয়'
+                    : 'Uncalibrated screening index (0–100) from 6 non-invasive measurements · Not a diagnosis'}
+                </p>
               </div>
-
               <StatusBadge tone="info" size="sm" label="DiaBD · TreeSHAP" />
+            </div>
 
+            <DiaBDAgeEvidence isBn={isBn} />
+
+            <EvidenceDetails
+              tone="teal"
+              badge={isBn ? 'কোহর্ট ও পদ্ধতি' : 'Cohort & Method'}
+              label={isBn ? 'DiaBD ডেটাসেটের উৎস ও স্ক্রিনিং সীমা পড়ুন' : 'Read DiaBD cohort scope & screening limitations'}
+            >
+              <p className="text-xs text-[#475569] leading-relaxed">{t('bdDiabetesLimit')}</p>
+            </EvidenceDetails>
+
+            <div
+              role="group"
+              aria-label={SYNTHETIC_DEMO_BANNER}
+              className="rounded-xl border border-dashed border-[#94A3B8] bg-[#F8FAFC] p-3 space-y-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#334155]">
+                  {SYNTHETIC_DEMO_BANNER}
+                </span>
+                <span className="text-[11px] text-[#64748B]">
+                  {isBn
+                    ? 'শুধুমাত্র প্রদর্শনের কাল্পনিক মান — স্বয়ংক্রিয়ভাবে সাবমিট হয় না'
+                    : 'Illustrative demo inputs only — does not auto-submit'}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="diabd-preset-low"
+                  onClick={() => selectDiabetesPreset('low')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CBD5E1] text-[#12304A] hover:bg-[#F1F5F9] transition cursor-pointer"
+                >
+                  {isBn ? 'সিন্থেটিক ডেমো: নিম্ন প্রোফাইল' : 'Synthetic Preset: Low'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="diabd-preset-elevated"
+                  onClick={() => selectDiabetesPreset('elevated')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CBD5E1] text-[#12304A] hover:bg-[#F1F5F9] transition cursor-pointer"
+                >
+                  {isBn ? 'সিন্থেটিক ডেমো: উচ্চতর প্রোফাইল' : 'Synthetic Preset: Elevated'}
+                </button>
+              </div>
             </div>
 
 
@@ -406,7 +566,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editDiabetes({ age: e.target.value })}
 
-                helperText={t('bdHintAge')}
+                hint={t('bdHintAge')}
 
               />
 
@@ -434,7 +594,7 @@ function BangladeshScreen() {
 
                 ]}
 
-                helperText={t('bdHintSex')}
+                hint={t('bdHintSex')}
 
               />
 
@@ -468,7 +628,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editDiabetes({ bmi: e.target.value })}
 
-                helperText={t('bdHintBmi')}
+                hint={t('bdHintBmi')}
 
               />
 
@@ -496,7 +656,7 @@ function BangladeshScreen() {
 
                 ]}
 
-                helperText={t('bdHintFamily')}
+                hint={t('bdHintFamily')}
 
               />
 
@@ -528,7 +688,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editDiabetes({ systolic_bp: e.target.value })}
 
-                helperText={t('bdHintSys')}
+                hint={t('bdHintSys')}
 
               />
 
@@ -560,7 +720,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editDiabetes({ diastolic_bp: e.target.value })}
 
-                helperText={t('bdHintDia')}
+                hint={t('bdHintDia')}
 
                 error={pressureClash ? t('bdBpOrder') : ''}
 
@@ -689,7 +849,7 @@ function BangladeshScreen() {
 
                     <p className={`text-3xl font-extrabold font-mono tabular-nums ${diabetesTone.title}`}>
 
-                      {diabetesResult.screening_score_index ?? diabetesResult.probability_percent}%
+                      {diabetesResult.screening_score_index ?? diabetesResult.probability_percent ?? '—'} / {isBn ? '১০০' : '100'}
 
                     </p>
 
@@ -751,11 +911,7 @@ function BangladeshScreen() {
 
                   <p className="text-[11px] text-amber-800 leading-normal border-t border-amber-200/60 pt-1">
 
-                    {isBn
-
-                      ? 'মডেলটির সিদ্ধান্ত সীমা ৫০% (০.৫০ কাটঅফ) সংবেদনশীলতা সর্বোচ্চ রাখার উদ্দেশ্যে নির্ধারিত। উচ্চ স্কোর কোনো রোগনির্ণয় নয়, বরং রেজিস্টার্ড চিকিৎসকের মাধ্যমে FPG বা HbA1c পরীক্ষার সুপারিশ।'
-
-                      : 'Threshold set at 50% (0.50 cutoff) to optimize sensitivity for population screening. Elevated scores indicate a recommendation for formal diagnostic lab evaluation, not an absolute disease probability.'}
+                    {formatBdCutoffNotice(diabetesResult, isBn)}
 
                   </p>
 
@@ -765,13 +921,7 @@ function BangladeshScreen() {
 
                 <p className="text-xs font-semibold text-[#12304A]">
 
-                  {(diabetesResult.flagged ? t('bdFlagYes') : t('bdFlagNo')).replace(
-
-                    '{cutoff}',
-
-                    diabetesResult.threshold_percent
-
-                  )}
+                  {formatBdFlagSummary(diabetesResult, isBn, t)}
 
                 </p>
 
@@ -787,7 +937,7 @@ function BangladeshScreen() {
 
                 <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
 
-                  <ShapChart shapPayload={shapFeatures} title={t('bdShapTitle')} />
+                  <ShapChart localContribution shapPayload={shapFeatures} title={t('bdShapTitle')} />
 
                   <p className="text-[11px] text-[#64748B] mt-2">
 
@@ -839,26 +989,64 @@ function BangladeshScreen() {
 
         <ClinicalCard accent="teal">
 
-          <form onSubmit={runCvd} className="space-y-5">
+          <form id="who-chart" tabIndex={-1} aria-labelledby="who-chart-title" onSubmit={runCvd} className="space-y-5">
 
             <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
-
-              <div className="space-y-1">
-
+              <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-
                   <HeartPulse className="w-5 h-5 text-[#0D9488]" aria-hidden="true" />
-
-                  <h2 className="text-lg font-bold text-[#12304A]">{t('bdCvdTitle')}</h2>
-
+                  <h2 id="who-chart-title" className="text-lg font-bold text-[#12304A]">{t('bdCvdTitle')}</h2>
                 </div>
-
-                <p className="text-xs text-[#64748B] leading-relaxed">{t('bdCvdLimit')}</p>
-
+                <p className="text-xs font-semibold text-[#0F766E]">
+                  {isBn
+                    ? 'প্রকাশিত নন-ল্যাব চার্ট খোঁজ (বয়স ৪০–৭৪) · পূর্বের হার্ট অ্যাটাক বা স্ট্রোক থাকলে প্রযোজ্য নয়'
+                    : 'Published non-laboratory chart lookup (ages 40–74) · Excludes prior heart attack or stroke'}
+                </p>
               </div>
-
               <StatusBadge tone="moderate" size="sm" label="WHO South Asia" />
+            </div>
 
+            <EvidenceDetails
+              tone="teal"
+              badge={isBn ? 'চার্টের নিয়ম' : 'Chart Scope'}
+              label={isBn ? 'WHO দক্ষিণ এশিয়া চার্টের নিয়ম ও সীমা পড়ুন' : 'Read WHO South Asia chart eligibility & lookup rules'}
+            >
+              <p className="text-xs text-[#475569] leading-relaxed">{t('bdCvdLimit')}</p>
+            </EvidenceDetails>
+
+            <div
+              role="group"
+              aria-label={`${SYNTHETIC_DEMO_BANNER} (WHO CVD)`}
+              className="rounded-xl border border-dashed border-[#94A3B8] bg-[#F8FAFC] p-3 space-y-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#334155]">
+                  {SYNTHETIC_DEMO_BANNER}
+                </span>
+                <span className="text-[11px] text-[#64748B]">
+                  {isBn
+                    ? 'শুধুমাত্র প্রদর্শনের কাল্পনিক মান — স্বয়ংক্রিয়ভাবে সাবমিট হয় না'
+                    : 'Illustrative demo inputs only — does not auto-submit'}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="who-cvd-preset-low"
+                  onClick={() => selectCvdPreset('low')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CBD5E1] text-[#12304A] hover:bg-[#F1F5F9] transition cursor-pointer"
+                >
+                  {isBn ? 'সিন্থেটিক ডেমো: নিম্ন প্রোফাইল' : 'Synthetic Preset: Low'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="who-cvd-preset-elevated"
+                  onClick={() => selectCvdPreset('elevated')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CBD5E1] text-[#12304A] hover:bg-[#F1F5F9] transition cursor-pointer"
+                >
+                  {isBn ? 'সিন্থেটিক ডেমো: উচ্চতর প্রোফাইল' : 'Synthetic Preset: Elevated'}
+                </button>
+              </div>
             </div>
 
 
@@ -891,7 +1079,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editCvd({ age: e.target.value })}
 
-                helperText={t('bdHintAgeChart')}
+                hint={t('bdHintAgeChart')}
 
               />
 
@@ -919,7 +1107,7 @@ function BangladeshScreen() {
 
                 ]}
 
-                helperText={t('bdHintSexChart')}
+                hint={t('bdHintSexChart')}
 
               />
 
@@ -947,7 +1135,7 @@ function BangladeshScreen() {
 
                 ]}
 
-                helperText={t('bdHintSmoke')}
+                hint={t('bdHintSmoke')}
 
               />
 
@@ -975,7 +1163,7 @@ function BangladeshScreen() {
 
                 ]}
 
-                helperText={t('bdHintPrior')}
+                hint={t('bdHintPrior')}
 
                 error={priorStopsChart ? t('bdPriorStop') : ''}
 
@@ -1009,7 +1197,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editCvd({ systolic_bp: e.target.value })}
 
-                helperText={t('bdHintSysChart')}
+                hint={t('bdHintSysChart')}
 
               />
 
@@ -1043,7 +1231,7 @@ function BangladeshScreen() {
 
                 onChange={(e) => editCvd({ bmi: e.target.value })}
 
-                helperText={t('bdHintBmiChart')}
+                hint={t('bdHintBmiChart')}
 
               />
 

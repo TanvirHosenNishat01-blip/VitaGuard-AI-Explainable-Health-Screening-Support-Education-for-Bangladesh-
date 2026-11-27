@@ -83,12 +83,12 @@ const PATHWAY_TABLE = [
     nameEn: '4. Pima Historical Research',
     nameBn: '৪. পিমা ঐতিহাসিক গবেষণা টেবিল',
     route: '/predict/diabetes',
-    inputsEn: '8 clinical/lab fields (Glucose, Insulin, BMI, BP, Skinfold, Pedigree, Age, Pregnancies)',
-    inputsBn: '৮টি ক্লিনিক্যাল/ল্যাব তথ্য (গ্লুকোজ, ইনসুলিন, বিএমআই, বিপি, পেডিগ্রি, বয়স, গর্ভধারণ)',
-    explainEn: 'Leakage-audited model output with mandatory consent',
-    explainBn: 'লিকেজ-মুক্ত মডেল আউটপুট (সম্মতি বাধ্যতামূলক)',
-    metricsEn: '768 Phoenix-area women (ages 21–81) · Out-of-fold PR-AUC 0.7166, Brier 0.1627',
-    metricsBn: '৭৬৮ নারী (বয়স ২১–৮১) · আউট-অফ-ফোল্ড PR-AUC ০.৭১৬৬, Brier ০.১৬২৭',
+    inputsEn: 'Server-controlled synthetic profile',
+    inputsBn: 'সার্ভারে সংরক্ষিত কৃত্রিম উদাহরণ',
+    explainEn: 'Historical model with confirmed target leakage; synthetic example score only',
+    explainBn: 'প্রশিক্ষণে ফলাফলের তথ্য ব্যবহৃত হয়েছিল। শুধু কৃত্রিম উদাহরণের স্কোর।',
+    metricsEn: '768 Phoenix-area women (ages 21–81) · Separate logistic study: out-of-fold AP 0.7166, Brier 0.1627',
+    metricsBn: '৭৬৮ নারী (বয়স ২১–৮১) · আলাদা লজিস্টিক গবেষণায় গড় প্রিসিশন ০.৭১৬৬, ব্রায়ার ০.১৬২৭',
     limitEn: 'Not a model for men, children, pregnancy care, or Bangladesh populations.',
     limitBn: 'পুরুষ, শিশু, গর্ভকালীন সেবা বা বাংলাদেশের জনগোষ্ঠীর মডেল নয়।',
   },
@@ -96,10 +96,10 @@ const PATHWAY_TABLE = [
 
 const RBAC_ROWS = [
   {
-    capEn: '4 Screening Calculators & Explainability Views',
-    capBn: '৪টি স্ক্রিনিং ক্যালকুলেটর ও ব্যাখ্যা পাতা',
-    guest: 'Open (Consent required)',
-    patient: 'Open + Optional History',
+    capEn: 'Screening pathways and historical demonstrations',
+    capBn: 'স্ক্রিনিং পথ ও ঐতিহাসিক প্রদর্শনী',
+    guest: 'Consented DiaBD/WHO; two synthetic demos',
+    patient: 'Archived model history; two synthetic demos',
     doctor: 'Read-only Reference',
     admin: 'Governance View',
   },
@@ -238,12 +238,12 @@ const SLIDES = [
     bulletsEn: [
       'DiaBD computes derived Pulse Pressure and High-BP indicators without requiring a fingerstick or lab draw.',
       'WHO South Asia chart immediately halts if prior heart attack or stroke is reported to prevent false reassurance.',
-      'Cleveland and Pima enforce explicit informed-consent checkboxes and display cohort applicability warnings on screen.',
+      'Cleveland and Pima run only predefined synthetic examples and save no patient results.',
     ],
     bulletsBn: [
       'ডায়াবিডি রক্ত পরীক্ষা ছাড়াই পালস প্রেশার ও উচ্চ রক্তচাপ সূচক হিসাব করে প্রাথমিক ধারণা দেয়।',
       'আগে হার্ট অ্যাটাক বা স্ট্রোক হয়ে থাকলে ভুল আশ্বাস ঠেকাতে ডব্লিউএইচও চার্ট তাৎক্ষণিকভাবে গণনা থামিয়ে দেয়।',
-      'ক্লিভল্যান্ড ও পিমা ফর্মে স্পষ্ট সম্মতি এবং কোহর্ট সীমাবদ্ধতার সতর্কবার্তা যুক্ত রয়েছে।',
+      'ক্লিভল্যান্ড ও পিমা শুধু নির্ধারিত কৃত্রিম উদাহরণ চালায়। রোগীর নথিতে ফল যোগ হয় না।',
     ],
   },
   {
@@ -609,10 +609,11 @@ function Competition() {
     <PageContainer className="space-y-6 py-8">
       {/* 1. MASTER BRIEFING HEADER & TAB NAVIGATION */}
       <ClinicalCard
+        headingAs="h1"
         tone="navy"
         icon={ClipboardCheck}
         title={isBn ? 'ট্রাইনেক্সাস | ভিটাগার্ড এআই — প্রজেক্ট ব্রিফিং ও মূল্যায়ন কেন্দ্র' : 'TriNexus | VitaGuard AI — Executive Briefing & Judge Portal'}
-        subtitle="GOVERNANCE STATUS: NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED"
+        subtitle={isBn ? 'আবেদন জমা দেওয়া হয়নি। অনুমোদন পাওয়া যায়নি। অংশগ্রহণকারী নিয়োগের অনুমতি নেই।' : 'GOVERNANCE STATUS: NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED'}
       >
         <AlertBanner
           tone="warning"
@@ -631,6 +632,7 @@ function Competition() {
               <Link
                 key={tab.to}
                 to={tab.to}
+                aria-current={active ? 'page' : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors ${
                   active
                     ? 'bg-[#12304A] text-white border-[#12304A] shadow-xs'
@@ -937,8 +939,8 @@ function Competition() {
           >
             <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
               {isBn
-                ? 'প্রকল্পের অভ্যন্তরীণ অডিটে দেখা যায় যে পুরোনো পিমা নোটবুকে ৮৭.৬৬% অ্যাকুরেসি এসেছিল আউটকাম লেবেল দেখে শূন্য ইনসুলিন পূরণ করার (target leakage) কারণে। সেই ত্রুটিপূর্ণ দাবি বাতিল করে ফোল্ডের ভেতরে মিডিয়ান ইমপিউটেশন ও স্কেলিং প্রয়োগ করে লিকেজ-মুক্ত আউট-অফ-ফোল্ড PR-AUC ০.৭১৬৬ এবং Brier score ০.১৬২৭ নথিবদ্ধ করা হয়েছে।'
-                : 'Internal Phase 05/06 audits identified that an older 87.66% Pima accuracy figure resulted from label-conditioned insulin imputation before train/test splitting. That invalid figure is explicitly retired in favor of leakage-free out-of-fold validation (PR-AUC 0.7166, Brier score 0.1627).'}
+                ? 'প্রকল্পের অভ্যন্তরীণ অডিটে দেখা যায় যে পুরোনো পিমা নোটবুকে ৮৭.৬৬% অ্যাকুরেসি এসেছিল আউটকাম লেবেল দেখে শূন্য ইনসুলিন পূরণ করার (target leakage) কারণে। দাবিটি বাতিল। আলাদা লজিস্টিক মডেলে গড় প্রিসিশন ০.৭১৬৬ এবং ব্রায়ার স্কোর ০.১৬২৭ পাওয়া গেছে। এই ফল প্রদর্শনীর মডেলের নির্ভুলতা যাচাই করে না।'
+                : 'Internal Phase 05/06 audits identified that an older 87.66% Pima accuracy figure resulted from label-conditioned insulin imputation before train/test splitting. A separate logistic model reported out-of-fold AP 0.7166 and Brier score 0.1627. Those results do not validate the demonstration artifact.'}
             </p>
           </ClinicalCard>
         </div>

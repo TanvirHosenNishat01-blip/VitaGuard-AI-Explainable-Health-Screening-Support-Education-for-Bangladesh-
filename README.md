@@ -1,165 +1,127 @@
 # 🩺 TriNexus | VitaGuard AI
 
-**Explainable Screening-Support & Health-Education Workspace (Bengali & English)**
+**Explainable Screening-Support & Health-Education Research Workspace (Bengali & English)**  
+**Release Identifier:** `v1.0.0-research-demo` · **Stage:** Local Research Demonstration & Supervised Competition Presentation
 
-VitaGuard AI is a local screening-support and health-education application built for transparent risk exploration, explainable machine learning review, and bounded patient–doctor–administrator workflows. It keeps **four screening pathways strictly separate**. A result is **not a diagnosis**, **not a prescription**, and **not a substitute for a qualified clinician**.
+VitaGuard AI is a bilingual (Bengali and English) screening-support, health-education, and responsible machine learning research workspace built for transparent risk exploration, explainable AI auditing, and role-bounded patient–doctor–administrator coordination. It keeps **four screening and research pathways scientifically separate**. Every output is **for screening support or research demonstration only**—it is **not a medical diagnosis**, **not a prescription**, and **not a substitute for a qualified healthcare professional**.
 
 > [!IMPORTANT]
-> **Governance status: NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED.**
+> **Governance Status: `NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED`**
 >
-> This status is not an institutional approval. The project does not claim BMRC or DGHS approval, a hospital partnership, clinical validation, real-world deployment, or permission to recruit patients or blood donors.
+> This repository is an academic and competition research prototype. It does **not** claim Bangladesh Medical Research Council (BMRC) approval, Directorate General of Health Services (DGHS) approval, clinical validation, diagnostic certification, hospital partnerships, real-world clinical deployment readiness, or authorization to recruit patients or blood donors.
 
 ---
 
-## 🧭 Quick Navigation
+## 🧭 Table of Contents
 
-- [🚀 Quick Start & Local Execution](#-quick-start--local-execution)
-- [🧬 The Four Screening Pathways](#-the-four-screening-pathways)
-- [🔄 Interactive System Workflow](#-interactive-system-workflow)
-- [📊 Datasets & Provenance Inventory](#-datasets--provenance-inventory)
-- [💻 Frontend Architecture & Interactive Features](#-frontend-architecture--interactive-features)
-- [⚙️ Backend Architecture & API Reference](#️-backend-architecture--api-reference)
-- [📂 Project Structure](#-project-structure)
-- [🧪 Verification & Audit Records](#-verification--audit-records)
-- [👥 Contributors](#-contributors)
-- [⚠️ Clinical & Technical Limits](#️-clinical--technical-limits)
-
----
-
-## 🚀 Quick Start & Local Execution
-
-### Option 1: One-Click Local Launch (Windows)
-
-Double-click [`start-local.bat`](start-local.bat) from the root folder. It automatically:
-1. Creates `backend\venv` when needed and installs `backend\requirements.txt`.
-2. Creates a development `backend\.env` with a randomly generated JWT secret (and no Google client ID) if `backend\.env` is missing (it does not overwrite an existing `.env`).
-3. Installs frontend packages when `frontend\node_modules` is missing.
-4. Starts both the FastAPI backend (`http://127.0.0.1:8000`) and Vite frontend (`http://127.0.0.1:5173/`) and opens the browser.
-
-### Option 2: Manual Setup (Windows / macOS / Linux)
-
-<details open>
-<summary><b>1️⃣ Start the FastAPI Backend (Terminal 1)</b></summary>
-
-Use Python 3.14. Python 3.15 cannot install `numba` from `requirements.txt`. Git Bash on this computer may point `python` at 3.15, so create the environment with `py -3.14`.
-
-Create the virtual environment only when `backend/venv` does not exist yet, and only from the project root. If your prompt already ends in `backend`, do not run `python -m venv backend/venv`. That creates a second folder at `backend/backend/venv`.
-
-```bash
-py -3.14 -m venv backend/venv
-```
-
-**Windows, including Git Bash.** The executable is `Scripts/python.exe`, not `bin/python`. From the project root:
-
-```bash
-cd backend
-./venv/Scripts/python.exe -m pip install -r requirements.txt
-./venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-**macOS or Linux**, from the project root:
-
-```bash
-cd backend
-./venv/bin/python -m pip install -r requirements.txt
-./venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-The API command must run inside `backend`, because the Python package is `app`. Do not reuse a Windows virtual environment on macOS or Linux.
-</details>
-
-<details open>
-<summary><b>2️⃣ Start the React + Vite Frontend (Terminal 2)</b></summary>
-
-```bash
-cd frontend
-npm install
-npm run dev -- --host 127.0.0.1 --port 5173
-```
-
-The web app at `http://127.0.0.1:5173` calls the REST API at `http://127.0.0.1:8000`.
-</details>
-
-> [!NOTE]
-> **Administrator Sign-In:** Administrator sign-in also requires the current 6-digit authenticator code (TOTP) for that admin account. There is no default public admin password in this file.
+1. [Project Overview & Main Objectives](#-1-project-overview--main-objectives)
+2. [Current Research Demonstration Status & Governance Boundaries](#-2-current-research-demonstration-status--governance-boundaries)
+3. [Technology Stack & Complete Feature Inventory](#-3-technology-stack--complete-feature-inventory)
+4. [System Architecture & End-to-End Workflows](#-4-system-architecture--end-to-end-workflows)
+5. [The Four Independent Screening & Research Pathways](#-5-the-four-independent-screening--research-pathways)
+6. [Dataset Inventory & Provenance Reconciliation](#-6-dataset-inventory--provenance-reconciliation)
+7. [Machine Learning Methodology, Leakage Forensics & Offline Candidate Decisions](#-7-machine-learning-methodology-leakage-forensics--offline-candidate-decisions)
+8. [Frontend Architecture, Responsive Navigation & Bilingual Support](#-8-frontend-architecture-responsive-navigation--bilingual-support)
+9. [Role Workflows & Public Health Ecosystem Modules](#-9-role-workflows--public-health-ecosystem-modules)
+10. [Backend Architecture, API Reference & Security Controls](#-10-backend-architecture-api-reference--security-controls)
+11. [Performance Engineering (Backend SQL & Frontend Bundle Optimization)](#-11-performance-engineering-backend-sql--frontend-bundle-optimization)
+12. [Automated Verification, Reproducibility & Protected Artifact Integrity](#-12-automated-verification-reproducibility--protected-artifact-integrity)
+13. [Local Installation & Competition Demonstration Instructions](#-13-local-installation--competition-demonstration-instructions)
+14. [Project Directory Structure](#-14-project-directory-structure)
+15. [Contributors](#-15-contributors)
+16. [Known Limitations, Outstanding Human Reviews & Future Research Requirements](#-16-known-limitations-outstanding-human-reviews--future-research-requirements)
+17. [Supporting Engineering, Governance & Research Reports](#-17-supporting-engineering-governance--research-reports)
 
 ---
 
-## 🧬 The Four Screening Pathways
+## 🎯 1. Project Overview & Main Objectives
 
-These pathways are **not interchangeable** and are **not one accuracy leaderboard**. Each pathway has distinct inputs, cohort boundaries, and interpretation limits.
+Non-communicable diseases—particularly Type 2 Diabetes and Cardiovascular Disease—often go undetected until complications arise, especially in communities where routine venous laboratory panels are expensive or inaccessible. At the same time, many student and prototype health-AI systems conflate incompatible datasets, hide class-imbalance false positives behind accuracy numbers, or expose target-leaked historical models as personal diagnostic calculators.
 
-| Pathway | Route & Endpoint | What It Is | Important Limits & Evaluation Metrics |
-|---|---|---|---|
-| **1. Bangladesh DiaBD** | UI: `/bangladesh`<br>API: `POST /api/bangladesh/diabetes` | A local screening index (`0–100`) on cleaned DiaBD rows, with a local **TreeSHAP** explanation of the inputs used. **Glucose is not a model input.** | **Experimental screening support.** Clean data: **5,119 rows**, **324 positives** (about 6.3%). Locked-test (1,024 rows): **accuracy 69.04%**, **precision 11.59%**, **recall 58.46%**, **290 false positives**, **27 false negatives**. Cutoff **0.51**. Low precision means a positive screen needs follow-up. Training out-of-fold recall for ages 21–40 was about **32.08%**. That age finding is not a locked-test subgroup result. |
-| **2. Pima Research Table** | UI: `/predict/diabetes`<br>API: `POST /api/predict/diabetes` | A separate historical eight-measurement diabetes research form. Consented patient and guest access is open. | **Historical Phoenix-area women, ages 21–81.** Not a Bangladesh model, not a model for men or children, and not a diagnosis. The older **87.66%** accuracy is **invalid** because insulin was filled using the label. Leakage-free logistic out-of-fold **PR-AUC is 0.7166** and the **Brier score is 0.1627**. Those are not independent clinical validation. |
-| **3. Cleveland Cardiovascular** | UI: `/predict/cardio`<br>API: `POST /api/predict/cardio` | A historical 13-feature cardiovascular research model, kept apart from the diabetes pathways. | **1984 catheterization cohort. 297 rows.** The locked test has **60 records**: **accuracy 91.67%**, with **32 true negatives**, **0 false positives**, **5 false negatives**, and **23 true positives**. Uses global logistic coefficients, not local SHAP. This is not general-population screening. |
-| **4. WHO South Asia Chart** | UI: `/bangladesh`<br>API: `POST /api/bangladesh/cvd` | A deterministic lookup of a published 10-year non-laboratory CVD risk chart for ages **40–74**. | **Not a newly trained model.** A consistency check matched **700 of 700** tested cells. Ages **39 and 75** do not resolve. Prior heart attack or stroke stops the lookup. Table consistency is not model accuracy. A chart estimate is not a diagnosis. |
+**Main Objectives of TriNexus | VitaGuard AI:**
+1. **Pathway Separation & Epistemic Honesty:** Separate non-laboratory Bangladesh diabetes triage (**DiaBD**) and published deterministic 10-year cardiovascular lookup tables (**WHO South Asia**) from historical laboratory/referral datasets (**Pima** and **Cleveland**), retiring personal inference (`HTTP 410`) on compromised or referral-bound historical models in favor of server-controlled synthetic teaching demonstrations.
+2. **Transparent Explainability & Error Disclosure:** Pair outputs with method-appropriate explanations (local **TreeSHAP** for DiaBD, global standardized coefficients for Cleveland, deterministic cell lookup for WHO) while prominently exposing false positives, missed cases, confidence intervals, and age-subgroup limitations.
+3. **Bilingual Health Education & Navigation:** Provide English and Bengali (`বাংলা`) health education, device measurement literacy (`/devices`), citation-backed knowledge articles (`/knowledge`), a keyboard-accessible concept graph (`/knowledge/graph`), a hospital directory with explicit field-verification flags (`/hospitals`), and a clearly labeled blood-request simulation (`/blood`).
+4. **Privacy-Bounded Clinical Coordination:** Enforce strict role-based access control (RBAC), TOTP two-factor authentication for administrators, explicit screening consent, right-to-erasure workflows, and a chart-access gate where doctors can inspect patient records only after a confirmed appointment or an authored clinical guideline.
+
+---
+
+## 🛡️ 2. Current Research Demonstration Status & Governance Boundaries
+
+| Readiness Dimension | Verified Status | Scope & Boundary |
+|---|---|---|
+| **Local Software Engineering** | **VERIFIED (`PASS`)** | Exercised across 63 automated backend/research tests, 2 live HTTP smoke checks, 76 public route-language pairs, 18 signed-in role-language views across 9 viewport widths (`320px–1920px`), and production Vite builds. |
+| **Research & Competition Demo** | **READY (`v1.0.0-research-demo`)** | Ready for local loopback demonstration using synthetic profiles and the isolated presentation fixture (`backend/presentation/vitaguard_presentation.db`). |
+| **Offline Candidate Models** | **RETAINED OFFLINE** | Three nested-CV spline candidates (`diabd_offline.joblib`, `pima_offline.joblib`, `cleveland_offline.joblib`) and harmonized 7-feature research artifacts remain strictly offline; none met promotion criteria. |
+| **Independent Clinical Validation** | **BLOCKED** | No approved external Bangladesh validation cohort with harmonized predictors and adjudicated clinical outcomes is available in the repository. |
+| **Clinical & Diagnostic Use** | **NOT VALIDATED / PROHIBITED** | Software tests do not establish clinical safety. The platform must never be used to diagnose disease, prescribe medication, or replace a clinician. |
+| **Institutional Authorization** | **`NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED`** | No BMRC/DGHS submission, hospital partnership, patient recruitment, or real donor recruitment is authorized. |
+| **External Cloud Deployment** | **NOT PERFORMED** | Prepared and verified for local loopback demonstration only. |
+
+---
+
+## 🧰 3. Technology Stack & Complete Feature Inventory
+
+### Technology Stack
+- **Frontend:** React `18.2`, Vite `5.4`, React Router `6.23`, Tailwind CSS `3.4`, Axios `1.6`, Lucide React icons, route-level `React.lazy` code splitting, custom bilingual `LanguageContext` (`262` matched English and Bengali keys in [`frontend/src/i18n.js`](frontend/src/i18n.js)).
+- **Backend:** Python `3.14`, FastAPI `0.141`, Uvicorn `0.53`, SQLAlchemy `2.0`, Pydantic `2.13`, SQLite (`backend/vitaguard.db` for local runtime; `backend/presentation/vitaguard_presentation.db` for isolated demos).
+- **Security & Auth:** `PyJWT 2.10` (`HS256` with `iss`/`aud` claims), `bcrypt 4.3`, `pyotp 2.9` (RFC 6238 TOTP 2FA for administrators), strict startup signing-key validation ([`backend/app/security_config.py`](backend/app/security_config.py)), fail-closed production CORS allowlist, and HTTP security headers middleware.
+- **Machine Learning & Explainability:** `scikit-learn 1.9.1`, `xgboost 3.4.1`, `shap 0.52.0` (`TreeExplainer`), `scipy 1.18.1`, `numpy 2.5.3`, `pandas 3.0.5`, `joblib 1.6.0`.
 
 <details>
-<summary>🔍 <b>Click to expand: Pathway Inputs, Feature Engineering & Explainability Details</b></summary>
+<summary>📋 <b>Click to expand: Complete Feature Inventory Across the Platform</b></summary>
 
-### 1. Bangladesh DiaBD Non-Invasive Pathway
-- **User Inputs (6 non-invasive fields):** Age (`21–80`), Sex (`0` Female / `1` Male), BMI (or Height & Weight), Systolic BP (`mm Hg`), Diastolic BP (`mm Hg`), First-Degree Family Diabetes History (`0` / `1`).
-- **Derived Features (2 computed server-side):**
-  - `pulse_pressure` = `Systolic BP - Diastolic BP`
-  - `high_bp` = `1` if (`Systolic BP >= 140` or `Diastolic BP >= 90`) else `0`
-- **Explainability:** Runs local `shap.TreeExplainer` per request ([`backend/app/services/bd_diabetes_service.py`](backend/app/services/bd_diabetes_service.py)) to compute signed directional feature contributions. Feature attribution reflects model behavior, not biological causation.
-- **Calibration Status:** `uncalibrated_high_sensitivity_screening` (`screening_score_index` on a `0–100` scale).
-
-### 2. Pima Historical Research Pathway
-- **User Inputs (8 clinical/lab fields):** Pregnancies, Glucose, Blood Pressure, Skin Thickness, Insulin, BMI, Diabetes Pedigree Function, Age (`21–81`), plus mandatory `screening_consent: true`.
-- **Preprocessing:** Replaces physiologically impossible zeros in Glucose, Blood Pressure, Skin Thickness, Insulin, and BMI via median imputation (`imputer.pkl`) followed by `StandardScaler` (`scaler.pkl`).
-- **Access Rule:** Open to guests and signed-in patients when `screening_consent` is `true` (missing consent returns `HTTP 400`).
-
-### 3. Cleveland Cardiovascular Research Pathway
-- **User Inputs (13 referral/catheterization features):** Age, Sex, Chest Pain Type (`cp`), Resting BP (`trestbps`), Serum Cholesterol (`chol`), Fasting Blood Sugar (`fbs`), Resting ECG (`restecg`), Max Exercise Heart Rate (`thalach`), Exercise-Induced Angina (`exang`), ST Depression (`oldpeak`), ST Slope (`slope`), Fluoroscopy Major Vessels (`ca`), Thallium Scintigraphy (`thal`), plus mandatory `screening_consent: true`.
-- **Explainability:** Standardized feature weights from global Logistic Regression coefficients (`cardio_model.joblib`, `cardio_scaler.joblib`).
-
-### 4. WHO South Asia Non-Laboratory CVD Lookup
-- **User Inputs:** Age (`40–74`), Sex, Smoking Status, Systolic BP, BMI, and Prior Heart Attack/Stroke screen (`prior_heart_attack_or_stroke: false`).
-- **Safety Gate:** Immediately stops calculation if `prior_heart_attack_or_stroke` is `true` or age is outside `40–74` to avoid false reassurance.
+1. **Pathway Selector & Comparative Matrix (`/assessment`):** Side-by-side comparison of inputs, cohort origins, outputs, explainability methods, and clinical limitations across all 4 pathways with section jump-links.
+2. **Bangladesh Non-Invasive Screening (`/bangladesh`):**
+   - **DiaBD Non-Lab Diabetes Triage:** 6 user inputs + 2 derived blood-pressure features, cutoff `0.51` (`51%`), uncalibrated `0–100` screening index, local TreeSHAP contributions, explicit false-positive warnings, and synthetic demo presets.
+   - **WHO South Asia 10-Year CVD Risk Chart (`/bangladesh#who-chart`):** Deterministic published non-laboratory lookup for ages `40–74`, hard safety exclusion when `prior_cvd == 1` (previous heart attack or stroke), and synthetic demo presets.
+3. **Pima Historical Research Demonstration (`/predict/diabetes`):** Server-controlled synthetic profiles (`example_a`, `example_b`) demonstrating the historical model while disclosing target-conditioned insulin imputation leakage (`87.66%` invalid) and refusing personal measurements (`HTTP 410`).
+4. **Cleveland Historical Heart Research Demonstration (`/predict/cardio`):** Server-controlled synthetic profiles (`example_a`, `example_b`) with 13 ordered cardiac features, global logistic regression coefficients, and referral-cohort bias disclosures (`HTTP 410` on legacy personal endpoint).
+5. **Model Evaluation & Error Forensics Center (`/evaluation`):** Reader-lens filter (`All`, `Patient`, `Clinician`, `Auditor`), 95% Wilson confidence intervals, expandable confusion matrices, accuracy-paradox explanation (`69.04%` vs `93.7%` "always-no" baseline), `<DiaBDAgeEvidence>` young-adult subgroup callout (`13/53` vs `26/53`), Pima leakage quarantine card, Pabna unit-mismatch refusal card, and live SHA-256 artifact table.
+6. **Explainability & SHA-256 Lineage Center (`/explain`):** Contrasts local TreeSHAP vs global coefficients vs chart lookup vs synthetic teaching scores, with expandable `<EvidenceDetails>` exposing engine type, file paths, and SHA-256 digests.
+7. **Fairness & Suppressed Metrics Dashboard (`/fairness`):** Documents why demographic parity and equalized odds claims are ethically suppressed without approved ground-truth subgroup tables, alongside historical DiaBD subgroup evidence.
+8. **Health Education, Devices & Awareness (`/awareness`, `/devices`, `/notices`):** Educational guides, Bangladesh health-device catalog (`HealthDevices.jsx`) with interactive blood-glucose (`mmol/L` $\leftrightarrow$ `mg/dL`) and blood-pressure helpers, and doctor-authored health notices with retry-capable loading states.
+9. **Knowledge Hub & Interactive Concept Graph (`/knowledge`, `/knowledge/articles/:articleId`, `/knowledge/graph`):** Bilingual educational articles, lexical project-note search with source citations, and a keyboard-navigable governance/clinical concept graph.
+10. **Bangladesh Hospital Directory (`/hospitals`, `/hospitals/:hospitalId`):** Multi-branch private hospital directory with district/specialty filters, race-condition-safe filter updates, and explicit badges where phone/address fields are unverified.
+11. **Labeled Blood Network Simulation (`/blood`):** Synthetic donor directory (`STATIC_DONORS`), simulated blood-request workflow, 48-hour duplicate detection, and private donor preference toggle (never added to public synthetic listings).
+12. **Patient, Doctor & TOTP-Admin Workspaces (`/dashboard`, `/doctors`, `/messages`, `/doctor/dashboard`, `/admin/dashboard`):** Read-only historical archive isolation (`ArchivedPima.jsx`), general appointments without prior screening (`kind="general"`), doctor blocked-time scheduling, bounded patient–doctor messaging, right-to-erasure deletion requests, TOTP-gated admin verification, and AI governance registry inspection.
+13. **Competition Briefing & Pitch Portal (`/presentation`, `/architecture`, `/security`, `/data`, `/governance`, `/audit`, `/pitchdeck`, `/app`, `/demo-user`, `/demo-doctor`, `/demo-admin`):** Public read-only briefing slides and architectural summaries.
 
 </details>
 
-> [!WARNING]
-> **Provenance & Latest Research Conclusion:**
-> - Dataset sampling frame and site-level provenance for DiaBD have not been independently verified from the available source documentation. The CSV has no site column.
-> - Latest research conclusion: no reliable production improvement was established. Current data limitations remain, and additional representative, appropriately approved data is required. Production model files were not replaced.
-
 ---
 
-## 🔄 Interactive System Workflow
+## 🔄 4. System Architecture & End-to-End Workflows
 
 ### 1. Multi-Tier Architecture Topology
 
 ```mermaid
 flowchart LR
-    subgraph Client["💻 Frontend Tier (React 18 + Vite 5)"]
-        UI_Public["Public Pages & Briefing Views"]
-        UI_Screen["4 Separated Screening Forms"]
-        UI_Roles["Role Dashboards (Patient / Doctor / Admin)"]
-        UI_Edu["Knowledge Hub, Graph, Explain & Fairness"]
+    subgraph Client["💻 Frontend Tier (React 18 + Vite 5 · Lazy Route Chunks)"]
+        UI_Public["Public Pages, Education & Briefing Views"]
+        UI_Screen["Active DiaBD & WHO Tools + Synthetic Pima/Cleveland Demos"]
+        UI_Roles["Role Workspaces (Patient / Doctor / Admin)"]
+        UI_Audit["Evaluation, Explainability & Fairness Centers"]
     end
 
     subgraph Gateway["🛡️ API & Security Tier (FastAPI)"]
-        SecHeaders["Security Headers & CORS Middleware"]
+        SecHeaders["SecurityHeadersMiddleware & Fail-Closed CORS"]
         AuthGuard["JWT (HS256) + Bcrypt + Admin TOTP 2FA"]
-        ConsentGate["Consent & Biological Range Validators"]
+        ConsentGate["Consent, Biological Bounds & Synthetic Profile Gates"]
         CareAccess["Doctor Chart Access Gate (care_access.py)"]
     end
 
-    subgraph Engine["🧠 Inference & Knowledge Tier"]
-        DiaBD["DiaBD Classifier + Local TreeSHAP"]
-        Pima["Pima Historical Pipeline (XGBoost)"]
-        Cardio["Cleveland Logistic Model + Scaler"]
-        WHOChart["WHO South Asia Deterministic Matrix"]
+    subgraph Engine["🧠 Inference, Lookup & Knowledge Tier"]
+        DiaBD["DiaBD Classifier (0.51) + Local TreeSHAP"]
+        WHOChart["WHO South Asia Deterministic Matrix (Ages 40–74)"]
+        PimaDemo["Pima Synthetic Demo Service (example_a / example_b)"]
+        CardioDemo["Cleveland Synthetic Demo Service (13 Ordered Features)"]
         LexicalKB["Lexical Knowledge Search & Concept Graph"]
     end
 
-    subgraph Storage["🗄️ Persistence Tier"]
-        SQLite[("SQLite (backend/vitaguard.db)")]
-        Artifacts["Locked ML Artifacts (.joblib / .pkl)"]
+    subgraph Storage["🗄️ Persistence & Artifact Tier"]
+        SQLite[("SQLite (vitaguard.db / vitaguard_presentation.db)")]
+        Artifacts["Hash-Locked ML Artifacts & Registry (440 Protected Files)"]
     end
 
     Client -->|REST JSON / Bearer JWT| Gateway
@@ -168,7 +130,7 @@ flowchart LR
     Engine -.->|Read-Only Load| Artifacts
 ```
 
-### 2. End-to-End Screening & Clinical Review Sequence
+### 2. End-to-End Screening, Synthetic Demo & Clinical Coordination Sequence
 
 ```mermaid
 sequenceDiagram
@@ -176,263 +138,300 @@ sequenceDiagram
     actor User as Visitor / Patient
     participant UI as React Frontend
     participant API as FastAPI Router
-    participant ML as Pathway Service / TreeSHAP
-    participant DB as SQLite (vitaguard.db)
-    actor Doc as Verified Doctor
+    participant ML as Pathway / Demo Service
+    participant DB as SQLite Database
+    actor Doc as Approved Doctor
 
-    User->>UI: Selects pathway on /assessment & enters biometrics
-    User->>UI: Checks mandatory Screening Consent
-    UI->>API: POST screening payload + screening_consent=true
-    API->>API: Validate consent & biological bounds
-    alt Missing consent or out-of-range input
-        API-->>UI: HTTP 400 Bad Request (Validation explanation)
-    else Valid request
-        API->>ML: Run isolated pathway (DiaBD / WHO / Pima / Cleveland)
-        ML-->>API: Score index / category + attribution + disclaimer_code
-        API-->>UI: HTTP 200 OK (Estimate stays on screen for DiaBD/WHO)
+    User->>UI: Opens /assessment & selects pathway
+    alt Active Community Screening (/bangladesh: DiaBD or WHO Chart)
+        User->>UI: Enters non-lab measurements + checks explicit consent
+        UI->>API: POST /api/bangladesh/diabetes or /api/bangladesh/cvd
+        API->>ML: Validate bounds/eligibility (WHO refuses prior_cvd=1 or age outside 40-74)
+        ML-->>API: Screening index (DiaBD + TreeSHAP) or 10-yr WHO chart band
+        API->>DB: Log measurement-free consent row in screening_consents
+        API-->>UI: HTTP 200 OK (Screen-only estimate; no clinical record saved)
+    else Historical Synthetic Demos (/predict/diabetes or /predict/cardio)
+        User->>UI: Selects server-controlled profile (example_a or example_b)
+        UI->>API: POST /api/research/pima/demo or /api/research/cleveland/demo
+        Note over API: Legacy POST /api/predict, /predict/diabetes, /predict/cardio return HTTP 410
+        API->>ML: Score immutable server-side synthetic fixture
+        ML-->>UI: HTTP 200 OK (research_only=true, saved=false, zero DB writes)
     end
 
-    opt Signed-In Patient Coordination
-        User->>API: Saves record / books appointment with Doctor
-        API->>DB: Store Appointment (status = pending)
+    opt Signed-In Patient General Appointment & Doctor Coordination
+        User->>API: GET /api/appointments/slots (5 SQL queries) & POST /api/appointments (kind="general")
+        API->>DB: Enforce doctor/patient overlap & blocked-time checks (HTTP 409 on conflict)
         Note over Doc,DB: Pending appointment does NOT grant chart access
-        Doc->>API: POST /api/appointments/{id}/decide (status = confirmed)
-        API->>DB: Update status = confirmed & write AuditLog
-        Doc->>API: View patient chart & issue ClinicalGuideline
-        API-->>Doc: Chart payload (Patient email is omitted)
+        Doc->>API: POST /api/doctor/appointments/{id}/confirm
+        API->>DB: Set status="confirmed" & record AuditLog
+        Doc->>API: View authorized patient archive (email omitted; legacy scores read-only)
     end
 ```
 
-### 3. Role-Based User Workflows
+---
+
+## 🧬 5. The Four Independent Screening & Research Pathways
+
+The four pathways are **scientifically distinct** and **must never be compared on a single accuracy leaderboard**.
+
+| Pathway | UI Route & Active API | Operational Mode | Cohort, Audited Metrics & Mandatory Boundaries |
+|---|---|---|---|
+| **1. Bangladesh DiaBD** | UI: `/bangladesh`<br>API: `POST /api/bangladesh/diabetes` | **Experimental Screening-Support Index (`0–100`)** with local **TreeSHAP** | **5,119 cleaned rows (`324` positives, ~6.33%).** Glucose is excluded from inputs. Locked test (`1,024` rows) at cutoff **`0.51`**: **accuracy `69.04%`**, **precision `11.59%`**, **recall `58.46%`**, **`38` TP**, **`290` FP**, **`27` FN**, **`669` TN**, **ROC-AUC `0.7038`**. Active model training OOF recall in ages `21–40` is **`32.08%`**. Screen-only output; not a calibrated probability or diagnosis. |
+| **2. Pima Diabetes** | UI: `/predict/diabetes`<br>API: `POST /api/research/pima/demo`<br>*(Legacy `/api/predict` & `/api/predict/diabetes` $\rightarrow$ **HTTP 410**)* | **Historical Compromised Model — Synthetic Demo Only** (`example_a`, `example_b`) | **768 Phoenix-area women, ages 21–81 (`268` positives).** The legacy **`87.66%` accuracy claim is invalid** due to outcome-conditioned missing insulin imputation. Separate leakage-free canonical logistic 5-fold OOF (`614` train rows): **PR-AUC `0.7166`**, **Brier `0.1627`**. Arbitrary personal inputs are rejected (`HTTP 422`/`410`); results are never saved. |
+| **3. Cleveland Cardiovascular** | UI: `/predict/cardio`<br>API: `POST /api/research/cleveland/demo`<br>*(Legacy `/api/predict/cardio` $\rightarrow$ **HTTP 410**)* | **Historical Referral Cohort Model — Synthetic Demo Only** (`example_a`, `example_b`) | **1984 Cleveland catheterization referral cohort (`297` rows: `237` train / `60` locked test).** Locked test: **`55/60` (`91.67%` accuracy)**, **`23` TP**, **`0` FP**, **`5` FN**, **`32` TN**, **recall `82.14%`**, **ROC-AUC `0.9542`**. Uses 13 ordered clinical/fluoroscopy features and global absolute logistic coefficients (not local SHAP). Restricted because a tertiary referral cohort is not community screening (no target leakage is claimed). |
+| **4. WHO South Asia CVD Chart** | UI: `/bangladesh#who-chart`<br>API: `POST /api/bangladesh/cvd` | **Deterministic Published 10-Year Risk Chart Lookup** | **Adults aged `40–74` without prior heart attack or stroke.** Deterministic lookup across **`700 / 700` verified chart cells** (`<5%`, `5–<10%`, `10–<20%`, `20–<30%`, `>=30%`). Refuses ages `<40` or `>74` and immediately stops if `prior_cvd == 1`. Lookup consistency verifies code fidelity, not clinical outcome validation. |
 
 <details>
-<summary>👤 <b>Visitor / Guest Workflow</b></summary>
+<summary>🔍 <b>Click to expand: Feature Engineering, Explainability & Archive Isolation Rules</b></summary>
 
-1. Open `/assessment` to compare the four pathways and review their cohort limitations.
-2. Run a non-invasive check on `/bangladesh` (DiaBD or WHO South Asia chart) or a consented historical form (`/predict/diabetes`, `/predict/cardio`).
-3. Explore `/evaluation`, `/explain`, `/fairness`, `/knowledge`, `/knowledge/graph`, `/awareness`, `/hospitals`, `/notices`, and the labeled simulation on `/blood`.
-4. Inspect public briefing views (`/presentation`, `/architecture`, `/security`, `/data`, `/governance`, `/audit`, `/pitchdeck`, `/app`, `/demo-user`, `/demo-doctor`, `/demo-admin`) without logging in.
-</details>
+- **DiaBD Feature Engineering ([`backend/app/services/bd_diabetes_service.py`](backend/app/services/bd_diabetes_service.py)):** Accepts 6 observed non-laboratory inputs (`age` `21–80`, `sex`, `bmi`, `systolic_bp`, `diastolic_bp`, `family_diabetes`) and derives `pulse_pressure = systolic_bp - diastolic_bp` and `high_bp = 1 if (systolic_bp >= 140 or diastolic_bp >= 90) else 0`. Runs `shap.TreeExplainer` per request to return signed feature attributions relative to the model index.
+- **Pima & Cleveland Synthetic Fixture Isolation ([`backend/app/routes/prediction.py`](backend/app/routes/prediction.py)):** `POST /api/research/pima/demo` and `POST /api/research/cleveland/demo` accept strictly `{"profile_id": "example_a"}` or `{"profile_id": "example_b"}` (`additionalProperties: false`). Extra body keys, personal measurements, or query parameters return `HTTP 422` (`PIMA_INVALID_PROFILE` / `CLEVELAND_INVALID_PROFILE`) without echoing submitted health numbers.
+- **Historical Archive Handling ([`backend/app/services/pima_archive.py`](backend/app/services/pima_archive.py), [`frontend/src/components/ArchivedPima.jsx`](frontend/src/components/ArchivedPima.jsx)):** Pre-existing stored Pima and Cleveland rows remain viewable by their owner and authorized doctors with explicit provenance warnings (distinguishing Pima target leakage from Cleveland referral-cohort bias), are excluded from current risk summaries, and cannot trigger new score-linked appointments, reviews, or clinical guidelines.
 
-<details>
-<summary>🧑‍⚕️ <b>Signed-In Patient Workflow</b></summary>
-
-1. Register or sign in via `/register` or `/login` and open `/dashboard`.
-2. View saved screening records, doctor clinical guidelines, notifications, and privacy/consent logs.
-3. Browse approved doctors (`/doctors`), book 30-minute appointment slots, or message authorized doctors (`/messages`).
-4. Save a simulated donor preference on `/blood` (never added to the public synthetic list) or exercise data deletion rights (`DELETE /api/patient/my-data`).
-</details>
-
-<details>
-<summary>🩺 <b>Doctor Workflow (Admin-Reviewed Account)</b></summary>
-
-1. Register with BMDC number and specialty; wait for administrator review before clinical routes are unlocked.
-2. Manage incoming appointment requests (`confirmed` / `rejected` / `completed`) and review requests on `/doctor/dashboard`.
-3. **Strict Chart Access Rule:** A doctor can see a patient's record **only after a confirmed appointment or that doctor's own clinical guideline**. A pending appointment does not grant access. Patient email is not shown to doctors.
-4. Author clinical guidelines and publish educational health notices (`/notices`).
-</details>
-
-<details>
-<summary>🔐 <b>Administrator Workflow (Mandatory TOTP 2FA)</b></summary>
-
-1. Sign in via `/login` using password + 6-digit TOTP authenticator code (`POST /api/auth/admin-login`).
-2. Review pending doctor registrations (`approved` / `rejected`), manage user account statuses, and moderate blood network simulation rows or health notices on `/admin/dashboard`.
-3. Inspect audit logs, privacy requests, and the read-only AI model & dataset governance registry.
 </details>
 
 ---
 
-## 📊 Datasets & Provenance Inventory
+## 📊 6. Dataset Inventory & Provenance Reconciliation
 
-All datasets in the repository are documented with explicit provenance caveats, SHA-256 integrity hashes, and usage boundaries. **Zero independent external validation cohorts for DiaBD or Cleveland currently exist within the repository.**
+Every dataset in the repository is governed by [`docs/governance/DATA_CARDS.md`](docs/governance/DATA_CARDS.md) and [`docs/governance/DATA_LINEAGE.md`](docs/governance/DATA_LINEAGE.md). External redistribution licenses are marked **`NOT VERIFIED`** pending formal legal/custodian review.
 
-| Dataset ID | File Path | Rows & Target | SHA-256 Hash | Current Role & Provenance Status |
+| Dataset ID | Relative Path | Rows & Outcome | SHA-256 Digest | Provenance & Usage Boundary |
 |---|---|---|---|---|
-| **DS-06: DiaBD Bangladesh** | [`ML_Research/Phase06B/DiaBD/diabd_raw.csv`](ML_Research/Phase06B/DiaBD/diabd_raw.csv) | 5,288 raw / **5,119 cleaned**<br>Target: `diabetic` (`324` Yes, `4,795` No; ~6.33%) | `d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a` | Used for `bd_diabetes.joblib` (4,095 train / 1,024 locked test). **Sampling frame & site-level provenance unverified.** License: `NOT VERIFIED`. |
-| **DS-01: Historical Pima Raw** | [`dataset/raw/diabetes.csv`](dataset/raw/diabetes.csv) | 768 rows (8 features)<br>Target: `Outcome` (`268` pos, `500` neg) | `e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697` | Historical Phoenix-area female cohort (ages 21–81). Tied to the older target-leaked insulin imputation pipeline (87.66% figure invalid). License: `NOT VERIFIED`. |
-| **DS-04: Canonical Pima Raw** | [`ML_Research/Phase06B/Pima/pima_canonical_raw.csv`](ML_Research/Phase06B/Pima/pima_canonical_raw.csv) | 768 rows (8 features)<br>Target: `Outcome` (`268` pos, `500` neg) | `698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72` | Used in Phase 06B for leakage-free 5-fold OOF benchmark (Logistic C=0.3: PR-AUC `0.7166`, Brier `0.1627` on 614 train rows). |
-| **DS-05: Cleveland Heart** | [`dataset/raw/heart_cleveland_upload.csv`](dataset/raw/heart_cleveland_upload.csv) | 297 rows (13 features)<br>Target: `condition` (`137` pos, `160` neg) | `386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f` | 1984 Cleveland Clinic catheterization cohort (237 train / 60 locked test). Not general-population screening. License: `NOT VERIFIED`. |
-| **WHO South Asia Chart** | [`backend/app/services/bd_cvd_chart.py`](backend/app/services/bd_cvd_chart.py) | 700 tested lookup cells<br>(Ages 40–74) | Code lookup module | Deterministic lookup table of published WHO South Asia non-lab chart cells. Redistribution: `NOT VERIFIED`. |
-| **DS-09: Pabna Metadata** | [`ML_Model/evaluation/pabna_external.json`](ML_Model/evaluation/pabna_external.json) | Metadata record only (465 reported rows) | `313669b64d7f0a63824c01bb4d54b7c95e32feec8a5477f8cfa8d276a6b5cd84` | **Underlying CSV absent from disk.** Marked `UNSCORED / NOT EVALUABLE` due to measurement incompatibilities with Pima. |
+| **DS-06: DiaBD** | [`ML_Research/Phase06B/DiaBD/diabd_raw.csv`](ML_Research/Phase06B/DiaBD/diabd_raw.csv) | `5,288` raw / **`5,119` clean**<br>`324` pos (`6.33%`) | `d9f868c9ce8eefe545294156ed1626f60fdb33f507f9ca021fd34fa4b575741a` | Active DiaBD model (`4,095` train / `1,024` locked test) + offline development-fold experiments (`4,094` deduplicated dev rows). **Site-level provenance & sampling frame unverified** (CSV has no site/union/date column). License: `NOT VERIFIED`. |
+| **DS-01: Legacy Pima** | [`dataset/raw/diabetes.csv`](dataset/raw/diabetes.csv) | `768` rows (`8` features)<br>`268` pos (`34.90%`) | `e25ebf48cce3c03cacbbdd007e356ad0a2f7818747cf471f79371f9753869697` | Historical Phoenix-area female cohort (ages 21–81). Linked to legacy target-conditioned insulin imputation (`dataset/processed/train.csv` & `test.csv`). Restricted to synthetic demo. License: `NOT VERIFIED`. |
+| **DS-04: Canonical Pima** | [`ML_Research/Phase06B/Pima/pima_canonical_raw.csv`](ML_Research/Phase06B/Pima/pima_canonical_raw.csv) | `768` rows (`8` features)<br>`268` pos (`34.90%`) | `698c203a14aa31941d2251175330c9199f3ccdb31597abbba2a3e35416257a72` | Used strictly for offline leakage-free 5-fold OOF research (`614` development rows). License: `NOT VERIFIED`. |
+| **DS-05: Cleveland** | [`dataset/raw/heart_cleveland_upload.csv`](dataset/raw/heart_cleveland_upload.csv) | `297` rows (`13` features)<br>`137` pos (`46.13%`) | `386015be85bcc9112cbac782dafd145aeef7abd4f8b9f2ee65f6c4c56ed82d9f` | 1984 Cleveland Clinic catheterization referral cohort (`237` train / `60` locked test). Restricted to synthetic demo. License: `NOT VERIFIED`. |
+| **WHO South Asia Chart** | [`backend/app/services/bd_cvd_chart.py`](backend/app/services/bd_cvd_chart.py) | `700` reference cells<br>(Ages `40–74`) | `6571630535f80c508acfc7172981a5784db1e281a50738cc3b28d4563cfd5d7b` | Published deterministic 10-year non-laboratory CVD chart lookup. Redistribution: `NOT VERIFIED`. |
+| **DS-09: Pabna Metadata** | [`ML_Model/evaluation/pabna_external.json`](ML_Model/evaluation/pabna_external.json) | Metadata only (`465` women) | `313669b64d7f0a63824c01bb4d54b7c95e32feec8a5477f8cfa8d276a6b5cd84` | Underlying CSV absent; intentionally **unscored** due to incompatible glucose/skinfold units. |
+
+---
+
+## 🔬 7. Machine Learning Methodology, Leakage Forensics & Offline Candidate Decisions
+
+<details open>
+<summary><b>1️⃣ Data Preprocessing & Target Leakage Forensics</b></summary>
+
+- **Confirmed Historical Pima Leakage ([`ML_Research/ML_Engineering_Optimization/DATA_LEAKAGE_AUDIT.md`](ML_Research/ML_Engineering_Optimization/DATA_LEAKAGE_AUDIT.md), [`ML_Research/Advanced_Validation_Reliability/ACTIVE_MODEL_SAFETY_AUDIT.md`](ML_Research/Advanced_Validation_Reliability/ACTIVE_MODEL_SAFETY_AUDIT.md)):**
+  - In the historical Pima pipeline (`ML_Model/train.py`), physiological zeros in `Insulin`, `SkinThickness`, `Glucose`, `BloodPressure`, and `BMI` were replaced using **outcome-conditioned (label-grouped) medians** (`169.5` vs `102.5` for insulin by diabetes outcome) before train/test splitting.
+  - Because the target outcome label is unknown for a new patient at inference time, that imputation leaked target information into tree splits and inflated apparent test accuracy to **`87.66%`**. That figure is **invalid** and quarantined across the UI, API, and documentation.
+- **DiaBD Feature Governance & Train/Test Partition Hygiene:**
+  - Point-of-care `glucose` and pre-existing clinical diagnosis flags (`hypertensive`, `family_hypertension`, `cardiovascular_disease`, `stroke`, `pulse_rate`) are excluded from the non-laboratory DiaBD screening pathway so the model operates strictly on 6 non-invasive community inputs plus 2 derived blood-pressure indicators.
+  - In offline development-fold optimization ([`ML_Research/ML_Engineering_Optimization/`](ML_Research/ML_Engineering_Optimization/)), 1 development row in DiaBD (`4,095` $\rightarrow$ `4,094` eligible rows) that duplicated a reserved holdout predictor vector was excluded to prevent cross-partition overlap.
+
+</details>
 
 <details>
-<summary>📌 <b>Click to expand: Detailed Note on DiaBD Provenance & Reconciliation</b></summary>
+<summary><b>2️⃣ Nested Cross-Validation, Hyperparameter Optimization, Calibration & Candidate Rejection</b></summary>
 
-Two descriptions exist in repository materials:
-1. [`ML_Model/evaluation/bd_diabetes_metrics.json`](ML_Model/evaluation/bd_diabetes_metrics.json) cites Mendeley DOI `10.17632/m8cgwxs9s6` and repeats the published data-article description: *"63 Bangladesh unions, women and men, ages 21 to 80. Not a national sample and not WHO STEPS."*
-2. An older internal inventory ([`PHASE06C0_DATASET_INVENTORY.md`](PHASE06C0_DATASET_INVENTORY.md)) described an urban outpatient survey in a BIRDEM Dhaka and Mymensingh catchment, which does not appear in the data article above.
+In [`ML_Research/ML_Engineering_Optimization/`](ML_Research/ML_Engineering_Optimization/) and [`docs/VITAGUARD_ML_BACKEND_FINAL_REPORT.md`](docs/VITAGUARD_ML_BACKEND_FINAL_REPORT.md), three fold-local spline/logistic candidates (`diabd_offline.joblib`, `pima_offline.joblib`, `cleveland_offline.joblib`) were evaluated strictly on development folds (`5` outer stratified folds $\times$ `3` inner folds for regularization, class weighting, calibration inputs, and $F_2$ operating thresholds; historical 20% holdouts excluded):
 
-What the CSV file (`diabd_raw.csv`) actually shows:
-- Columns: `age, gender, pulse_rate, systolic_bp, diastolic_bp, glucose, height, weight, bmi, family_diabetes, hypertensive, family_hypertension, cardiovascular_disease, stroke, diabetic`.
-- There is **no site, union, district, hospital, or date column**.
-- Therefore, **dataset sampling frame and site-level provenance for DiaBD have not been independently verified from the available source documentation.**
+| Cohort | Eligible Dev Rows / Positives | Tuned Linear AP | Tuned Spline AP | 95% Paired Bootstrap CI ($\Delta\text{AP}$, `500` resamples) | Calibration / Brier Note | Promotion Decision |
+|---|---:|---:|---:|---|---|---|
+| **DiaBD** | `4,094 / 259` | `0.1386` | `0.1466` | `-0.0089` to `+0.0236` | Spline Brier `0.0568` vs Linear `0.0571` (`1,245` FP, `86` FN) | **RETAIN OFFLINE** (CI spans zero; no reliable improvement) |
+| **Canonical Pima** | `614 / 214` | `0.7063` | `0.7009` | `-0.0368` to `+0.0306` | Clean fold-local median imputation (5-fold logistic OOF AP `0.7166`, Brier `0.1627`) | **RETAIN OFFLINE** (No gain; restricted cohort) |
+| **Cleveland** | `237 / 109` | `0.8905` | `0.8776` | `-0.0288` to `+0.0028` | Referral-cohort logistic baseline preserved | **RETAIN OFFLINE** (Spline lower AP; referral bias) |
 
-See [`docs/governance/DATA_CARDS.md`](docs/governance/DATA_CARDS.md) and [`submission/final_readiness/DOCUMENTATION_CONSISTENCY_AUDIT.md`](submission/final_readiness/DOCUMENTATION_CONSISTENCY_AUDIT.md) for the full reconciliation record.
+- **Scientific Rule Enforced:** Uncertainty intervals containing zero (`[-0.0089, +0.0236]`) represent **absence of a statistically reliable difference**, never proof of statistical equivalence. None of the offline candidates were promoted to production serving ([`docs/governance/MODEL_REGISTRY.json`](docs/governance/MODEL_REGISTRY.json)).
+
+</details>
+
+<details>
+<summary><b>3️⃣ Fairness, Younger-Adult Subgroup Analysis (`DiaBD <= 40`) & Statistical Audit Records</b></summary>
+
+- **DiaBD Age Subgroup Root-Cause Investigation ([`ML_Research/Advanced_Validation_Reliability/DIABD_AGE_SUBGROUP_ROOT_CAUSE_REPORT.md`](ML_Research/Advanced_Validation_Reliability/DIABD_AGE_SUBGROUP_ROOT_CAUSE_REPORT.md)):**
+  - Across `4,094` development rows, adults aged $\le 40$ had `53 / 1,795` positives (`2.95%` prevalence) vs `206 / 2,299` (`8.96%` prevalence) in adults $> 40$.
+  - On development folds, the offline spline **with age** detected **`13 / 53` (`24.5%`, 95% Wilson CI `14.9%–37.6%`)** younger positives vs **`160 / 206` (`77.7%`)** older positives.
+  - **Age Ablation Trade-Off:** Removing `age` under the same nested procedure increased younger-adult detections from **`13 / 53` to `26 / 53`**, but overall false positives jumped by **`+276` (`1,245` $\rightarrow$ `1,521`)** and average precision dropped from **`0.1466` to `0.1326`**, failing the pre-registered follow-up rule.
+  - These `13/53` vs `26/53` numbers apply strictly to **offline development-fold spline experiments** and must not be confused with the active production model (`bd_diabetes.joblib`, where training OOF recall for ages `21–40` at cutoff `0.51` was `32.08%`, and external subgroup validity remains unestablished).
+- **Harmonized 7-Feature & Biostatistical Freeze Audit ([`ML_Research/Phase13_Final_Audit/`](ML_Research/Phase13_Final_Audit/), [`ML_Research/Phase14_Final_Statistical_Correction/`](ML_Research/Phase14_Final_Statistical_Correction/)):**
+  - Investigated WHO STEPS 2018 and BDHS 2022 codebook compatibility (`family_diabetes` absent in both national surveys), nested Platt calibration, folded-normal $L_1$ ECE bootstrap bias, repeated-CV fold overlap, and OOF vs in-sample score distributions. Status: **`FROZEN WITH LIMITATIONS`** (external microdata validation pending authorized data licensing).
+
 </details>
 
 ---
 
-## 💻 Frontend Architecture & Interactive Features
+## 💻 8. Frontend Architecture, Responsive Navigation & Bilingual Support
 
-Built with **React 18**, **Vite 5**, **React Router 6**, and **Tailwind CSS**, the interface is available in **Bengali and English** with `266` matched translation keys in [`frontend/src/i18n.js`](frontend/src/i18n.js).
-
-### 1. What a Visitor Can Open (Public Routes)
-
-| Page | Route | Component | What It Does |
-|---|---|---|---|
-| **Home** | `/` | [`Home.jsx`](frontend/src/pages/Home.jsx) | Overview of VitaGuard AI, governance banner, and pathway entry links. |
-| **Assessment** | `/assessment` | [`Assessment.jsx`](frontend/src/pages/Assessment.jsx) | Chooses one of the four pathways. Each card states what it offers and its limitations. |
-| **Bangladesh** | `/bangladesh` | [`BangladeshScreen.jsx`](frontend/src/pages/BangladeshScreen.jsx) | DiaBD screening and the WHO chart. An estimate stays on the screen until a person saves it in an account. |
-| **Pima Research Form** | `/predict/diabetes` | [`DiabetesPredict.jsx`](frontend/src/pages/DiabetesPredict.jsx) | The historical eight-measurement research form. Consent is required. |
-| **Cleveland Form** | `/predict/cardio` | [`CardioPredict.jsx`](frontend/src/pages/CardioPredict.jsx) | The historical cardiovascular research form. Consent is required. |
-| **Model Evaluation** | `/evaluation` | [`ModelEvaluation.jsx`](frontend/src/pages/ModelEvaluation.jsx) | Shows the locked-test and research-fold numbers above. Accuracy alone is not treated as proof. |
-| **Explainability Center** | `/explain` | [`ExplainCenter.jsx`](frontend/src/pages/ExplainCenter.jsx) | Explains how each pathway produces its output (local TreeSHAP vs global coefficients vs chart lookup). |
-| **Fairness & Limits** | `/fairness` | [`FairnessDashboard.jsx`](frontend/src/pages/FairnessDashboard.jsx) | Displays historical DiaBD evaluation limits and suppresses subgroup metrics where approved ground truth is absent. |
-| **Blood Network** | `/blood` | [`BloodNetwork.jsx`](frontend/src/pages/BloodNetwork.jsx) | A **labeled simulation**. It is not a blood bank and not a live donor network. A patient can save a simulated preference. That preference is not added to the public synthetic list. |
-| **Hospitals** | `/hospitals`, `/hospitals/:hospitalId` | [`Hospitals.jsx`](frontend/src/pages/Hospitals.jsx) | A directory. Address, phone, and specialty are marked where they have not been verified. |
-| **Knowledge & Awareness** | `/knowledge`, `/knowledge/articles/:articleId`, `/knowledge/graph`, `/awareness` | [`KnowledgeHub.jsx`](frontend/src/pages/KnowledgeHub.jsx), [`KnowledgeGraph.jsx`](frontend/src/pages/KnowledgeGraph.jsx), [`AwarenessSection.jsx`](frontend/src/components/AwarenessSection.jsx) | Educational notes, lexical project-note search, and a concept graph citing source paths. They do not diagnose or prescribe. |
-| **Health Notices** | `/notices` | [`HealthNotice.jsx`](frontend/src/pages/HealthNotice.jsx) | Notices from signed-in doctors. The public list can be empty. |
-| **Account** | `/login`, `/register` | [`Login.jsx`](frontend/src/pages/Login.jsx), [`Register.jsx`](frontend/src/pages/Register.jsx) | Email registration is open. Google sign-in works only for accounts added in that Google Cloud app. |
-| **Briefing & Demo Views** | `/presentation`, `/architecture`, `/security`, `/data`, `/governance`, `/audit`, `/pitchdeck`, `/app`, `/demo-user`, `/demo-doctor`, `/demo-admin` | [`Competition.jsx`](frontend/src/pages/Competition.jsx) | Public read-only briefing views that do not sign in or modify database state. |
-
-### 2. Role-Protected Workspaces
-
-| Workspace | Route | Allowed Roles | Capabilities |
-|---|---|---|---|
-| **Patient Dashboard** | `/dashboard` | `patient` | Saved screening history, doctor guidelines, appointment booking (`Appointments.jsx`), care journey (`PatientJourney.jsx`), notifications (`NotificationCenter.jsx`), and right-to-erasure data deletion. |
-| **Doctor Directory** | `/doctors` | `patient` | Lists administrator-approved doctors for booking appointments. |
-| **Care Messages** | `/messages` | `patient`, `doctor` | Bounded messaging between a patient and an authorized doctor. |
-| **Doctor Dashboard** | `/doctor/dashboard` | `doctor` | Incoming review requests, appointment confirmation/completion, clinical guideline authoring, and health notice publishing. |
-| **Admin Dashboard** | `/admin/dashboard` | `admin` | Doctor BMDC application review, user status moderation, audit log inspection, privacy request review, and AI/dataset governance registry. |
+- **Route-Level Code Splitting ([`frontend/src/App.jsx`](frontend/src/App.jsx)):** All 25 page/section components across the **38 route patterns** (`31` public content routes, `2` legacy redirects `/bangladesh-screen` and `/health-devices`, `5` role-protected routes, and `1` `*` fallback) are loaded on demand via `React.lazy` inside a single `<main id="main-content">` landmark with polite `role="status"` loading announcements.
+- **Responsive Device-Specific Navigation ([`frontend/src/components/Navbar.jsx`](frontend/src/components/Navbar.jsx)):**
+  - **Desktop ($\ge 1024\text{px}$):** Horizontal navigation header with role-scoped primary links and language/account controls.
+  - **Tablet & Mobile Drawer ($< 1024\text{px}$):** Scrollable slide-over navigation drawer with `Escape`-key dismissal, focus restoration to the trigger button, and mobile administrator access to AI Governance.
+  - **Mobile Quick Bar ($< 768\text{px}$):** Wrapped 5-item bottom quick-navigation bar preventing label clipping on narrow screens (`320px–414px`).
+  - **Verified Viewport Matrix:** Checked across **9 viewport widths (`320, 360, 390, 414, 768, 1024, 1280, 1440, 1920 px`)** across `76` public route-language pairs and `18` authenticated role-language views with zero document-level horizontal overflow ([`docs/FINAL_RELEASE_VERIFICATION.json`](docs/FINAL_RELEASE_VERIFICATION.json)).
+- **Bengali & English Localization ([`frontend/src/i18n.js`](frontend/src/i18n.js), [`frontend/src/context/LanguageContext.jsx`](frontend/src/context/LanguageContext.jsx)):**
+  - Contains **`262` matched English and `262` matched Bengali translation keys** (plus `13` matched keys in `frontend/src/locales/{en,bn}.json` and bilingual article/device catalogs), updating `document.documentElement.lang` (`en` / `bn`) dynamically.
+- **Progressive Disclosure & Accessibility Primitives:**
+  - [`EvidenceDetails.jsx`](frontend/src/components/ui/EvidenceDetails.jsx) (`<details><summary>` keyboard-accessible scientific disclosures), [`SectionLinks.jsx`](frontend/src/components/ui/SectionLinks.jsx) (in-page jump links), [`LoadFeedback.jsx`](frontend/src/components/ui/LoadFeedback.jsx) (distinguishing loading, empty, and retryable error states), [`AccessibleModal.jsx`](frontend/src/components/ui/AccessibleModal.jsx) (focus trap, `Tab` wrap, `Escape` close, trigger focus restoration), and [`ClinicalInput.jsx`](frontend/src/components/ui/ClinicalInput.jsx) / [`ClinicalSelect.jsx`](frontend/src/components/ui/ClinicalSelect.jsx) (`aria-describedby` linking labels, units, hints, and validation messages).
 
 ---
 
-## ⚙️ Backend Architecture & API Reference
+## 🏥 9. Role Workflows & Public Health Ecosystem Modules
 
-The backend is built with **FastAPI** ([`backend/app/main.py`](backend/app/main.py)), **SQLAlchemy 2.0**, and a local **SQLite** database (`backend/vitaguard.db`).
-
-### 1. Security, Privacy & Governance Controls
-
-- **Startup Secret Verification ([`security_config.py`](backend/app/security_config.py)):** Refuses to boot if `JWT_SECRET_KEY` is missing, shorter than 32 characters, or matches a known placeholder/leaked secret.
-- **JWT & Password Hardening ([`auth.py`](backend/app/auth.py)):** Passwords use `bcrypt` with strict complexity validation (12–128 chars, uppercase, lowercase, digit, special char, no username/email substring). Tokens use `HS256` with issuer `vitaguard-ai` and audience `vitaguard-api`.
-- **Admin TOTP 2FA:** Administrator login requires an enrolled authenticator (`pyotp`).
-- **Doctor Chart Access Gate ([`care_access.py`](backend/app/services/care_access.py)):** A doctor can see a patient's record only after a confirmed appointment or that doctor's own clinical guideline. A pending appointment does not grant access. Patient email is not shown to doctors.
-- **HTTP Security Headers Middleware:** Every API response sets:
-  - `X-Content-Type-Options: nosniff`
-  - `X-Frame-Options: DENY`
-  - `Referrer-Policy: no-referrer`
-  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
-  - `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`
-  - `Cache-Control: no-store`
-
-### 2. Backend Route Modules (`/api` Prefix)
-
-<details>
-<summary>📡 <b>Click to expand: Complete FastAPI Router & Service Map</b></summary>
-
-| Router Module | Key Endpoints | Primary Service / Responsibility |
+| Module / Workspace | Routes | Target Users & Capabilities |
 |---|---|---|
-| [`routes/auth.py`](backend/app/routes/auth.py) | `POST /api/auth/register`<br>`POST /api/auth/login`<br>`POST /api/auth/admin-login`<br>`POST /api/auth/google`<br>`GET /api/auth/me` | Account registration, patient/doctor login, TOTP-enforced admin login, Google OAuth verification. |
-| [`routes/bangladesh.py`](backend/app/routes/bangladesh.py) | `POST /api/bangladesh/diabetes`<br>`GET /api/bangladesh/diabetes/limits`<br>`POST /api/bangladesh/cvd` | Runs [`bd_diabetes_service.py`](backend/app/services/bd_diabetes_service.py) (DiaBD + local TreeSHAP) and [`bd_cvd_chart.py`](backend/app/services/bd_cvd_chart.py) (WHO South Asia lookup). DiaBD results are not auto-saved as prediction rows. |
-| [`routes/prediction.py`](backend/app/routes/prediction.py) | `POST /api/predict`<br>`POST /api/predict/diabetes`<br>`POST /api/predict/cardio`<br>`POST /api/reviews`<br>`GET /api/doctor/reviews` | Runs [`diabetes_service.py`](backend/app/services/diabetes_service.py) (Pima) and [`model_service.py`](backend/app/services/model_service.py) (Cleveland), plus patient-to-doctor review requests. |
-| [`routes/evaluation.py`](backend/app/routes/evaluation.py) | `GET /api/evaluation` | Serves locked-test and research-fold evaluation metrics, confusion matrices, and provenance notes. |
-| [`routes/dashboard.py`](backend/app/routes/dashboard.py) | `GET /api/patient/dashboard`<br>`DELETE /api/patient/my-data`<br>`GET /api/doctor/dashboard`<br>`POST /api/doctor/guidelines`<br>`GET /api/admin/dashboard`<br>`POST /api/admin/doctors/{id}/verify` | Role-gated dashboards, clinical guideline issuance, doctor approval, user moderation, and personal data deletion. |
-| [`routes/appointments.py`](backend/app/routes/appointments.py) | `GET /api/doctors`<br>`POST /api/appointments/book`<br>`GET /api/appointments/my`<br>`GET /api/appointments/doctor`<br>`POST /api/appointments/{id}/decide` | 30-minute slot booking, double-booking prevention (`doctor_slot` / `patient_slot` unique keys), and confirmation decisions. |
-| [`routes/blood.py`](backend/app/routes/blood.py) | `GET /api/blood/requests`<br>`POST /api/blood/requests`<br>`GET /api/blood/donors`<br>`POST /api/blood/my-status` | Labeled blood network simulation. Public donors stay synthetic; matches do not return phone or email. |
-| [`routes/notices.py`](backend/app/routes/notices.py) | `GET /api/notices`<br>`POST /api/notices`<br>`POST /api/notices/{id}/replies`<br>`POST /api/notices/{id}/report` | Doctor-authored educational notices, replies, and moderation reporting. |
-| [`routes/privacy.py`](backend/app/routes/privacy.py) | `GET /api/privacy/consents`<br>`POST /api/privacy/consents`<br>`DELETE /api/privacy/delete-my-data` | Consent recording (`ConsentRecord`) and privacy data erasure logging (`DataDeletionLog`). |
-| [`routes/platform.py`](backend/app/routes/platform.py) | `GET /api/knowledge/search`<br>`GET /api/knowledge/graph`<br>`GET /api/explain/pathways`<br>`GET /api/fairness/summary`<br>`GET /api/governance/registry` | Lexical knowledge search ([`knowledge.py`](backend/app/services/knowledge.py)), concept graph, explainability summaries, fairness metadata, and AI lineage registry ([`intelligence.py`](backend/app/services/intelligence.py)). |
-| [`routes/coordination.py`](backend/app/routes/coordination.py) | `GET /api/notifications`<br>`GET /api/messages`<br>`POST /api/messages` | In-app notifications ([`notify.py`](backend/app/services/notify.py)) and bounded patient–doctor messaging. |
-| [`routes/directory.py`](backend/app/routes/directory.py) | `GET /api/hospitals`<br>`GET /api/hospitals/{id}`<br>`GET /api/knowledge/articles` | Hospital directory ([`hospitals.py`](backend/app/services/hospitals.py)) with unverified-field flags and educational article catalog ([`knowledge_catalog.py`](backend/app/services/knowledge_catalog.py)). |
+| **Patient Workspace** | `/dashboard`, `/doctors`, `/messages` | View saved history (with read-only archive warnings on historical Pima/Cleveland rows and exclusion from current risk summaries), inspect clinical guidelines, book **general appointments (`kind="general"`, `record_id=0`)** without needing a screening score, message authorized doctors, withdraw consent, or request data deletion. |
+| **Doctor Workspace** | `/doctor/dashboard`, `/messages`, `/notices` | Requires administrator approval of registration/BMDC text. Confirm, decline, suggest reschedules, or complete appointments; block unavailable time slots; view patient records **strictly after a confirmed appointment or an authored clinical guideline** (patient email is never exposed); publish health notices. |
+| **Administrator Workspace** | `/admin/dashboard` (`9` tabs) | Mandatory password + **6-digit TOTP authenticator code**. Review pending doctor registrations, toggle user status, moderate notices and blood simulation rows, inspect coordination health (`bodies_exposed: false`), review privacy requests, audit logs, and inspect the AI Governance registry. |
+| **Healthcare Education & Devices** | `/awareness`, `/devices`, `/notices` | Multimedia awareness guides, practical reference ranges, Bangladesh home health-device catalog ([`HealthDevices.jsx`](frontend/src/pages/HealthDevices.jsx)) with glucose (`mmol/L` $\leftrightarrow$ `mg/dL`) and BP unit converters, and clinician-authored health notices. |
+| **Knowledge Hub & Concept Graph** | `/knowledge`, `/knowledge/articles/:articleId`, `/knowledge/graph` | 39 bilingual educational articles, lexical project-document search ([`knowledge.py`](backend/app/services/knowledge.py)), and an interactive concept graph with keyboard node selection citing repository source files. |
+| **Bangladesh Hospital Directory** | `/hospitals`, `/hospitals/:hospitalId` | 73-branch private hospital catalog ([`bd_private_hospitals.py`](backend/app/data/bd_private_hospitals.py)) with search/district filtering, clipboard contact copy, and explicit unverified-field notices. |
+| **Blood Network Simulation** | `/blood` | Explicitly labeled synthetic donor simulation (`16` static synthetic donors). Patients can submit simulated requests or save a private donor preference (never exposed on the public donor list; no phone/email returned in matches). |
 
-</details>
+---
 
-### 3. Protected ML Artifacts & Verified SHA-256 Hashes
+## ⚙️ 10. Backend Architecture, API Reference & Security Controls
 
-All nine serialized artifacts match [`ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json`](ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json).
+The backend ([`backend/app/main.py`](backend/app/main.py)) mounts 12 modular routers under `/api` and enforces defense-in-depth security controls:
+- **Fail-Closed Signing Key & Production CORS ([`backend/app/security_config.py`](backend/app/security_config.py)):** Refuses startup if `JWT_SECRET` / `JWT_SECRET_KEY` is missing, shorter than 32 characters, or matches known weak placeholders. In production (`VITAGUARD_ENV=production`), startup fails closed if `CORS_ORIGINS` is missing, blank, or separator-only, and wildcard Vercel regexes are disabled outside local development.
+- **Authentication & Role Isolation ([`backend/app/auth.py`](backend/app/auth.py), [`backend/app/services/care_access.py`](backend/app/services/care_access.py)):** `bcrypt` password hashing, `HS256` JWT validation (`iss="vitaguard-ai"`, `aud="vitaguard-api"`), RFC 6238 TOTP verification for administrators, and strict patient–doctor chart access verification.
+- **HTTP Security Headers:** Every response includes `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, and `Cache-Control: no-store`.
 
 <details>
-<summary>🔒 <b>Click to expand: Production & Research Artifact Hash Table</b></summary>
+<summary>📡 <b>Click to expand: Complete FastAPI Router & Endpoint Reference (`/api` Prefix)</b></summary>
 
-| Scope | Artifact Path | SHA-256 Hash | Size (Bytes) |
-|---|---|---|---|
-| **Production Runtime** | `backend/app/ml_models/bd_diabetes.joblib` | `d9a921af71c27bafa9bace696b9c590c28dbad82e8ce2935ccdc64eb0c1f38d7` | 235,255 |
-| **Production Runtime** | `backend/app/ml_models/cardio_model.joblib` | `d6a975625abe80eb52a66592b9a82aa35e41b4d13f593359f8aa95ac92104f5f` | 975 |
-| **Production Runtime** | `backend/app/ml_models/cardio_scaler.joblib` | `7cd6c5cc7050be779b783d786d974d27b071526e39c17f580fe2d7cfd47737a4` | 1,231 |
-| **Production Runtime** | `ML_Model/models/best_model.pkl` | `b83e89714c302d128ba093cc18e0d57d988aef32d3bc9c52035852c6e802bfd5` | 243,636 |
-| **Production Runtime** | `ML_Model/models/imputer.pkl` | `8e78a788b6012aae4b477d7aaa83efaeb5bda34ac725a716bb2deaa41dff6336` | 919 |
-| **Production Runtime** | `ML_Model/models/scaler.pkl` | `5e204890312672ceaeddffe679e0ad3a267e5eeff280dd59931909c6cefa70a3` | 1,127 |
-| **Research Only (Not Loaded by API)** | `ML_Research/Phase06B/Artifacts/diabd_research_calibrators.pkl` | `631f113737d2d023fd3ede373f36d01e27bacbac6ca8ed92bab8df2edd8840ea` | 227,960 |
-| **Research Only (Not Loaded by API)** | `ML_Research/Phase06B/Artifacts/cleveland_shap_explainer.pkl` | `e7593e20eaab9e73558d2c2bcdaf1314eeb7e37aed66a439e591c2356ffb2614` | 24,803 |
-| **Research Only (Not Loaded by API)** | `ML_Research/Phase06B/Artifacts/pima_leakage_free_pipeline.pkl` | `93f5188abdc4b1bec59f0a4c4ddc3abf19ffd888dd0b2628d75d5bb307ae2c7f` | 4,199 |
+| Router Module | Mounted Endpoints | Core Responsibility |
+|---|---|---|
+| [`routes/auth.py`](backend/app/routes/auth.py) | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/admin/totp/enroll`, `POST /api/auth/admin/totp/confirm`, `GET /api/auth/google-config`, `POST /api/auth/google`, `GET /api/auth/me` | User registration, role-aware login, admin TOTP enrollment & verification, optional Google OAuth login. |
+| [`routes/bangladesh.py`](backend/app/routes/bangladesh.py) | `GET /api/bangladesh/diabetes/limits`, `POST /api/bangladesh/diabetes`, `POST /api/bangladesh/cvd` | DiaBD non-lab screening + local TreeSHAP ([`bd_diabetes_service.py`](backend/app/services/bd_diabetes_service.py)) and WHO South Asia 10-year CVD chart lookup ([`bd_cvd_chart.py`](backend/app/services/bd_cvd_chart.py)). Logs measurement-free consent in `screening_consents`. |
+| [`routes/prediction.py`](backend/app/routes/prediction.py) | `POST /api/research/pima/demo`, `POST /api/research/cleveland/demo`, `POST /api/predict` (**410**), `POST /api/predict/diabetes` (**410**), `POST /api/predict/cardio` (**410**), `GET /api/shap-importance`, `POST /api/reviews`, `GET /api/doctor/reviews`, `POST /api/doctor/reviews/{id}/seen` | Server-controlled synthetic demos (`example_a`, `example_b`) for Pima and Cleveland; retires personal inference routes with HTTP `410`; blocks new clinical actions on archived records. |
+| [`routes/evaluation.py`](backend/app/routes/evaluation.py) | `GET /api/evaluation` | Serves locked-test confusion matrices, Wilson 95% intervals, DiaBD offline age-subgroup metadata, Pima leakage quarantine metadata, WHO `700/700` chart audit, and Pabna refusal metadata. |
+| [`routes/appointments.py`](backend/app/routes/appointments.py) | `GET /api/appointments/meta`, `GET /api/appointments/doctors`, `GET /api/appointments/slots`, `POST /api/appointments`, `GET /api/appointments/mine`, `POST /api/appointments/{id}/cancel`, `POST /api/appointments/{id}/reschedule`, `POST /api/appointments/{id}/accept-suggestion`, `GET /api/doctor/appointments`, `POST /api/doctor/appointments/{id}/confirm`, `POST /api/doctor/appointments/{id}/decline`, `POST /api/doctor/appointments/{id}/suggest`, `POST /api/doctor/appointments/{id}/note`, `POST /api/doctor/appointments/{id}/complete`, `POST /api/doctor/availability` | Bulk-optimized 16-slot availability check (`5` SQL queries), general appointments without screening (`kind="general"`), blocked-time protection, and concurrent conflict protection (`HTTP 409`). |
+| [`routes/dashboard.py`](backend/app/routes/dashboard.py) | `GET /api/patient/dashboard`, `DELETE /api/patient/my-data`, `GET /api/doctor/records`, `POST /api/doctor/assign-guideline`, `POST /api/doctor/resubmit-verification`, `GET /api/admin/dashboard`, `POST /api/admin/users/{id}/toggle-status`, `POST /api/admin/users/{id}/send-warning`, `POST /api/admin/users/{id}/clear-warning`, `POST /api/admin/doctors/{id}/review` | Patient, doctor, and admin workspaces, archive metadata attachment, clinical guideline authoring, and doctor verification review. |
+| [`routes/coordination.py`](backend/app/routes/coordination.py) | `GET /api/messages/threads`, `POST /api/messages/threads`, `POST /api/doctor/messages/threads`, `GET /api/messages/threads/{id}`, `POST /api/messages/threads/{id}`, `POST /api/messages/threads/{id}/read`, `GET /api/admin/messages/health`, `GET /api/admin/appointments/overview`, `POST /api/admin/blood/donors` | Authorized patient–doctor messaging threads and privacy-redacted admin coordination metrics. |
+| [`routes/platform.py`](backend/app/routes/platform.py) | `GET /api/ai/explain`, `GET /api/ai/fairness`, `GET /api/ai/lineage`, `GET /api/admin/ai-governance`, `GET /api/knowledge/search`, `POST /api/knowledge/search`, `GET /api/knowledge/graph`, `GET /api/knowledge/graph/nodes/{id}`, `GET /api/notifications`, `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read`, `GET /api/patient/journey`, `GET /api/doctors/directory`, `GET /api/admin/audit-logs`, `GET /api/admin/privacy-requests`, `GET /api/admin/security`, `GET /api/admin/doctors/{id}/verification`, `GET /api/admin/demo/doctor-applications`, `POST /api/blood/requests/{id}/status` | Explainability, fairness, SHA-256 artifact lineage (cached manifest read), lexical knowledge search, concept graph, notifications, care journey, and admin audit/security endpoints. |
+| [`routes/directory.py`](backend/app/routes/directory.py) | `GET /api/knowledge/categories`, `GET /api/knowledge/articles`, `GET /api/knowledge/articles/{id}`, `GET /api/knowledge/suggestions`, `POST /api/knowledge/articles`, `GET /api/hospitals`, `GET /api/hospitals/filters`, `GET /api/hospitals/{id}` | Bilingual knowledge article catalog and 73-branch Bangladesh private hospital directory. |
+| [`routes/blood.py`](backend/app/routes/blood.py) | `GET /api/blood/locations`, `GET /api/blood/requests`, `GET /api/blood/requests/mine`, `POST /api/blood/requests`, `POST /api/blood/requests/{id}/cancel`, `GET /api/blood/requests/{id}/history`, `DELETE /api/blood/requests/{id}`, `GET /api/blood/donors`, `GET /api/blood/donor-profile`, `PUT /api/blood/donor-profile`, `GET /api/blood/requests/{id}/matches`, `POST /api/blood/requests/{id}/interest`, `POST /api/blood/requests/{id}/report` | Labeled blood network simulation with synthetic donors and 48-hour duplicate window flagging. |
+| [`routes/notices.py`](backend/app/routes/notices.py) | `GET /api/notices`, `POST /api/notices`, `POST /api/notices/{id}/replies`, `POST /api/notices/{id}/report`, `GET /api/admin/notices`, `POST /api/admin/notices/{id}/hide`, `POST /api/admin/replies/{id}/hide` | Doctor-published educational notices, replies, and admin moderation. |
+| [`routes/privacy.py`](backend/app/routes/privacy.py) | `GET /api/patient/privacy`, `POST /api/patient/consent/withdraw`, `POST /api/patient/deletion-request` | Patient consent withdrawal and privacy deletion request logging. |
 
 </details>
 
 ---
 
-## 📂 Project Structure
+## ⚡ 11. Performance Engineering (Backend SQL & Frontend Bundle Optimization)
+
+All performance figures below come from local loopback benchmarks on synthetic fixtures ([`docs/BACKEND_OPTIMIZATION_REPORT.md`](docs/BACKEND_OPTIMIZATION_REPORT.md), [`docs/FRONTEND_PERFORMANCE_REPORT.md`](docs/FRONTEND_PERFORMANCE_REPORT.md)) and **must not be extrapolated as real-world production capacity or clinical throughput**.
+
+| Engineering Area | Metric | Before Optimization | After Optimization | Scope & Interpretation Caveat |
+|---|---|---:|---:|---|
+| **Backend Slot Availability (`GET /api/appointments/slots`)** | SQL statements per request (`16` slots evaluated) | `50` SQL statements | **`5` SQL statements** (`-90%`) | Bulk-loads day reservations for doctor and patient plus active doctor time blocks. |
+| **Backend Slot Availability Latency (Local Synthetic Fixture)** | Warm `TestClient` median (`p50`) latency | `25.03 ms` | **`9.60 ms`** *(and `5.41–7.90 ms` in later 100-sample checks)* | Local single-process SQLite benchmark; does not measure remote network or multi-worker contention. |
+| **Concurrent Booking Protection (`POST /api/appointments`)** | 4 simultaneous colliding requests (duplicate, doctor overlap, patient overlap) | Checked for race conditions | **`1` HTTP `200` + `3` HTTP `409`** per scenario | Prevents double-booking and rejects booking or rescheduling into doctor-blocked slots. |
+| **Frontend Main JS Entry Bundle (Vite `5.4.21`)** | Uncompressed / Gzip entry bundle size | `979.56 kB` (`313.34 kB` gzip) | **`240.47 kB` (`~78.7 kB` gzip)** | **~75% reduction in the main compressed entry bundle size** via `React.lazy` route splitting (`0` chunks $>500\text{ kB}$). This is a compressed entry-bundle reduction, **not** a 4× total website loading speed claim. |
+
+---
+
+## 🧪 12. Automated Verification, Reproducibility & Protected Artifact Integrity
+
+- **Automated Test Suites (`63` Passing Tests + `2` Live Smoke Entrypoints):**
+  - `backend/tests/test_final_model_safety.py` (`9` tests: HTTP `410` retirement for Pima & Cleveland across all roles, synthetic demo validation, archive isolation, general appointments, concurrent booking collisions, slot query count `= 5`, protected hashes)
+  - `backend/tests/test_phase_a_security.py` (`14` tests: JWT, bcrypt, TOTP, RBAC, fail-closed production CORS)
+  - `backend/tests/test_phase_b_privacy.py` (`6` tests: consent withdrawal, deletion requests, doctor chart access boundary)
+  - `backend/tests/test_phase_c_platform.py` (`8` tests), `test_phase_d_coordination.py` (`5` tests), `test_phase_e_intelligence.py` (`8` tests), `test_phase_f_readiness.py` (`4` tests), `test_phase_g_ecosystem.py` (`4` tests)
+  - `ML_Research/ML_Engineering_Optimization/test_research.py` (`5` research regression tests)
+  - Live HTTP smoke scripts: `backend/test_api.py` and `tests/test_api.py`.
+- **Protected File Baseline (`440 / 440` Verified):**
+  - [`ML_Research/Advanced_Validation_Reliability/protected.json`](ML_Research/Advanced_Validation_Reliability/protected.json) locks **440 files** (raw datasets, 6 production runtime artifacts, 3 Phase 06B research artifacts, 3 offline spline bundles, evaluation JSONs, and `backend/vitaguard.db` at SHA-256 `14b7d540d7097146907265724924b88839e1ed0f75703dfb189429ca463b9cb8`).
+  - [`ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json`](ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json) (`9` ML artifacts) and [`docs/governance/MODEL_REGISTRY.json`](docs/governance/MODEL_REGISTRY.json) (`7` registered model entries, `10` artifact hashes) match **100%**.
+- **Historical vs. Current Database Digest Verification ([`backend/scripts/verify_demo_database.py`](backend/scripts/verify_demo_database.py)):**
+  - `backend/venv/Scripts/python.exe backend/scripts/verify_demo_database.py current backend/vitaguard.db` $\rightarrow$ **`PASS`** (`14b7d540d7097146907265724924b88839e1ed0f75703dfb189429ca463b9cb8`).
+  - An older archived presentation test (`ML_Research/Final_Round_Preparation/tests/test_p0_presentation_readiness.py`) pins a historical snapshot digest (`48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5`) whose original file is unavailable among local database copies; exact replay of that historical snapshot remains **`BLOCKED`** and is kept separate from current database integrity.
+
+---
+
+## 🚀 13. Local Installation & Competition Demonstration Instructions
+
+### A. Standard Local Development Setup (`start-local.bat` or Manual)
+
+<details>
+<summary><b>Option 1: One-Click Windows Development Launch (`start-local.bat`)</b></summary>
+
+Double-click [`start-local.bat`](start-local.bat) from the repository root. It creates `backend\venv` (using Python 3.14), installs `backend\requirements.txt`, generates a local development `backend\.env` if absent, installs `frontend\node_modules` if absent, and starts the API on `http://127.0.0.1:8000` and Vite UI on `http://127.0.0.1:5173/`.
+</details>
+
+<details>
+<summary><b>Option 2: Manual Terminal Setup (Windows / macOS / Linux)</b></summary>
+
+```bash
+# 1. Create Python 3.14 virtual environment from repository root (Python 3.15 is incompatible with numba)
+py -3.14 -m venv backend/venv
+
+# 2. Terminal 1 — Start FastAPI Backend (must run from inside backend/)
+cd backend
+./venv/Scripts/python.exe -m pip install -r requirements.txt
+./venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 3. Terminal 2 — Start React + Vite Frontend
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+</details>
+
+### B. Isolated Offline Competition Demonstration (`start-demo-presentation.bat`)
+
+For live stage or judge demonstrations, use [`start-demo-presentation.bat`](start-demo-presentation.bat) (documented in [`docs/COMPETITION_DEMO_GUIDE.md`](docs/COMPETITION_DEMO_GUIDE.md)):
+```powershell
+.\start-demo-presentation.bat
+```
+- **Strict Database Isolation:** Connects exclusively to `backend/presentation/vitaguard_presentation.db` (`9` synthetic accounts: `demo.patient.one`..`five`, `demo.doctor.one`..`three`, `demo.admin` with TOTP) and never opens `backend/vitaguard.db`.
+- **Dedicated Ports & Conflict Guard:** Checks ports `8000, 5173, 8015, 5175` without killing existing processes, binds the presentation API to `http://127.0.0.1:8015` and Vite UI to `http://127.0.0.1:5175`, and runs 100% offline.
+
+---
+
+## 📂 14. Project Directory Structure
 
 ```text
 TriNexus-VitaGuard-AI/
-├── start-local.bat                # One-click Windows launcher for backend & frontend
-├── README.md                      # Interactive project guide, governance & technical reference
-├── frontend/                      # React 18 + Vite 5 + Tailwind CSS interface
+├── start-local.bat                # Local development launcher (ports 8000 / 5173)
+├── start-demo-presentation.bat    # Isolated offline competition demo launcher (ports 8015 / 5175)
+├── README.md                      # Comprehensive project, scientific & architecture reference
+├── frontend/                      # React 18 + Vite 5 + Tailwind CSS application
 │   ├── src/
-│   │   ├── components/            # Navbar, Footer, Appointments, NotificationCenter, ShapChart, UI primitives
+│   │   ├── components/            # Navbar, Footer, Appointments, ArchivedPima, DiaBDAgeEvidence, ShapChart, UI primitives
 │   │   ├── context/               # AuthContext.jsx & LanguageContext.jsx
-│   │   ├── pages/                 # 23 page views (Assessment, BangladeshScreen, Dashboards, ExplainCenter, etc.)
+│   │   ├── data/                  # Bangladesh health devices catalog (healthDevices.js)
+│   │   ├── pages/                 # Lazy-loaded route views (Assessment, BangladeshScreen, DiabetesPredict, CardioPredict, etc.)
 │   │   ├── services/              # Axios API client (api.js)
-│   │   ├── utils/                 # Role helpers & input validation schemas
-│   │   ├── App.jsx                # Application router & error-bounded shell
-│   │   └── i18n.js                # Bilingual dictionary (266 English & 266 Bengali keys)
+│   │   ├── App.jsx                # 38-pattern router with React.lazy code splitting & single main landmark
+│   │   └── i18n.js                # Bilingual dictionary (262 English & 262 Bengali keys)
 │   └── package.json
-├── backend/                       # FastAPI application, local SQLite file & production model bundles
+├── backend/                       # FastAPI backend, SQLite database & active ML artifacts
 │   ├── app/
-│   │   ├── data/                  # Static hospital directory catalog (bd_private_hospitals.py)
-│   │   ├── database/              # SQLAlchemy engine & session setup (database.py)
+│   │   ├── data/                  # 73-branch Bangladesh private hospital catalog
+│   │   ├── database/              # SQLAlchemy engine & VITAGUARD_DB_PATH isolation
 │   │   ├── ml_models/             # bd_diabetes.joblib, cardio_model.joblib, cardio_scaler.joblib
-│   │   ├── models/                # SQLAlchemy ORM models (models.py, phase2.py) & Pydantic schemas (schemas.py)
+│   │   ├── models/                # SQLAlchemy ORM models (models.py, phase2.py) & schemas
 │   │   ├── routes/                # 12 modular API routers mounted under /api
-│   │   ├── services/              # 14 service modules (inference, TreeSHAP, WHO chart, care access, knowledge)
-│   │   ├── auth.py                # JWT, Bcrypt, TOTP 2FA & Google token verification
-│   │   ├── security_config.py     # Signing secret validation & CORS origin policies
-│   │   └── main.py                # Primary FastAPI entrypoint & SecurityHeadersMiddleware
-│   ├── create_admin.py            # CLI utility to provision an admin with a Base32 TOTP secret
-│   ├── requirements.txt           # Python dependencies
-│   └── vitaguard.db               # Local application SQLite database (do not overwrite in tests)
-├── ML_Model/                      # Evaluation records for the saved models & Pima model artifacts
-│   ├── evaluation/                # metrics.json, bd_diabetes_metrics.json, cardio_metrics.json, pabna_external.json
-│   └── models/                    # best_model.pkl, imputer.pkl, scaler.pkl
-├── ML_Research/                   # Research experiments, kept out of the production prediction path
-│   ├── Accuracy_Improvement/      # Leakage-free experiments & audit reports
-│   ├── Competition_Readiness/     # ML_ARTIFACT_BASELINE.json
-│   ├── Model_Excellence/          # Calibration, bootstrap & fairness audit records
-│   └── Phase06B/                  # DiaBD & canonical Pima research tables and research-only artifacts
-├── dataset/                       # Local data files used by research and training records
-├── docs/                          # Governance notes, data cards, data lineage & security proposals
-├── submission/                    # Competition notes, demo scripts & final readiness audit reports
-└── tests/                         # API smoke scripts (test_api.py)
+│   │   ├── services/              # Inference, TreeSHAP, WHO chart, archive isolation, care access, knowledge
+│   │   ├── auth.py                # JWT, Bcrypt, TOTP 2FA & Google OAuth verification
+│   │   ├── security_config.py     # Fail-closed signing secret & CORS policy enforcement
+│   │   └── main.py                # FastAPI entrypoint & SecurityHeadersMiddleware
+│   ├── scripts/                   # seed_presentation.py & verify_demo_database.py
+│   ├── tests/                     # 8 backend test suites (58 tests: security, privacy, safety, concurrency, readiness)
+│   └── vitaguard.db               # Local application SQLite database (protected; never used by tests)
+├── ML_Model/                      # Evaluation JSON records & historical Pima artifacts
+├── ML_Research/                   # Offline research pipelines, leakage audits, calibration & 440-file protected.json
+│   ├── Accuracy_Improvement/      # Leakage-free baseline comparisons
+│   ├── Advanced_Validation_Reliability/ # Age subgroup study, concurrency/load audits & protected.json (440 hashes)
+│   ├── Competition_Readiness/     # ML_ARTIFACT_BASELINE.json (9 core ML artifacts)
+│   ├── Ethical_Model_Improvement/ # STEPS 2018 & BDHS 2022 codebook harmonization audits
+│   ├── Final_Round_Preparation/   # Presentation readiness & rehearsal audit records
+│   ├── ML_Engineering_Optimization/ # Nested CV linear vs spline study, slot SQL benchmark & test_research.py
+│   ├── Model_Excellence/          # Calibration & bootstrap uncertainty records
+│   ├── Phase06B/                  # DiaBD & canonical Pima raw CSVs and research-only pickles
+│   ├── Phase13_Final_Audit/       # Reproducibility verification records
+│   └── Phase14_Final_Statistical_Correction/ # ECE folded-normal, CV overlap & threshold provenance audit
+├── dataset/                       # Historical Pima and Cleveland CSV tables & data dictionary
+├── docs/                          # Release verification, governance registry, data cards, viva & demo guides
+├── submission/                    # Earlier readiness and consistency audit records
+└── tests/                         # Root API smoke script (test_api.py)
 ```
 
 ---
 
-## 🧪 Verification & Audit Records
-
-`backend/vitaguard.db` is the local application database. **Tests should use a separate database path, not this file.**
-
-- **Frontend Production Build Verification:**
-  ```bash
-  cd frontend
-  npm run build
-  ```
-- **Audit & Readiness Reports:**
-  - [`submission/FINAL_READINESS_REPORT.md`](submission/FINAL_READINESS_REPORT.md) — Hash verification of all nine ML artifacts, translation key parity (`266` English / `266` Bengali), and phase test results.
-  - [`submission/final_readiness/DOCUMENTATION_CONSISTENCY_AUDIT.md`](submission/final_readiness/DOCUMENTATION_CONSISTENCY_AUDIT.md) — Provenance reconciliation for DiaBD, Pima access rules, and artifact checksums.
-  - [`docs/governance/DATA_CARDS.md`](docs/governance/DATA_CARDS.md) — Dataset cards and license verification statuses.
-
----
-
-## 👥 Contributors
+## 👥 15. Contributors
 
 | Name | Work described by the team |
 |---|---|
@@ -447,6 +446,36 @@ TriNexus-VitaGuard-AI/
 
 ---
 
-## ⚠️ Clinical & Technical Limits
+## ⚠️ 16. Known Limitations, Outstanding Human Reviews & Future Research Requirements
 
-VitaGuard AI does not provide a clinical diagnosis. It does not name a drug or a dose. A low score is not a clearance. Positive DiaBD screens include many false positives (`precision 11.59%`, `290 false positives` on the 1,024-row locked test at cutoff `0.51`). The Cleveland and Pima numbers come from historical cohorts and small or leakage-prone evaluations, as stated above. The WHO chart is a lookup inside ages `40–74`.
+### Known Technical & Scientific Limitations
+1. **No Clinical or External Bangladesh Validation:** Zero pathways have been prospectively or externally validated on an independent Bangladesh clinical cohort.
+2. **High DiaBD False-Positive Burden & Younger-Adult Miss Rate:** At cutoff `0.51`, DiaBD locked-test precision is `11.59%` (`290` false positives vs `38` true positives), and development-fold sensitivity in adults aged $\le 40$ is low (`13/53` on the offline spline; `32.08%` training OOF recall on the active model).
+3. **Unverified DiaBD Sampling Frame & Dataset Redistribution Licenses:** `diabd_raw.csv` contains no site, union, or date column, and external redistribution rights across `DS-01`, `DS-04`, `DS-05`, `DS-06`, and WHO chart cells remain `NOT VERIFIED`.
+4. **Historical Pima & Cleveland Restrictions:** Both models remain restricted to fixed server-side synthetic profiles (`example_a`, `example_b`).
+5. **Archived Database Snapshot (`BLOCKED`):** Exact verification against the older `48dede66...` snapshot pin remains blocked because that historical snapshot file is not present on disk; current database integrity is verified against `14b7d540...` in `protected.json`.
+
+### Outstanding Human Reviews Required Before Any Beyond-Demo Use
+- **Assistive-Technology Review:** Manual testing with a human screen-reader user (NVDA / VoiceOver) in both English and Bengali.
+- **Clinical & Linguistic Review:** Qualified Bengali healthcare professional review of clinical terminology, reading level, and legacy `normalRange` / cutoff wording.
+- **Biostatistical, Data-Custodian & Ethics Review:** Formal BMRC/IRB protocol approval, data-licensing verification, and health-economic referral threshold evaluation.
+
+---
+
+## 📚 17. Supporting Engineering, Governance & Research Reports
+
+- **Release Freeze & Handover Deliverables:**
+  - [`docs/FINAL_PROJECT_FREEZE_REPORT.md`](docs/FINAL_PROJECT_FREEZE_REPORT.md) — Master cross-agent handover, scientific audit, and release freeze assessment.
+  - [`docs/RELEASE_MANIFEST.json`](docs/RELEASE_MANIFEST.json) & [`docs/FINAL_FREEZE_VERIFICATION.json`](docs/FINAL_FREEZE_VERIFICATION.json) — Machine-readable release metadata and test/hash verification records.
+  - [`docs/GITHUB_PUBLICATION_SAFETY_CHECKLIST.md`](docs/GITHUB_PUBLICATION_SAFETY_CHECKLIST.md) — Secret, database, dataset-licensing, and repository publication safety audit.
+  - [`docs/TECHNICAL_VIVA_PREPARATION.md`](docs/TECHNICAL_VIVA_PREPARATION.md) — Three-level (Beginner / Intermediate / Advanced) technical viva guide and Q&A bank.
+  - [`docs/COMPETITION_DEMO_GUIDE.md`](docs/COMPETITION_DEMO_GUIDE.md) — Step-by-step synthetic competition demonstration playbook.
+- **Engineering, Safety & UX Reports:**
+  - [`docs/VITAGUARD_FINAL_RESEARCH_DEMONSTRATION_READINESS.md`](docs/VITAGUARD_FINAL_RESEARCH_DEMONSTRATION_READINESS.md) & [`docs/FINAL_RELEASE_VERIFICATION.json`](docs/FINAL_RELEASE_VERIFICATION.json)
+  - [`docs/VITAGUARD_FINAL_MODEL_SAFETY_AND_STABILIZATION_REPORT.md`](docs/VITAGUARD_FINAL_MODEL_SAFETY_AND_STABILIZATION_REPORT.md) & [`docs/final_safety_checks.json`](docs/final_safety_checks.json)
+  - [`docs/VITAGUARD_UX_HEALTH_ETHICS_IMPROVEMENT_REPORT.md`](docs/VITAGUARD_UX_HEALTH_ETHICS_IMPROVEMENT_REPORT.md) & [`docs/FRONTEND_PERFORMANCE_REPORT.md`](docs/FRONTEND_PERFORMANCE_REPORT.md)
+  - [`docs/VITAGUARD_ML_BACKEND_FINAL_REPORT.md`](docs/VITAGUARD_ML_BACKEND_FINAL_REPORT.md), [`docs/BACKEND_OPTIMIZATION_REPORT.md`](docs/BACKEND_OPTIMIZATION_REPORT.md), [`docs/AUTOMATED_TESTING_REPORT.md`](docs/AUTOMATED_TESTING_REPORT.md), & [`docs/ML_BACKEND_SECURITY_REVIEW.md`](docs/ML_BACKEND_SECURITY_REVIEW.md)
+- **Governance & Deep Research Records:**
+  - [`docs/governance/MODEL_REGISTRY.json`](docs/governance/MODEL_REGISTRY.json), [`docs/governance/DATA_CARDS.md`](docs/governance/DATA_CARDS.md), [`docs/governance/DATA_LINEAGE.md`](docs/governance/DATA_LINEAGE.md), & [`docs/governance/DATA_RETENTION_AND_DELETION.md`](docs/governance/DATA_RETENTION_AND_DELETION.md)
+  - [`ML_Research/Advanced_Validation_Reliability/VITAGUARD_ADVANCED_RESEARCH_FINAL_REPORT.md`](ML_Research/Advanced_Validation_Reliability/VITAGUARD_ADVANCED_RESEARCH_FINAL_REPORT.md) & [`ML_Research/Advanced_Validation_Reliability/INDEPENDENT_VALIDATION_PROTOCOL.md`](ML_Research/Advanced_Validation_Reliability/INDEPENDENT_VALIDATION_PROTOCOL.md)
+  - [`ML_Research/Phase14_Final_Statistical_Correction/PHASE14_FINAL_AUDIT_REPORT.md`](ML_Research/Phase14_Final_Statistical_Correction/PHASE14_FINAL_AUDIT_REPORT.md) & [`ML_Research/Phase14_Final_Statistical_Correction/RESEARCH_FREEZE_VERIFICATION.md`](ML_Research/Phase14_Final_Statistical_Correction/RESEARCH_FREEZE_VERIFICATION.md)

@@ -4,7 +4,7 @@ import { Activity, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 function Footer() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <footer className="bg-white border-t border-[#E2E8F0] mt-auto pt-8 pb-20 md:pb-8 text-sm text-[#64748B]">
@@ -34,7 +34,7 @@ function Footer() {
 
           {/* Quick Clinical Links */}
           <nav
-            aria-label="Footer Navigation"
+            aria-label={lang === 'bn' ? 'পাতার নিচের মেনু' : 'Footer navigation'}
             className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#12304A]"
           >
             <Link

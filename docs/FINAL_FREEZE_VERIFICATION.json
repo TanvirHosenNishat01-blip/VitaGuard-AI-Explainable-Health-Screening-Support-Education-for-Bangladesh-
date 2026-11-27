@@ -1,0 +1,138 @@
+{
+  "verification_date": "2026-11-27",
+  "release_version": "v1.0.0-research-demo",
+  "governance_status": "NOT SUBMITTED — NOT APPROVED — NO RECRUITMENT AUTHORIZED",
+  "status_vocabulary": ["PASS", "FAIL", "BLOCKED", "NOT RUN", "NOT APPLICABLE"],
+  "newly_executed_in_freeze_handover": {
+    "backend_test_suites": {
+      "status": "PASS",
+      "total_tests": 58,
+      "failed": 0,
+      "suites": [
+        {"file": "backend/tests/test_final_model_safety.py", "tests": 9, "status": "PASS"},
+        {"file": "backend/tests/test_phase_a_security.py", "tests": 14, "status": "PASS"},
+        {"file": "backend/tests/test_phase_b_privacy.py", "tests": 6, "status": "PASS"},
+        {"file": "backend/tests/test_phase_c_platform.py", "tests": 8, "status": "PASS"},
+        {"file": "backend/tests/test_phase_d_coordination.py", "tests": 5, "status": "PASS"},
+        {"file": "backend/tests/test_phase_e_intelligence.py", "tests": 8, "status": "PASS"},
+        {"file": "backend/tests/test_phase_f_readiness.py", "tests": 4, "status": "PASS"},
+        {"file": "backend/tests/test_phase_g_ecosystem.py", "tests": 4, "status": "PASS"}
+      ]
+    },
+    "research_regression_suite": {
+      "status": "PASS",
+      "file": "ML_Research/ML_Engineering_Optimization/test_research.py",
+      "tests": 5,
+      "failed": 0
+    },
+    "combined_automated_tests": {
+      "status": "PASS",
+      "total_executed": 63,
+      "total_passed": 63
+    },
+    "frontend_production_build": {
+      "status": "PASS",
+      "command": "node frontend/node_modules/vite/bin/vite.js build",
+      "emitted_js_assets": 67,
+      "chunks_over_500_kB": 0,
+      "entry_index_js_raw_bytes": 257411,
+      "entry_index_js_gzip_level6_bytes": 79383,
+      "vite_reported_entry_kB": 240.47,
+      "vite_reported_entry_gzip_kB_approx": 78.7
+    },
+    "protected_file_baseline_440": {
+      "status": "PASS",
+      "manifest": "ML_Research/Advanced_Validation_Reliability/protected.json",
+      "expected_count": 440,
+      "matched_count": 440,
+      "mismatched_count": 0,
+      "missing_count": 0
+    },
+    "ml_artifact_baseline_9": {
+      "status": "PASS",
+      "manifest": "ML_Research/Competition_Readiness/ML_ARTIFACT_BASELINE.json",
+      "expected_count": 9,
+      "matched_count": 9
+    },
+    "model_registry_verification": {
+      "status": "PASS",
+      "manifest": "docs/governance/MODEL_REGISTRY.json",
+      "registered_entries": 7,
+      "artifact_hashes_verified": 10
+    },
+    "current_production_database_digest": {
+      "status": "PASS",
+      "verifier": "backend/scripts/verify_demo_database.py current backend/vitaguard.db",
+      "path": "backend/vitaguard.db",
+      "bytes": 364544,
+      "sha256": "14b7d540d7097146907265724924b88839e1ed0f75703dfb189429ca463b9cb8"
+    },
+    "github_publication_safety_audit": {
+      "status": "PASS",
+      "tracked_secret_or_db_files": 0,
+      "gitignore_covers_local_env_and_dbs": true,
+      "current_docs_free_of_machine_user_paths": true
+    }
+  },
+  "retained_historical_codex_verifications": {
+    "source_record": "docs/FINAL_RELEASE_VERIFICATION.json",
+    "live_http_smoke_entrypoints": {
+      "status": "PASS",
+      "count": 2,
+      "files": ["backend/test_api.py", "tests/test_api.py"]
+    },
+    "browser_route_and_responsive_matrix": {
+      "status": "PASS",
+      "public_route_language_combinations": 76,
+      "authenticated_role_language_views": 18,
+      "viewport_widths_px": [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920],
+      "document_horizontal_overflow_cases": 0,
+      "runtime_javascript_exceptions": 0
+    },
+    "slot_query_and_latency_benchmark": {
+      "status": "PASS",
+      "samples": 100,
+      "queries_per_request": 5,
+      "previous_queries_per_request": 50,
+      "p50_ms": 5.41,
+      "earlier_benchmark_p50_ms": 9.6,
+      "original_baseline_p50_ms": 25.03
+    }
+  },
+  "blocked_not_run_and_not_applicable_items": {
+    "historical_archived_database_snapshot": {
+      "status": "BLOCKED",
+      "expected_sha256": "48dede66e0a38c3efb3d1a531b42be341e9af02d4903922b9fb0a7f61037e2b5",
+      "candidates_inspected": 11,
+      "reason": "Matching historical database snapshot file is not available on disk; current database matches 14b7d540..."
+    },
+    "apply_archived_database_pin_to_current_database": {
+      "status": "NOT APPLICABLE",
+      "reason": "Historical and current pins represent distinct database snapshots."
+    },
+    "retired_personal_pima_and_cleveland_form_assertions": {
+      "status": "NOT APPLICABLE",
+      "reason": "Superseded by synthetic-only demonstration contracts (HTTP 410 on personal inference endpoints)."
+    },
+    "who_chart_ml_training_or_calibration": {
+      "status": "NOT APPLICABLE",
+      "reason": "WHO South Asia pathway is a deterministic published chart lookup, not a fitted machine learning classifier."
+    },
+    "frontend_eslint_execution": {
+      "status": "BLOCKED",
+      "reason": "ESLint binary is not installed in the offline frontend/node_modules environment and no new dependencies were installed during freeze."
+    },
+    "independent_external_clinical_validation": {
+      "status": "BLOCKED",
+      "reason": "No approved independent Bangladesh patient cohort with harmonized predictors and clinical outcomes is present."
+    },
+    "manual_human_screen_reader_and_bengali_clinical_review": {
+      "status": "NOT RUN",
+      "reason": "Requires human assistive-technology evaluator and qualified Bengali clinical reviewer."
+    },
+    "external_cloud_deployment_and_production_load_testing": {
+      "status": "NOT RUN",
+      "reason": "Project is scoped strictly to local research demonstration and competition presentation."
+    }
+  }
+}

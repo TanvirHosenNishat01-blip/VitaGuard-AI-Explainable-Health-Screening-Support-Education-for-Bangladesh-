@@ -19,6 +19,7 @@ function ClinicalInput({
   min,
   max,
   step,
+  normalRange,
   rightElement,
   className = '',
   inputClassName = '',
@@ -28,7 +29,7 @@ function ClinicalInput({
   const inputId = id || name || `clinical-input-${generatedId}`;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
-  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy = [unit && !rightElement && `${inputId}-unit`, hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   const isNumeric =
     type === 'number' || inputMode === 'numeric' || inputMode === 'decimal';
@@ -36,7 +37,7 @@ function ClinicalInput({
   return (
     <div className={`space-y-1.5 ${className}`}>
       {label && (
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <label
             htmlFor={inputId}
             className="block text-sm font-semibold text-[#12304A]"
@@ -87,7 +88,7 @@ function ClinicalInput({
             {rightElement ? (
               <div className="pointer-events-auto">{rightElement}</div>
             ) : (
-              <span className="px-2 py-1 rounded-md bg-[#F6F9FC] border border-[#E2E8F0] text-[11px] font-semibold text-[#64748B] select-none">
+              <span id={`${inputId}-unit`} className="px-2 py-1 rounded-md bg-[#F6F9FC] border border-[#E2E8F0] text-[11px] font-semibold text-[#64748B] select-none">
                 {unit}
               </span>
             )}
@@ -95,8 +96,11 @@ function ClinicalInput({
         )}
       </div>
 
-      {hint && !error && (
-        <p id={hintId} className="text-xs text-[#64748B] leading-relaxed">
+      {hint && (
+        <p
+          id={hintId}
+          className="text-[11px] sm:text-xs text-[#475569] leading-relaxed bg-[#F8FAFC] border-l-2 border-[#99F6E4] pl-2.5 py-1 rounded-r-lg"
+        >
           {hint}
         </p>
       )}
