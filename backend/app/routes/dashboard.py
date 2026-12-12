@@ -9,6 +9,7 @@ from app.models.models import User, PredictionRecord, CardioPredictionRecord, Au
 from app.auth import age_from_iso, get_current_user
 from app.services.care_access import authorized_patient_ids, doctor_can_access_patient
 from app.services.notify import notify
+from app.services.user_media import get_user_media_summary, has_avatar
 
 from app.services.pima_archive import archive_metadata, guideline_archive, reject_archive_use
 
@@ -94,16 +95,21 @@ def get_patient_dashboard(
     )
     doctor_guidelines = []
     for g in guidelines_q:
+        doc_user = db.query(User).filter(User.id == g.doctor_id).first() if g.doctor_id else None
         doctor_guidelines.append({
             "id": g.id,
             "doctor_id": g.doctor_id,
             "doctor_name": g.doctor_name,
+            "doctor_specialty": doc_user.specialty if doc_user else "",
+            "doctor_has_avatar": has_avatar(g.doctor_id) if g.doctor_id else False,
             "assessment_type": g.assessment_type,
             "assessment_id": g.assessment_id,
             **guideline_archive(g.assessment_id, g.assessment_type),
             "guideline": g.guideline_text,
             "date": g.created_at.strftime("%b %d, %Y, %I:%M %p") if g.created_at else "Recent"
         })
+
+    my_media = get_user_media_summary(current_user.id)
 
     return {
         "user_profile": {
@@ -118,7 +124,9 @@ def get_patient_dashboard(
             "sex": current_user.sex,
             "date_of_birth": current_user.date_of_birth,
             "age": age_from_iso(current_user.date_of_birth),
-            "active_warning": current_user.active_warning
+            "active_warning": current_user.active_warning,
+            "has_avatar": my_media["has_avatar"],
+            "documents": my_media["documents"],
         },
         "measurements": measurements,
         "doctor_guidelines": doctor_guidelines
@@ -151,6 +159,7 @@ def get_admin_dashboard(
         else:
             disabled_count += 1
 
+        p_media = get_user_media_summary(p.id)
         patient_list.append({
             "id": p.id,
             "name": p.full_name or p.name or p.username,
@@ -160,7 +169,9 @@ def get_admin_dashboard(
             "account_status": "Active" if is_act == 1 else "Disabled",
             "is_active": is_act == 1,
             "active_warning": p.active_warning or "None",
-            "warning": p.active_warning
+            "warning": p.active_warning,
+            "has_avatar": p_media["has_avatar"],
+            "documents": p_media["documents"],
         })
 
     d_count = db.query(PredictionRecord).count()
@@ -198,6 +209,7 @@ def get_admin_dashboard(
             .order_by(VerificationReview.id.desc())
             .first()
         )
+        d_media = get_user_media_summary(doctor.id)
         doctor_rows.append({
             "id": doctor.id,
             "name": doctor.full_name or doctor.name or doctor.username,
@@ -208,6 +220,9 @@ def get_admin_dashboard(
             "verification_status": doctor.verification_status or "pending",
             "is_active": getattr(doctor, "is_active", 1) == 1,
             "latest_review_note": latest_rev.notes if latest_rev else None,
+            "has_avatar": d_media["has_avatar"],
+            "has_bmdc_certificate": "bmdc_certificate" in d_media["documents"],
+            "documents": d_media["documents"],
         })
 
     active_appointments_count = db.query(Appointment).filter(
@@ -219,6 +234,8 @@ def get_admin_dashboard(
     ).count()
 
     return {
+        "admin_id": current_user.id,
+        "admin_has_avatar": has_avatar(current_user.id),
         "admin_name": current_user.full_name or current_user.name or current_user.username,
         "active_patients": active_count,
         "disabled_patients": disabled_count,
@@ -679,6 +696,7 @@ def get_doctor_records(
             "id": p.id,
             "name": p.full_name or p.name or p.username,
             "blood_group": p.blood_group or "O+",
+            "has_avatar": has_avatar(p.id),
             "has_confirmed_appointment": has_confirmed_appt,
             "riskLevel": "Unassessed",
             "riskBadge": "No eligible screening",

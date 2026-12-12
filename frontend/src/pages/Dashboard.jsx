@@ -13,6 +13,9 @@ import {
   Droplets,
   Globe2,
   FileText,
+  Camera,
+  Upload,
+  FileCheck2,
 } from 'lucide-react';
 import API, { getApiError } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -30,6 +33,10 @@ import ErrorState from '../components/ui/ErrorState';
 import AccessibleModal from '../components/ui/AccessibleModal';
 import NotificationCenter from '../components/NotificationCenter';
 import JourneyTimeline from '../components/JourneyTimeline';
+import UserAvatar from '../components/ui/UserAvatar';
+import DocumentPreviewModal from '../components/ui/DocumentPreviewModal';
+import { AVATAR_ACCEPT, DOCUMENT_ACCEPT, uploadUserMedia, validateSelectedFile } from '../utils/mediaUpload';
+import { formatSpecialtyLabel } from '../constants/specialties';
 
 function Dashboard() {
   const [userData, setUserData] = useState(null);
@@ -48,12 +55,52 @@ function Dashboard() {
   const [deleteScope, setDeleteScope] = useState('screening');
   const [deleteReceipt, setDeleteReceipt] = useState(null);
   const [withdrawNote, setWithdrawNote] = useState('');
+  const [mediaNotice, setMediaNotice] = useState('');
+  const [mediaBusy, setMediaBusy] = useState('');
+  const [docPreview, setDocPreview] = useState(null);
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout, user } = useAuth();
+  const { logout, user, avatarVersion, updateUserProfile, bumpAvatarVersion } = useAuth();
   const { lang, t } = useLanguage();
   const isBn = lang === 'bn';
+
+  const handleUploadMedia = async (kind, file) => {
+    if (!file) return;
+    const validationErr = validateSelectedFile(file, kind, isBn);
+    if (validationErr) {
+      setMediaNotice(validationErr);
+      return;
+    }
+    setMediaBusy(kind);
+    setMediaNotice('');
+    try {
+      const res = await uploadUserMedia(kind, file);
+      const summary = res.summary || {};
+      setUserData((prev) =>
+        prev
+          ? {
+              ...prev,
+              has_avatar: Boolean(summary.has_avatar),
+              documents: summary.documents || prev.documents || {},
+            }
+          : prev
+      );
+      if (kind === 'profile_picture') {
+        updateUserProfile({ has_avatar: true });
+        bumpAvatarVersion(userData?.id || user?.id);
+        setMediaNotice(isBn ? 'প্রোফাইল ছবি আপডেট হয়েছে।' : 'Profile picture updated.');
+      } else if (kind === 'nid_certificate') {
+        setMediaNotice(isBn ? 'এনআইডি ডকুমেন্ট নিরাপদে যুক্ত হয়েছে।' : 'NID document uploaded safely.');
+      } else if (kind === 'dob_certificate') {
+        setMediaNotice(isBn ? 'জন্ম সনদ নিরাপদে যুক্ত হয়েছে।' : 'DOB / Birth certificate uploaded safely.');
+      }
+    } catch (err) {
+      setMediaNotice(getApiError(err, isBn ? 'ফাইল আপলোড করা যায়নি।' : 'Could not upload file.'));
+    } finally {
+      setMediaBusy('');
+    }
+  };
 
   useEffect(() => {
     fetchDashboardData();
@@ -176,94 +223,196 @@ function Dashboard() {
       {/* 1. PERSONALIZED GREETING & PROFILE HEADER */}
       <div
         id="section-profile"
-        className="scroll-mt-20 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4"
+        className="scroll-mt-20 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs space-y-4"
       >
-        <div className="flex items-start sm:items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#12304A] text-white flex items-center justify-center text-lg font-extrabold shrink-0">
-            {String(displayName).charAt(0).toUpperCase()}
-          </div>
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#12304A]">
-                {isBn ? `স্বাগতম, ${displayName}` : `Welcome, ${displayName}`}
-              </h1>
-              <StatusBadge
-                tone="info"
-                size="sm"
-                label={isBn ? 'পেশেন্ট পোর্টাল' : 'Patient Portal'}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+              <UserAvatar
+                userId={userData?.id || user?.id}
+                name={displayName}
+                hasAvatar={Boolean(userData?.has_avatar || user?.has_avatar)}
+                version={avatarVersion}
+                size="lg"
+                rounded
+                tone="navy"
+              />
+              <label
+                htmlFor="patient-avatar-upload"
+                title={isBn ? 'প্রোফাইল ছবি পরিবর্তন করুন' : 'Upload or change profile picture'}
+                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center justify-center shadow-sm border-2 border-white cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+              </label>
+              <input
+                id="patient-avatar-upload"
+                type="file"
+                accept={AVATAR_ACCEPT}
+                disabled={Boolean(mediaBusy)}
+                onChange={(e) => {
+                  if (e.target.files?.[0]) handleUploadMedia('profile_picture', e.target.files[0]);
+                  e.target.value = '';
+                }}
+                className="sr-only"
               />
             </div>
-            <p className="text-xs text-[#64748B]">
-              ID: <span className="font-mono font-semibold text-[#12304A]">{userIdentifier}</span>
-              {(userData?.sex || userData?.age) && (
-                <span>
-                  {' · '}
-                  {userData.sex === 'male'
-                    ? t('genderMale')
-                    : userData.sex === 'female'
-                    ? t('genderFemale')
-                    : userData.sex === 'other'
-                    ? t('genderOthers')
-                    : userData.sex}
-                  {userData.age ? ` · ${userData.age} ${isBn ? 'বছর' : 'yrs'}` : ''}
-                </span>
-              )}
-              {userData?.blood_group && (
-                <span>
-                  {' · '}
-                  {isBn ? 'রক্তের গ্রুপ:' : 'Blood:'}{' '}
-                  <strong className="text-[#DC2626]">{userData.blood_group}</strong>
-                </span>
-              )}
-              {userData?.district && <span>{` · ${userData.district}`}</span>}
-            </p>
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#12304A] break-words">
+                  {isBn ? `স্বাগতম, ${displayName}` : `Welcome, ${displayName}`}
+                </h1>
+                <StatusBadge
+                  tone="info"
+                  size="sm"
+                  label={isBn ? 'পেশেন্ট পোর্টাল' : 'Patient Portal'}
+                />
+              </div>
+              <p className="text-xs text-[#64748B]">
+                ID: <span className="font-mono font-semibold text-[#12304A]">{userIdentifier}</span>
+                {(userData?.sex || userData?.age) && (
+                  <span>
+                    {' · '}
+                    {userData.sex === 'male'
+                      ? t('genderMale')
+                      : userData.sex === 'female'
+                      ? t('genderFemale')
+                      : userData.sex === 'other'
+                      ? t('genderOthers')
+                      : userData.sex}
+                    {userData.age ? ` · ${userData.age} ${isBn ? 'বছর' : 'yrs'}` : ''}
+                  </span>
+                )}
+                {userData?.blood_group && (
+                  <span>
+                    {' · '}
+                    {isBn ? 'রক্তের গ্রুপ:' : 'Blood:'}{' '}
+                    <strong className="text-[#DC2626]">{userData.blood_group}</strong>
+                  </span>
+                )}
+                {userData?.district && <span>{` · ${userData.district}`}</span>}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <MedicalButton
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/assessment')}
+              leftIcon={<PlusCircle className="w-4 h-4" />}
+            >
+              {isBn ? 'নতুন স্বাস্থ্য পরীক্ষা' : 'Start Assessment'}
+            </MedicalButton>
+            <MedicalButton
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/blood')}
+              leftIcon={<Droplets className="w-4 h-4 text-[#DC2626]" />}
+            >
+              {t('blood')}
+            </MedicalButton>
+            <MedicalButton
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/doctors')}
+              leftIcon={<Stethoscope className="w-4 h-4" />}
+            >
+              {isBn ? 'ডাক্তার' : 'Doctors'}
+            </MedicalButton>
+            <MedicalButton variant="outline" size="sm" onClick={() => navigate('/messages')}>
+              {isBn ? 'বার্তা' : 'Messages'}
+            </MedicalButton>
+            <MedicalButton
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/knowledge')}
+              leftIcon={<BookOpen className="w-4 h-4" />}
+            >
+              {isBn ? 'জ্ঞান হাব' : 'Knowledge'}
+            </MedicalButton>
+            <MedicalButton
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteModalOpen(true)}
+              leftIcon={<Trash2 className="w-4 h-4 text-[#64748B]" />}
+            >
+              {t('deleteData')}
+            </MedicalButton>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-          <MedicalButton
-            variant="primary"
-            size="sm"
-            onClick={() => navigate('/assessment')}
-            leftIcon={<PlusCircle className="w-4 h-4" />}
-          >
-            {isBn ? 'নতুন স্বাস্থ্য পরীক্ষা' : 'Start Assessment'}
-          </MedicalButton>
-          <MedicalButton
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/blood')}
-            leftIcon={<Droplets className="w-4 h-4 text-[#DC2626]" />}
-          >
-            {t('blood')}
-          </MedicalButton>
-          <MedicalButton
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/doctors')}
-            leftIcon={<Stethoscope className="w-4 h-4" />}
-          >
-            {isBn ? 'ডাক্তার' : 'Doctors'}
-          </MedicalButton>
-          <MedicalButton variant="outline" size="sm" onClick={() => navigate('/messages')}>
-            {isBn ? 'বার্তা' : 'Messages'}
-          </MedicalButton>
-          <MedicalButton
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/knowledge')}
-            leftIcon={<BookOpen className="w-4 h-4" />}
-          >
-            {isBn ? 'জ্ঞান হাব' : 'Knowledge'}
-          </MedicalButton>
-          <MedicalButton
-            variant="ghost"
-            size="sm"
-            onClick={() => setDeleteModalOpen(true)}
-            leftIcon={<Trash2 className="w-4 h-4 text-[#64748B]" />}
-          >
-            {t('deleteData')}
-          </MedicalButton>
+        {/* Compact Patient Identity Documents Row (NID & DOB Certificate) */}
+        <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-[#475569]">
+              {isBn ? 'ব্যক্তিগত ডকুমেন্ট (NID ও জন্মসনদ):' : 'Identity Documents (NID & DOB):'}
+            </span>
+            {[
+              { kind: 'nid_certificate', labelEn: 'NID Certificate', labelBn: 'এনআইডি ফাইল' },
+              { kind: 'dob_certificate', labelEn: 'DOB Certificate', labelBn: 'জন্ম সনদ' },
+            ].map((docItem) => {
+              const meta = userData?.documents?.[docItem.kind];
+              const inputId = `patient-doc-${docItem.kind}`;
+              return (
+                <div key={docItem.kind} className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1">
+                  {meta ? (
+                    <>
+                      <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                      <span className="font-semibold text-[#12304A]">
+                        {isBn ? docItem.labelBn : docItem.labelEn}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDocPreview({
+                            userId: userData?.id || user?.id,
+                            docKind: docItem.kind,
+                            title: isBn ? docItem.labelBn : docItem.labelEn,
+                            subtitle: meta.original_name || '',
+                          })
+                        }
+                        className="text-[#0D9488] hover:underline font-bold cursor-pointer ml-1"
+                      >
+                        {isBn ? 'দেখুন' : 'View'}
+                      </button>
+                      <span className="text-slate-300">·</span>
+                    </>
+                  ) : (
+                    <span className="text-[#64748B]">
+                      {isBn ? `${docItem.labelBn} (যুক্ত নেই)` : `${docItem.labelEn} (Not uploaded)`}
+                    </span>
+                  )}
+                  <label
+                    htmlFor={inputId}
+                    className="inline-flex items-center gap-1 text-[#12304A] hover:text-[#0D9488] font-bold cursor-pointer"
+                  >
+                    <Upload className="w-3 h-3" aria-hidden="true" />
+                    <span>
+                      {mediaBusy === docItem.kind
+                        ? isBn ? 'আপলোড হচ্ছে...' : 'Uploading...'
+                        : meta
+                        ? isBn ? 'আপডেট' : 'Replace'
+                        : isBn ? 'আপলোড' : 'Upload'}
+                    </span>
+                  </label>
+                  <input
+                    id={inputId}
+                    type="file"
+                    accept={DOCUMENT_ACCEPT}
+                    disabled={Boolean(mediaBusy)}
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleUploadMedia(docItem.kind, e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                    className="sr-only"
+                  />
+                </div>
+              );
+            })}
+          </div>
+          {mediaNotice && (
+            <span className="text-xs font-semibold text-[#0F766E]">{mediaNotice}</span>
+          )}
         </div>
       </div>
 
@@ -628,9 +777,27 @@ function Dashboard() {
                       key={g.id}
                       className="bg-[#F0FDFA] p-4 rounded-xl border border-[#99F6E4] space-y-2"
                     >
-                      <div className="flex justify-between items-center text-xs">
-                        <span className="font-bold text-[#0F766E]">{g.doctor_name}</span>
-                        <span className="text-[#64748B] font-mono text-[11px]">{g.date}</span>
+                      <div className="flex justify-between items-center gap-2 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <UserAvatar
+                            userId={g.doctor_id}
+                            name={g.doctor_name}
+                            hasAvatar={Boolean(g.doctor_has_avatar)}
+                            version={avatarVersion}
+                            size="xs"
+                            rounded
+                            tone="teal"
+                          />
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#0F766E] block truncate">{g.doctor_name}</span>
+                            {g.doctor_specialty && (
+                              <span className="text-[10px] text-[#475569] block truncate">
+                                {formatSpecialtyLabel(g.doctor_specialty, isBn)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <span className="text-[#64748B] font-mono text-[11px] shrink-0">{g.date}</span>
                       </div>
                       <p className="text-sm text-[#12304A] font-medium leading-relaxed">
                         “{g.guideline}”
@@ -965,6 +1132,16 @@ function Dashboard() {
           </div>
         )}
       </AccessibleModal>
+
+      <DocumentPreviewModal
+        open={Boolean(docPreview)}
+        onClose={() => setDocPreview(null)}
+        userId={docPreview?.userId}
+        docKind={docPreview?.docKind}
+        title={docPreview?.title || ''}
+        subtitle={docPreview?.subtitle || ''}
+        isBn={isBn}
+      />
     </PageContainer>
   );
 }

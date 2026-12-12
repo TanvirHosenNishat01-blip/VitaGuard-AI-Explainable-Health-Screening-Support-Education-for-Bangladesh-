@@ -14,6 +14,7 @@ from app.models.models import Appointment, AuditLog, User
 from app.models.phase2 import DoctorTimeBlock
 from app.services.notify import notify
 from app.services.phase2 import extra_for, phase2_ready, plain_text, require_phase2, upsert_extra
+from app.services.user_media import get_user_media_summary, has_avatar
 
 from app.services.pima_archive import archive_metadata, reject_archive_use
 
@@ -166,6 +167,8 @@ def list_bookable_doctors(
                 "name": _doctor_name(doctor),
                 "specialty": doctor.specialty or "",
                 "workplace": doctor.workplace or "",
+                "has_avatar": has_avatar(doctor.id),
+                "has_bmdc_certificate": "bmdc_certificate" in get_user_media_summary(doctor.id)["documents"],
             }
             for doctor in doctors
         ]
@@ -283,7 +286,10 @@ def my_appointments(
     payload = []
     for row in rows:
         doctor = db.query(User).filter(User.id == row.doctor_id).first()
-        payload.append(_row_payload(row, _doctor_name(doctor) if doctor else "Doctor", "doctor_name", db))
+        item = _row_payload(row, _doctor_name(doctor) if doctor else "Doctor", "doctor_name", db)
+        item["doctor_specialty"] = (doctor.specialty or "") if doctor else ""
+        item["doctor_has_avatar"] = has_avatar(doctor.id) if doctor else False
+        payload.append(item)
     return {"appointments": payload}
 
 
@@ -327,7 +333,9 @@ def doctor_appointments(
     payload = []
     for row in rows:
         patient = db.query(User).filter(User.id == row.patient_id).first()
-        payload.append(_row_payload(row, _patient_name(patient) if patient else "Patient", "patient_name", db))
+        item = _row_payload(row, _patient_name(patient) if patient else "Patient", "patient_name", db)
+        item["patient_has_avatar"] = has_avatar(patient.id) if patient else False
+        payload.append(item)
     return {"appointments": payload}
 
 

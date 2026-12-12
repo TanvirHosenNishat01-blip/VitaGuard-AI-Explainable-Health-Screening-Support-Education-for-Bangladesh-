@@ -99,9 +99,12 @@ function Login() {
   }[lang];
 
   const routeFromAuth = (data) => {
-    const { token, role: rawRole, user, full_name, verification_status } = data;
+    const { token, role: rawRole, user, full_name, verification_status, id, has_avatar } = data;
     const userRole = String(rawRole || 'patient').toLowerCase().trim();
-    login(user || username, token, userRole, full_name, verification_status);
+    login(user || username, token, userRole, full_name, verification_status, {
+      id,
+      has_avatar: Boolean(has_avatar),
+    });
     if (userRole === 'admin') navigate('/admin/dashboard');
     else if (userRole === 'doctor') navigate('/doctor/dashboard');
     else navigate('/dashboard');

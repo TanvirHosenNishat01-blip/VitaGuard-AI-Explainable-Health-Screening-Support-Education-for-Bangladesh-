@@ -19,6 +19,7 @@ from app.services.phase2 import (
     plain_text,
     require_phase2,
 )
+from app.services.user_media import has_avatar
 
 router = APIRouter(tags=["Coordination"])
 
@@ -105,6 +106,8 @@ def list_threads(
             "other_id": other_id,
             "other_name": other_label,
             "other_role": (other.role if other else ""),
+            "other_specialty": (other.specialty or "") if other and (other.role or "").lower() == "doctor" else "",
+            "other_has_avatar": has_avatar(other_id) if other else False,
             "active_access": active_access,
             "unread": unread,
             "created_at": row.created_at.isoformat() if row.created_at else None,
@@ -128,6 +131,7 @@ def list_threads(
                     "role": "doctor",
                     "specialty": doc.specialty or "",
                     "workplace": doc.workplace or "",
+                    "has_avatar": has_avatar(doc.id),
                     "thread_id": thread_by_partner.get(doc.id),
                 })
     else:
@@ -140,6 +144,7 @@ def list_threads(
                         "name": (pat.full_name or pat.name or pat.username or "Patient").strip(),
                         "role": "patient",
                         "blood_group": pat.blood_group or "",
+                        "has_avatar": has_avatar(pat.id),
                         "thread_id": thread_by_partner.get(pat.id),
                     })
 

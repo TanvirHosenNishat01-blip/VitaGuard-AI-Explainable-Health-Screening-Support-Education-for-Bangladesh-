@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import UserAvatar from '../components/ui/UserAvatar';
  
 function HealthNotice() {
   const { t, lang } = useLanguage();
@@ -88,7 +89,20 @@ function HealthNotice() {
           </div>
           <h2 className="text-lg font-bold text-slate-900">{item.title}</h2>
           <p className="text-sm text-slate-700 leading-relaxed">{item.content}</p>
-          <p className="text-xs font-semibold text-emerald-700">{item.doctor_name} · {t('doctorBadge')}</p>
+          <div className="flex items-center gap-2.5 pt-1">
+            <UserAvatar
+              userId={item.doctor_id}
+              name={item.doctor_name}
+              hasAvatar={Boolean(item.doctor_has_avatar)}
+              isPublicDoctor
+              size="xs"
+              rounded
+              tone="teal"
+            />
+            <p className="text-xs font-semibold text-emerald-700">
+              {item.doctor_name} · {t('doctorBadge')}
+            </p>
+          </div>
           <div className="space-y-2 border-t border-slate-100 pt-3">
             {(item.replies || []).map((reply) => (
               <div key={reply.id} className="bg-slate-50 border border-slate-100 rounded-xl p-3">

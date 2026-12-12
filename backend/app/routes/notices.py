@@ -10,6 +10,7 @@ from app.auth import get_current_user, get_optional_user
 from app.database.database import get_db
 from app.models.models import AuditLog, HealthNotice, NoticeReply, NoticeReport, User
 from app.services.notify import notify
+from app.services.user_media import has_avatar
 
 router = APIRouter(tags=["Health notices"])
 
@@ -96,6 +97,7 @@ def list_notices(
         notices.append({
             "id": row.id,
             "doctor_id": row.doctor_id,
+            "doctor_has_avatar": has_avatar(row.doctor_id) if row.doctor_id else False,
             "title": row.title,
             "category": row.category,
             "content": row.content,

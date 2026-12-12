@@ -10,6 +10,8 @@ import MedicalButton from '../components/ui/MedicalButton';
 import AlertBanner from '../components/ui/AlertBanner';
 import EmptyState from '../components/ui/EmptyState';
 import StatusBadge from '../components/ui/StatusBadge';
+import UserAvatar from '../components/ui/UserAvatar';
+import { formatSpecialtyLabel } from '../constants/specialties';
 
 const NOTICE_EN =
   'Messages are for simulated platform coordination only. They are not monitored for emergencies and must not be used for urgent medical assistance. Do not include phone numbers.';
@@ -18,7 +20,7 @@ const NOTICE_BN =
 
 function Messages() {
   const { lang } = useLanguage();
-  const { user } = useAuth();
+  const { user, avatarVersion } = useAuth();
   const isBn = lang === 'bn';
   const role = String(user?.role || localStorage.getItem('userRole') || '').toLowerCase();
   const [params, setParams] = useSearchParams();
@@ -199,15 +201,26 @@ function Messages() {
                     key={`${partner.role}-${partner.id}`}
                     className="flex items-center justify-between gap-3 bg-white rounded-xl border border-[#CCFBF1] p-3"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#12304A] truncate">{partner.name}</p>
-                      <p className="text-xs text-[#64748B] truncate">
-                        {partner.role === 'doctor'
-                          ? `${partner.specialty || (isBn ? 'জেনারেল ক্লিনিশিয়ান' : 'Clinician')}${
-                              partner.workplace ? ` · ${partner.workplace}` : ''
-                            }`
-                          : `${isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}: ${partner.blood_group || '—'}`}
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <UserAvatar
+                        userId={partner.id}
+                        name={partner.name}
+                        hasAvatar={Boolean(partner.has_avatar)}
+                        version={avatarVersion}
+                        size="sm"
+                        rounded
+                        tone={partner.role === 'doctor' ? 'teal' : 'navy'}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#12304A] truncate">{partner.name}</p>
+                        <p className="text-xs text-[#64748B] truncate">
+                          {partner.role === 'doctor'
+                            ? `${formatSpecialtyLabel(partner.specialty, isBn)}${
+                                partner.workplace ? ` · ${partner.workplace}` : ''
+                              }`
+                            : `${isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}: ${partner.blood_group || '—'}`}
+                        </p>
+                      </div>
                     </div>
                     <MedicalButton
                       type="button"
@@ -282,17 +295,32 @@ function Messages() {
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-bold text-[#12304A] truncate">
-                              {thread.other_name}
-                            </span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <UserAvatar
+                                userId={thread.other_id}
+                                name={thread.other_name}
+                                hasAvatar={Boolean(thread.other_has_avatar)}
+                                version={avatarVersion}
+                                size="xs"
+                                rounded
+                                tone={thread.other_role === 'doctor' ? 'teal' : 'navy'}
+                              />
+                              <span className="text-sm font-bold text-[#12304A] truncate">
+                                {thread.other_name}
+                              </span>
+                            </div>
                             {thread.unread > 0 && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#0D9488] text-white text-[11px] font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-[#0D9488] text-white text-[11px] font-bold shrink-0">
                                 {thread.unread}
                               </span>
                             )}
                           </div>
                           <div className="mt-1 flex items-center justify-between text-[11px] text-[#64748B]">
-                            <span className="capitalize">{thread.other_role}</span>
+                            <span className="truncate">
+                              {thread.other_role === 'doctor' && thread.other_specialty
+                                ? formatSpecialtyLabel(thread.other_specialty, isBn)
+                                : thread.other_role}
+                            </span>
                             <span>
                               {thread.active_access === false
                                 ? isBn
@@ -314,16 +342,32 @@ function Messages() {
                 {activeThread ? (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E8F0]">
-                      <div>
-                        <p className="text-sm font-bold text-[#12304A]">{activeThread.other_name}</p>
-                        <p className="text-xs text-[#64748B] flex items-center gap-1">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" />
-                          <span>
-                            {isBn
-                              ? 'এন্ড-টু-এন্ড রোল অ্যাক্সেস যাচাইকৃত · অ্যাডমিনের কাছে গোপন'
-                              : 'Care-relationship verified · Message text hidden from admin'}
-                          </span>
-                        </p>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <UserAvatar
+                          userId={activeThread.other_id}
+                          name={activeThread.other_name}
+                          hasAvatar={Boolean(activeThread.other_has_avatar)}
+                          version={avatarVersion}
+                          size="sm"
+                          rounded
+                          tone={activeThread.other_role === 'doctor' ? 'teal' : 'navy'}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#12304A] truncate">
+                            {activeThread.other_name}
+                            {activeThread.other_role === 'doctor' && activeThread.other_specialty
+                              ? ` · ${formatSpecialtyLabel(activeThread.other_specialty, isBn)}`
+                              : ''}
+                          </p>
+                          <p className="text-xs text-[#64748B] flex items-center gap-1">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
+                            <span>
+                              {isBn
+                                ? 'এন্ড-টু-এন্ড রোল অ্যাক্সেস যাচাইকৃত · অ্যাডমিনের কাছে গোপন'
+                                : 'Care-relationship verified · Message text hidden from admin'}
+                            </span>
+                          </p>
+                        </div>
                       </div>
                       <StatusBadge
                         tone={activeThread.active_access === false ? 'neutral' : 'low'}

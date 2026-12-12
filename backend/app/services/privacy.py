@@ -22,6 +22,7 @@ from app.models.models import (
 )
 from app.models.phase2 import AppointmentExtra, CoordinationMessage, CoordinationThread, DoctorTimeBlock
 from app.services.phase2 import phase2_ready
+from app.services.user_media import delete_all_user_media
 
 CONSENT_VERSION = "2026-11-19.screening.v1"
 PATHWAYS = {"diabd", "who_chart", "cleveland", "pima"}
@@ -179,6 +180,7 @@ def delete_personal_data(db: Session, user, scope: str) -> dict:
         user.username = f"deleted-{user_id}"
         user.password_hash = get_password_hash("deleted-account-unusable")
         user.is_active = 0
+        deleted["media_files"] = delete_all_user_media(user_id)
         account_cleared = True
 
     summary = ",".join(f"{key}={value}" for key, value in deleted.items())

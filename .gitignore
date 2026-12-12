@@ -24,6 +24,7 @@ build/
 *.dump
 backups/
 exports/
+backend/uploads/
 backend/presentation/DEMO_CREDENTIALS.local.txt
 
 # Machine Learning Models

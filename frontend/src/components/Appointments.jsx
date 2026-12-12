@@ -1,9 +1,10 @@
 import ArchivedPima from '../components/ArchivedPima';
 import LoadFeedback from './ui/LoadFeedback';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Calendar, Clock, Stethoscope, XCircle, CheckCircle2, MessageSquare } from 'lucide-react';
+import { Calendar, Clock, FileCheck2, Stethoscope, XCircle, CheckCircle2, MessageSquare } from 'lucide-react';
 import API, { getApiError } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import ClinicalCard from './ui/ClinicalCard';
 import ClinicalSelect from './ui/ClinicalSelect';
@@ -12,6 +13,12 @@ import StatusBadge from './ui/StatusBadge';
 import MedicalButton from './ui/MedicalButton';
 import AlertBanner from './ui/AlertBanner';
 import EmptyState from './ui/EmptyState';
+import UserAvatar from './ui/UserAvatar';
+import {
+  DOCTOR_SPECIALTIES,
+  doctorMatchesSpecialtyFilter,
+  formatSpecialtyLabel,
+} from '../constants/specialties';
 
 const STATUS_KEY = {
   pending: 'apptPending',
@@ -41,11 +48,13 @@ const HALF_HOUR_SLOTS = Array.from({ length: 16 }, (_, idx) => {
 
 function Appointments({ mode = 'patient', onChanged }) {
   const { lang, t } = useLanguage();
+  const { avatarVersion } = useAuth();
   const isBn = lang === 'bn';
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const [doctors, setDoctors] = useState([]);
+  const [specialtyFilter, setSpecialtyFilter] = useState('ALL');
   const [mine, setMine] = useState([]);
   const [queue, setQueue] = useState([]);
   const [slots, setSlots] = useState([]);
@@ -243,34 +252,45 @@ function Appointments({ mode = 'patient', onChanged }) {
                   className="border border-[#E2E8F0] bg-[#F6F9FC] rounded-xl p-4 space-y-3"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-bold text-[#12304A]">
-                          {item.patient_name} ·{' '}
-                          {item.kind === 'general' ? (isBn ? 'সাধারণ পরামর্শ' : 'General appointment') : item.kind === 'heart' ? 'Cleveland' : (isBn ? 'পুরোনো পিমা রেকর্ড' : 'Archived Pima record')}
+                    <div className="flex items-start gap-3 min-w-0">
+                      <UserAvatar
+                        userId={item.patient_id}
+                        name={item.patient_name}
+                        hasAvatar={Boolean(item.patient_has_avatar)}
+                        version={avatarVersion}
+                        size="sm"
+                        rounded
+                        tone="navy"
+                      />
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-bold text-[#12304A]">
+                            {item.patient_name} ·{' '}
+                            {item.kind === 'general' ? (isBn ? 'সাধারণ পরামর্শ' : 'General appointment') : item.kind === 'heart' ? 'Cleveland' : (isBn ? 'পুরোনো পিমা রেকর্ড' : 'Archived Pima record')}
+                          </p>
+                          <StatusBadge
+                            tone={STATUS_TONE[item.status] || 'neutral'}
+                            size="sm"
+                            label={t(STATUS_KEY[item.status] || 'apptPending')}
+                          />
+                        </div>
+                        <p className="text-xs font-mono text-[#64748B]">
+                          {item.date} · {item.time} {item.historical_only ? '' : `· ${item.screening_risk || '—'}`}
                         </p>
-                        <StatusBadge
-                          tone={STATUS_TONE[item.status] || 'neutral'}
-                          size="sm"
-                          label={t(STATUS_KEY[item.status] || 'apptPending')}
-                        />
+                        {item.note && (
+                          <p className="text-xs text-[#334155] bg-white p-2 rounded-lg border border-[#E2E8F0] mt-1">
+                            {item.note}
+                          </p>
+                        )}
+                        {item.historical_only && <ArchivedPima record={item} isBn={isBn} />}
+                        {item.suggested_date && (
+                          <p className="text-xs font-semibold text-[#0F766E]">
+                            {isBn ? 'প্রস্তাবিত নতুন সময়:' : 'Requested / Suggested:'}{' '}
+                            {item.suggested_date} · {item.suggested_time}
+                            {item.reschedule_note ? ` (${item.reschedule_note})` : ''}
+                          </p>
+                        )}
                       </div>
-                      <p className="text-xs font-mono text-[#64748B]">
-                        {item.date} · {item.time} {item.historical_only ? '' : `· ${item.screening_risk || '—'}`}
-                      </p>
-                      {item.note && (
-                        <p className="text-xs text-[#334155] bg-white p-2 rounded-lg border border-[#E2E8F0] mt-1">
-                          {item.note}
-                        </p>
-                      )}
-                      {item.historical_only && <ArchivedPima record={item} isBn={isBn} />}
-                      {item.suggested_date && (
-                        <p className="text-xs font-semibold text-[#0F766E]">
-                          {isBn ? 'প্রস্তাবিত নতুন সময়:' : 'Requested / Suggested:'}{' '}
-                          {item.suggested_date} · {item.suggested_time}
-                          {item.reschedule_note ? ` (${item.reschedule_note})` : ''}
-                        </p>
-                      )}
                     </div>
 
                     <div className="flex flex-wrap gap-2 shrink-0">
@@ -403,6 +423,26 @@ function Appointments({ mode = 'patient', onChanged }) {
 
   const availableSlots = slots.filter((slot) => slot.available);
 
+  const filteredDoctors = useMemo(
+    () => doctors.filter((doc) => doctorMatchesSpecialtyFilter(doc.specialty, specialtyFilter)),
+    [doctors, specialtyFilter]
+  );
+
+  const selectedDoctor = useMemo(
+    () => doctors.find((d) => String(d.id) === String(form.doctor_id)) || null,
+    [doctors, form.doctor_id]
+  );
+
+  const specialtyOptions = useMemo(() => {
+    const items = [{ value: 'ALL', label: isBn ? 'সব বিশেষজ্ঞতা' : 'All Specialties' }];
+    for (const spec of DOCTOR_SPECIALTIES) {
+      if (doctors.some((d) => doctorMatchesSpecialtyFilter(d.specialty, spec.value))) {
+        items.push({ value: spec.value, label: isBn ? spec.bn : spec.en });
+      }
+    }
+    return items;
+  }, [doctors, isBn]);
+
   return (
     <ClinicalCard accent="teal">
       <div className="space-y-6">
@@ -443,6 +483,40 @@ function Appointments({ mode = 'patient', onChanged }) {
           </AlertBanner>
         ) : (
           <form onSubmit={book} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {specialtyOptions.length > 1 && (
+              <div className="sm:col-span-2 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  {isBn ? 'বিশেষজ্ঞতা অনুযায়ী ডাক্তার বাছাই করুন' : 'Filter Doctors by Specialty'}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {specialtyOptions.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={specialtyFilter === opt.value}
+                      onClick={() => {
+                        setSpecialtyFilter(opt.value);
+                        if (
+                          opt.value !== 'ALL' &&
+                          selectedDoctor &&
+                          !doctorMatchesSpecialtyFilter(selectedDoctor.specialty, opt.value)
+                        ) {
+                          setForm((prev) => ({ ...prev, doctor_id: '', time: '' }));
+                        }
+                      }}
+                      className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                        specialtyFilter === opt.value
+                          ? 'bg-[#12304A] text-white border-[#12304A]'
+                          : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#0D9488]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <ClinicalSelect
               id="appt-kind"
               label={t('apptKind')}
@@ -460,11 +534,40 @@ function Appointments({ mode = 'patient', onChanged }) {
               placeholder={t('genderSelect')}
               value={form.doctor_id}
               onChange={(e) => setForm({ ...form, doctor_id: e.target.value, time: '' })}
-              options={doctors.map((doctor) => ({
+              options={filteredDoctors.map((doctor) => ({
                 value: String(doctor.id),
-                label: `${doctor.name}${doctor.specialty ? ` · ${doctor.specialty}` : ''}`,
+                label: `${doctor.name}${doctor.specialty ? ` · ${formatSpecialtyLabel(doctor.specialty, isBn)}` : ''}`,
               }))}
             />
+
+            {selectedDoctor && (
+              <div className="sm:col-span-2 flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F0FDFA] border border-[#99F6E4]">
+                <UserAvatar
+                  userId={selectedDoctor.id}
+                  name={selectedDoctor.name}
+                  hasAvatar={Boolean(selectedDoctor.has_avatar)}
+                  version={avatarVersion}
+                  size="md"
+                  rounded
+                  tone="teal"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-[#12304A] truncate">{selectedDoctor.name}</p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#0F766E] font-semibold">
+                    <span>{formatSpecialtyLabel(selectedDoctor.specialty, isBn)}</span>
+                    {selectedDoctor.workplace && (
+                      <span className="text-[#475569] font-normal">· {selectedDoctor.workplace}</span>
+                    )}
+                    {selectedDoctor.has_bmdc_certificate && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 text-[10px]">
+                        <FileCheck2 className="w-3 h-3" aria-hidden="true" />
+                        {isBn ? 'বিএমডিসি ফাইল যুক্ত' : 'BMDC file on record'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             <ClinicalInput
               id="appt-date"
@@ -546,17 +649,31 @@ function Appointments({ mode = 'patient', onChanged }) {
                   className="border border-[#E2E8F0] bg-[#F6F9FC] rounded-xl p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Stethoscope className="w-4 h-4 text-[#0D9488]" aria-hidden="true" />
-                        <p className="text-sm font-bold text-[#12304A]">
-                          {item.doctor_name} ·{' '}
-                          {item.kind === 'general' ? (isBn ? 'সাধারণ পরামর্শ' : 'General appointment') : item.kind === 'heart' ? 'Cleveland' : (isBn ? 'পুরোনো পিমা রেকর্ড' : 'Archived Pima record')}
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <UserAvatar
+                        userId={item.doctor_id}
+                        name={item.doctor_name}
+                        hasAvatar={Boolean(item.doctor_has_avatar)}
+                        version={avatarVersion}
+                        size="sm"
+                        rounded
+                        tone="teal"
+                      />
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="text-sm font-bold text-[#12304A]">
+                            {item.doctor_name} ·{' '}
+                            {item.kind === 'general' ? (isBn ? 'সাধারণ পরামর্শ' : 'General appointment') : item.kind === 'heart' ? 'Cleveland' : (isBn ? 'পুরোনো পিমা রেকর্ড' : 'Archived Pima record')}
+                          </p>
+                        </div>
+                        {item.doctor_specialty && (
+                          <p className="text-[11px] font-semibold text-[#0F766E]">
+                            {formatSpecialtyLabel(item.doctor_specialty, isBn)}
+                          </p>
+                        )}
+                        <p className="text-xs font-mono text-[#64748B]">
+                          {item.date} · {item.time}
                         </p>
-                      </div>
-                      <p className="text-xs font-mono text-[#64748B]">
-                        {item.date} · {item.time}
-                      </p>
                       {item.historical_only && <ArchivedPima record={item} isBn={isBn} />}
                       {item.suggested_date && (
                         <p className="text-xs font-semibold text-[#0F766E]">
@@ -569,12 +686,13 @@ function Appointments({ mode = 'patient', onChanged }) {
                           {isBn ? 'ডাক্তারের নোট:' : 'Doctor note:'} {item.doctor_note}
                         </p>
                       )}
-                      <div className="pt-1">
-                        <StatusBadge
-                          tone={STATUS_TONE[item.status] || 'neutral'}
-                          size="sm"
-                          label={t(STATUS_KEY[item.status] || 'apptPending')}
-                        />
+                        <div className="pt-1">
+                          <StatusBadge
+                            tone={STATUS_TONE[item.status] || 'neutral'}
+                            size="sm"
+                            label={t(STATUS_KEY[item.status] || 'apptPending')}
+                          />
+                        </div>
                       </div>
                     </div>
 

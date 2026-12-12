@@ -29,6 +29,7 @@ import {
 import { getDashboardPath } from '../utils/roles';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import UserAvatar from './ui/UserAvatar';
 
 const ROLE_NAV_CONFIG = {
   patient: [
@@ -94,7 +95,7 @@ const SECONDARY_PATIENT_LINKS = [
 function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout, user, token } = useAuth();
+  const { logout, user, token, avatarVersion } = useAuth();
   const { lang, setLang, t } = useLanguage();
   const menuTrigger = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -191,14 +192,29 @@ function Navbar() {
             </div>
           </Link>
 
-          {/* Right Controls: Role Badge, Language Switcher, Auth Action, Mobile Menu Trigger */}
+          {/* Right Controls: Role Badge, User Avatar, Language Switcher, Auth Action, Mobile Menu Trigger */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {signedIn && roleBadgeConfig && (
-              <span
-                className={`hidden md:inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold ${roleBadgeConfig.classes}`}
+              <Link
+                to={homePath}
+                className="hidden md:inline-flex items-center gap-2 pr-2.5 pl-1 py-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 transition-colors"
+                title={user?.full_name || user?.name || user?.username || roleBadgeConfig.label}
               >
-                {roleBadgeConfig.label}
-              </span>
+                <UserAvatar
+                  userId={user?.id}
+                  name={user?.full_name || user?.name || user?.username || roleBadgeConfig.label}
+                  hasAvatar={Boolean(user?.has_avatar)}
+                  version={avatarVersion}
+                  size="xs"
+                  rounded
+                  tone={activeRole === 'doctor' ? 'teal' : activeRole === 'admin' ? 'slate' : 'navy'}
+                />
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold ${roleBadgeConfig.classes}`}
+                >
+                  {roleBadgeConfig.label}
+                </span>
+              </Link>
             )}
 
             {/* Bilingual Language Toggle */}
@@ -345,12 +361,23 @@ function Navbar() {
             className="lg:hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-white border-t border-[#E2E8F0] shadow-clinical-lg px-4 pt-3 pb-5 space-y-4"
           >
             {signedIn && roleBadgeConfig && (
-              <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F6F9FC] border border-[#E2E8F0]">
-                <div className="text-xs font-semibold text-[#12304A] truncate">
-                  {user?.full_name || user?.name || user?.username || 'VitaGuard User'}
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F6F9FC] border border-[#E2E8F0]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <UserAvatar
+                    userId={user?.id}
+                    name={user?.full_name || user?.name || user?.username || 'VitaGuard User'}
+                    hasAvatar={Boolean(user?.has_avatar)}
+                    version={avatarVersion}
+                    size="sm"
+                    rounded
+                    tone={activeRole === 'doctor' ? 'teal' : activeRole === 'admin' ? 'slate' : 'navy'}
+                  />
+                  <div className="text-xs font-semibold text-[#12304A] truncate">
+                    {user?.full_name || user?.name || user?.username || 'VitaGuard User'}
+                  </div>
                 </div>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${roleBadgeConfig.classes}`}
+                  className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold shrink-0 ${roleBadgeConfig.classes}`}
                 >
                   {roleBadgeConfig.label}
                 </span>

@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import API from '../services/api';
+import { Camera, Eye, FileCheck2, Stethoscope } from 'lucide-react';
+import API, { getApiError } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import CoordinationPanel from '../components/CoordinationPanel';
 import NotificationCenter from '../components/NotificationCenter';
+import UserAvatar from '../components/ui/UserAvatar';
+import DocumentPreviewModal from '../components/ui/DocumentPreviewModal';
+import { formatSpecialtyLabel } from '../constants/specialties';
+import { AVATAR_ACCEPT, uploadUserMedia, validateSelectedFile } from '../utils/mediaUpload';
 
 function AdminDashboard() {
-  const { logout } = useAuth();
+  const { logout, user, avatarVersion, updateUserProfile, bumpAvatarVersion } = useAuth();
   const { lang } = useLanguage();
   const isBn = lang === 'bn';
   const navigate = useNavigate();
@@ -27,8 +32,12 @@ function AdminDashboard() {
   const [security, setSecurity] = useState(null);
   const [auditRows, setAuditRows] = useState([]);
   const [aiGovernance, setAiGovernance] = useState(null);
+  const [docPreview, setDocPreview] = useState(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
 
   const [dashboardData, setDashboardData] = useState({
+    admin_id: null,
+    admin_has_avatar: false,
     admin_name: 'Administrator',
     active_patients: 0,
     disabled_patients: 0,
@@ -90,6 +99,8 @@ function AdminDashboard() {
       const response = await API.get('/api/admin/dashboard');
       const data = response.data;
       setDashboardData({
+        admin_id: data.admin_id ?? user?.id ?? null,
+        admin_has_avatar: Boolean(data.admin_has_avatar),
         admin_name: data.admin_name || 'Administrator',
         active_patients: data.active_patients ?? 0,
         disabled_patients: data.disabled_patients ?? 0,
@@ -115,6 +126,27 @@ function AdminDashboard() {
       console.warn('Fallback loading admin data');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAdminAvatarUpload = async (file) => {
+    if (!file) return;
+    const errText = validateSelectedFile(file, 'profile_picture', isBn);
+    if (errText) {
+      setActionNotice(errText);
+      return;
+    }
+    setAvatarBusy(true);
+    try {
+      await uploadUserMedia('profile_picture', file);
+      setDashboardData((prev) => ({ ...prev, admin_has_avatar: true }));
+      updateUserProfile({ has_avatar: true });
+      bumpAvatarVersion(dashboardData.admin_id || user?.id);
+      setActionNotice(isBn ? 'অ্যাডমিন প্রোফাইল ছবি আপডেট হয়েছে।' : 'Administrator profile picture updated.');
+    } catch (err) {
+      setActionNotice(getApiError(err, isBn ? 'ছবি আপলোড করা যায়নি।' : 'Could not upload profile picture.'));
+    } finally {
+      setAvatarBusy(false);
     }
   };
 
@@ -476,19 +508,50 @@ function AdminDashboard() {
 
         {/* Header Banner */}
         <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs uppercase tracking-wider font-bold text-clinical-navy bg-clinical-navy-50 px-2.5 py-0.5 rounded-full">
-                System Administrator
-              </span>
-              <span className="text-xs text-slate-400">VitaGuard AI Governance</span>
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+              <UserAvatar
+                userId={dashboardData.admin_id || user?.id}
+                name={dashboardData.admin_name}
+                hasAvatar={Boolean(dashboardData.admin_has_avatar || user?.has_avatar)}
+                version={avatarVersion}
+                size="lg"
+                rounded
+                tone="slate"
+              />
+              <label
+                htmlFor="admin-avatar-upload"
+                title={isBn ? 'প্রোফাইল ছবি পরিবর্তন করুন' : 'Upload or change profile picture'}
+                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#12304A] hover:bg-[#0D9488] text-white flex items-center justify-center shadow-sm border-2 border-white cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+              </label>
+              <input
+                id="admin-avatar-upload"
+                type="file"
+                accept={AVATAR_ACCEPT}
+                disabled={avatarBusy}
+                onChange={(e) => {
+                  if (e.target.files?.[0]) handleAdminAvatarUpload(e.target.files[0]);
+                  e.target.value = '';
+                }}
+                className="sr-only"
+              />
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
-              Welcome, {dashboardData.admin_name}!
-            </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Oversee patient account safety, doctor credential reviews, public notice moderation, and privacy-preserving coordination metrics.
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs uppercase tracking-wider font-bold text-clinical-navy bg-clinical-navy-50 px-2.5 py-0.5 rounded-full">
+                  System Administrator
+                </span>
+                <span className="text-xs text-slate-400">VitaGuard AI Governance</span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 break-words">
+                Welcome, {dashboardData.admin_name}!
+              </h1>
+              <p className="text-sm text-slate-500 mt-0.5">
+                Oversee patient account safety, doctor credential reviews, public notice moderation, and privacy-preserving coordination metrics.
+              </p>
+            </div>
           </div>
           <button
             onClick={fetchDashboard}
@@ -625,6 +688,7 @@ function AdminDashboard() {
                   <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500 bg-slate-50">
                     <th className="py-3 px-4">Patient Name</th>
                     <th className="py-3 px-4">Email</th>
+                    <th className="py-3 px-4">NID / DOB Docs</th>
                     <th className="py-3 px-4">Account Status</th>
                     <th className="py-3 px-4">Active Warning</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -633,10 +697,67 @@ function AdminDashboard() {
                 <tbody className="divide-y divide-slate-100">
                   {dashboardData.patient_accounts.map((p) => {
                     const isAct = p.is_active ?? p.status === 'Active';
+                    const hasNid = Boolean(p.documents?.nid_certificate);
+                    const hasDob = Boolean(p.documents?.dob_certificate);
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/50">
-                        <td className="py-3.5 px-4 font-semibold text-slate-800">{p.name}</td>
+                        <td className="py-3.5 px-4 font-semibold text-slate-800">
+                          <div className="flex items-center gap-2.5">
+                            <UserAvatar
+                              userId={p.id}
+                              name={p.name}
+                              hasAvatar={Boolean(p.has_avatar)}
+                              version={avatarVersion}
+                              size="xs"
+                              rounded
+                              tone="navy"
+                            />
+                            <span>{p.name}</span>
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4 text-slate-600 font-mono text-xs">{p.email}</td>
+                        <td className="py-3.5 px-4 text-xs">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {hasNid ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDocPreview({
+                                    userId: p.id,
+                                    docKind: 'nid_certificate',
+                                    title: `${p.name} — NID Document`,
+                                    subtitle: p.documents.nid_certificate.original_name || '',
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 cursor-pointer"
+                              >
+                                <Eye className="w-3 h-3" aria-hidden="true" />
+                                <span>NID</span>
+                              </button>
+                            ) : (
+                              <span className="text-slate-400">NID: —</span>
+                            )}
+                            {hasDob ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDocPreview({
+                                    userId: p.id,
+                                    docKind: 'dob_certificate',
+                                    title: `${p.name} — DOB Certificate`,
+                                    subtitle: p.documents.dob_certificate.original_name || '',
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 font-semibold hover:bg-teal-100 cursor-pointer"
+                              >
+                                <Eye className="w-3 h-3" aria-hidden="true" />
+                                <span>DOB</span>
+                              </button>
+                            ) : (
+                              <span className="text-slate-400">DOB: —</span>
+                            )}
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4">
                           <span
                             className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
@@ -741,48 +862,88 @@ function AdminDashboard() {
             {filteredDoctors.map((doctor) => (
               <div key={doctor.id} className="border border-slate-200 rounded-xl p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div className="text-sm space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-slate-900">{doctor.name}</p>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase ${doctorStatusPill(
-                          doctor.verification_status
-                        )}`}
-                      >
-                        {String(doctor.verification_status || 'pending').replace('_', ' ')}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500">
-                      BMDC {doctor.bmdc_number || '—'} · {doctor.specialty || '—'} · {doctor.workplace || '—'}
-                    </p>
-                    {doctor.latest_review_note && (
-                      <p className="text-xs text-slate-600 italic">
-                        Last review note: “{doctor.latest_review_note}”
+                  <div className="flex items-start gap-3 min-w-0">
+                    <UserAvatar
+                      userId={doctor.id}
+                      name={doctor.name}
+                      hasAvatar={Boolean(doctor.has_avatar)}
+                      version={avatarVersion}
+                      size="md"
+                      rounded
+                      tone="teal"
+                    />
+                    <div className="text-sm space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-bold text-slate-900">{doctor.name}</p>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase ${doctorStatusPill(
+                            doctor.verification_status
+                          )}`}
+                        >
+                          {String(doctor.verification_status || 'pending').replace('_', ' ')}
+                        </span>
+                        {doctor.specialty && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] text-[11px] font-bold">
+                            <Stethoscope className="w-3 h-3" aria-hidden="true" />
+                            <span>{formatSpecialtyLabel(doctor.specialty, isBn)}</span>
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        BMDC {doctor.bmdc_number || '—'} · {doctor.workplace || '—'}
                       </p>
-                    )}
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        {doctor.has_bmdc_certificate ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDocPreview({
+                                userId: doctor.id,
+                                docKind: 'bmdc_certificate',
+                                title: `${doctor.name} — BMDC Certificate`,
+                                subtitle: doctor.documents?.bmdc_certificate?.original_name || `BMDC ${doctor.bmdc_number || ''}`,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 cursor-pointer"
+                          >
+                            <FileCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{isBn ? 'বিএমডিসি সার্টিফিকেট দেখুন' : 'View BMDC Certificate'}</span>
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-amber-700 font-medium">
+                            {isBn ? 'বিএমডিসি সার্টিফিকেট ফাইল আপলোড করা হয়নি' : 'No BMDC certificate file attached yet'}
+                          </span>
+                        )}
+                      </div>
+                      {doctor.latest_review_note && (
+                        <p className="text-xs text-slate-600 italic">
+                          Last review note: “{doctor.latest_review_note}”
+                        </p>
+                      )}
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => loadDoctorDetail(doctor.id)}
-                      className="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg"
+                      className="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg cursor-pointer"
                     >
                       {selectedDoctorId === doctor.id ? 'Close file' : 'Open file'}
                     </button>
                     <button
                       onClick={() => reviewDoctor(doctor.id, 'information_requested')}
-                      className="px-3 py-1.5 bg-amber-50 text-amber-800 text-xs font-bold rounded-lg border border-amber-200"
+                      className="px-3 py-1.5 bg-amber-50 text-amber-800 text-xs font-bold rounded-lg border border-amber-200 cursor-pointer"
                     >
                       Request info
                     </button>
                     <button
                       onClick={() => reviewDoctor(doctor.id, 'approved')}
-                      className="px-3 py-1.5 bg-clinical-navy text-white text-xs font-bold rounded-lg"
+                      className="px-3 py-1.5 bg-clinical-navy text-white text-xs font-bold rounded-lg cursor-pointer"
                     >
                       Approve
                     </button>
                     <button
                       onClick={() => reviewDoctor(doctor.id, 'rejected')}
-                      className="px-3 py-1.5 bg-rose-50 text-rose-600 text-xs font-bold rounded-lg border border-rose-200"
+                      className="px-3 py-1.5 bg-rose-50 text-rose-600 text-xs font-bold rounded-lg border border-rose-200 cursor-pointer"
                     >
                       Reject
                     </button>
@@ -790,11 +951,32 @@ function AdminDashboard() {
                 </div>
                 {selectedDoctorId === doctor.id && verificationDetail && (
                   <div className="bg-slate-50 rounded-lg p-3 text-xs space-y-2 border border-slate-200">
-                    <p>
-                      Documents uploaded:{' '}
-                      {(verificationDetail.claimed_documents || []).every((d) => d.file_uploaded) ? 'yes' : 'no'}
-                    </p>
-                    <p>Independently verified: no</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p>
+                        BMDC certificate uploaded:{' '}
+                        <strong>
+                          {(verificationDetail.claimed_documents || []).some((d) => d.file_uploaded) ? 'yes' : 'no'}
+                        </strong>
+                      </p>
+                      {(verificationDetail.claimed_documents || []).some((d) => d.file_uploaded) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDocPreview({
+                              userId: doctor.id,
+                              docKind: 'bmdc_certificate',
+                              title: `${doctor.name} — BMDC Certificate`,
+                              subtitle: `BMDC ${doctor.bmdc_number || ''}`,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0F766E] text-white text-xs font-bold cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Inspect Certificate</span>
+                        </button>
+                      )}
+                    </div>
+                    <p>Independently verified by government registry: no</p>
                     <ul className="list-disc pl-4 space-y-0.5">
                       {(verificationDetail.checklist || []).map((item) => (
                         <li key={item}>{item}</li>
@@ -984,6 +1166,16 @@ function AdminDashboard() {
           </div>
         </div>
       )}
+
+      <DocumentPreviewModal
+        open={Boolean(docPreview)}
+        onClose={() => setDocPreview(null)}
+        userId={docPreview?.userId}
+        docKind={docPreview?.docKind}
+        title={docPreview?.title || ''}
+        subtitle={docPreview?.subtitle || ''}
+        isBn={isBn}
+      />
     </div>
   );
 }

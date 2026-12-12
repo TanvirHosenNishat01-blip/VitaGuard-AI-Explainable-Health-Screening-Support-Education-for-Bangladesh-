@@ -94,19 +94,21 @@ function ShapChart({ shapPayload, title, localContribution = false }) {
       </div>
 
       <EvidenceDetails label={isBn ? 'সারণিতে মানগুলো দেখুন' : 'Read the values in a table'}>
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{title || sourceLabel}</caption>
-          <thead><tr>
-            <th scope="col">{isBn ? 'ইনপুট' : 'Feature'}</th>
-            <th scope="col">{isBn ? 'মান' : 'Value'}</th>
-          </tr></thead>
-          <tbody>{rows.map(({ name, value }, index) => (
-            <tr key={index} className="border-t border-slate-200">
-              <th scope="row" className="py-2 font-medium">{name}</th>
-              <td>{value}</td>
-            </tr>
-          ))}</tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{title || sourceLabel}</caption>
+            <thead><tr>
+              <th scope="col" className="pr-3">{isBn ? 'ইনপুট' : 'Feature'}</th>
+              <th scope="col">{isBn ? 'মান' : 'Value'}</th>
+            </tr></thead>
+            <tbody>{rows.map(({ name, value }, index) => (
+              <tr key={index} className="border-t border-slate-200">
+                <th scope="row" className="py-2 pr-3 font-medium">{name}</th>
+                <td>{value}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
       </EvidenceDetails>
     </div>
   );

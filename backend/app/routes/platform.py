@@ -27,6 +27,7 @@ from app.services.intelligence import explain_center, fairness_report, governanc
 from app.services.notify import notify, serialize_notification
 from app.services.phase2 import plain_text
 from app.services.privacy import CONSENT_VERSION, consent_is_withdrawn
+from app.services.user_media import get_user_media_summary, has_avatar
 
 from app.services.pima_archive import archive_metadata, guideline_archive
 
@@ -187,9 +188,11 @@ def doctor_directory(
                 "name": doctor.full_name or doctor.name or doctor.username,
                 "specialty": doctor.specialty,
                 "workplace": doctor.workplace,
+                "has_avatar": has_avatar(doctor.id),
+                "has_bmdc_certificate": "bmdc_certificate" in get_user_media_summary(doctor.id)["documents"],
                 "verification_status": "approved",
-                "credential_note_en": "An admin reviewed the claimed registration text. This is not a government seal.",
-                "credential_note_bn": "অ্যাডমিন দাবি করা নিবন্ধন লেখা দেখেছে। এটি সরকারি সিল নয়।",
+                "credential_note_en": "An admin reviewed the claimed registration details. This is not a government seal.",
+                "credential_note_bn": "অ্যাডমিন দাবি করা নিবন্ধন তথ্য দেখেছে। এটি সরকারি সিল নয়।",
             }
             for doctor in doctors
         ]
@@ -317,6 +320,8 @@ def doctor_verification_detail(
         .order_by(VerificationReview.id.desc())
         .all()
     )
+    doc_media = get_user_media_summary(doctor.id)
+    bmdc_doc = doc_media["documents"].get("bmdc_certificate")
     return {
         "doctor": {
             "id": doctor.id,
@@ -326,14 +331,17 @@ def doctor_verification_detail(
             "workplace": doctor.workplace,
             "bmdc_number": doctor.bmdc_number,
             "verification_status": doctor.verification_status,
+            "has_avatar": doc_media["has_avatar"],
             "created_at": doctor.created_at.isoformat() if doctor.created_at else None,
         },
         "claimed_documents": [
             {
                 "kind": "medical_registration",
-                "label": "BMDC number as typed text",
+                "doc_kind": "bmdc_certificate",
+                "label": "BMDC registration & uploaded certificate" if bmdc_doc else "BMDC number as typed text",
                 "value": doctor.bmdc_number,
-                "file_uploaded": False,
+                "file_uploaded": bmdc_doc is not None,
+                "document": bmdc_doc,
                 "independently_verified": False,
             }
         ],
@@ -342,7 +350,8 @@ def doctor_verification_detail(
             "Claimed specialization is recorded",
             "Claimed workplace is recorded",
             "Registration text is present",
-            "No independent registry check has been run",
+            "BMDC certificate file attached for admin inspection" if bmdc_doc else "No BMDC certificate file uploaded yet",
+            "No independent government registry check has been run",
         ],
         "history": [
             {

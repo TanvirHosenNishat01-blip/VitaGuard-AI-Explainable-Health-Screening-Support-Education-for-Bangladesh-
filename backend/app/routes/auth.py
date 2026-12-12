@@ -15,6 +15,7 @@ import pyotp
 
 from app.database.database import get_db
 from app.models.models import User
+from app.services.user_media import get_user_media_summary, has_avatar
 from app.auth import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     add_audit,
@@ -83,6 +84,7 @@ def _auth_response(user: User) -> dict:
         data={"sub": str(user.id), "username": user.username, "role": user.role}
     )
     return {
+        "id": user.id,
         "token": access_token,
         "access_token": access_token,
         "token_type": "bearer",
@@ -91,6 +93,7 @@ def _auth_response(user: User) -> dict:
         "full_name": user.full_name or user.username,
         "verification_status": user.verification_status or "not_required",
         "auth_provider": user.auth_provider or "password",
+        "has_avatar": has_avatar(user.id),
     }
 
 
@@ -367,6 +370,7 @@ def google_auth(payload: GoogleAuthPayload, db: Session = Depends(get_db)):
 def get_user_profile(current_user: Optional[User] = Depends(get_current_user)):
     if not current_user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+    media_summary = get_user_media_summary(current_user.id)
     return {
         "id": current_user.id,
         "username": current_user.username,
@@ -382,4 +386,6 @@ def get_user_profile(current_user: Optional[User] = Depends(get_current_user)):
         "sex": current_user.sex,
         "age": age_from_iso(current_user.date_of_birth),
         "auth_provider": current_user.auth_provider or "password",
+        "has_avatar": media_summary["has_avatar"],
+        "documents": media_summary["documents"],
     }
