@@ -50,7 +50,7 @@ Non-communicable diseases—particularly Type 2 Diabetes and Cardiovascular Dise
 
 | Readiness Dimension | Verified Status | Scope & Boundary |
 |---|---|---|
-| **Local Software Engineering** | **VERIFIED (`PASS`)** | Exercised across 63 automated backend/research tests, 2 live HTTP smoke checks, 76 public route-language pairs, 18 signed-in role-language views across 9 viewport widths (`320px–1920px`), and production Vite builds. |
+| **Local Software Engineering** | **VERIFIED (`PASS`)** | Exercised across 64 automated backend/research tests (9 backend suites + 1 ML research suite), 2 live HTTP smoke checks, 76 public route-language pairs, 18 signed-in role-language views across 9 viewport widths (`320px–1920px`), and production Vite builds (`0` unmatched routes/links). |
 | **Research & Competition Demo** | **READY (`v1.0.0-research-demo`)** | Ready for local loopback demonstration using synthetic profiles and the isolated presentation fixture (`backend/presentation/vitaguard_presentation.db`). |
 | **Offline Candidate Models** | **RETAINED OFFLINE** | Three nested-CV spline candidates (`diabd_offline.joblib`, `pima_offline.joblib`, `cleveland_offline.joblib`) and harmonized 7-feature research artifacts remain strictly offline; none met promotion criteria. |
 | **Independent Clinical Validation** | **BLOCKED** | No approved external Bangladesh validation cohort with harmonized predictors and adjudicated clinical outcomes is available in the repository. |
@@ -84,7 +84,7 @@ Non-communicable diseases—particularly Type 2 Diabetes and Cardiovascular Dise
 9. **Knowledge Hub & Interactive Concept Graph (`/knowledge`, `/knowledge/articles/:articleId`, `/knowledge/graph`):** Bilingual educational articles, lexical project-note search with source citations, and a keyboard-navigable governance/clinical concept graph.
 10. **Bangladesh Hospital Directory (`/hospitals`, `/hospitals/:hospitalId`):** Multi-branch private hospital directory with district/specialty filters, race-condition-safe filter updates, and explicit badges where phone/address fields are unverified.
 11. **Labeled Blood Network Simulation (`/blood`):** Synthetic donor directory (`STATIC_DONORS`), simulated blood-request workflow, 48-hour duplicate detection, and private donor preference toggle (never added to public synthetic listings).
-12. **Patient, Doctor & TOTP-Admin Workspaces (`/dashboard`, `/doctors`, `/messages`, `/doctor/dashboard`, `/admin/dashboard`):** Read-only historical archive isolation (`ArchivedPima.jsx`), general appointments without prior screening (`kind="general"`), doctor blocked-time scheduling, bounded patient–doctor messaging, right-to-erasure deletion requests, TOTP-gated admin verification, and AI governance registry inspection.
+12. **Patient, Doctor & TOTP-Admin Workspaces (`/dashboard`, `/doctors`, `/messages`, `/doctor/dashboard`, `/admin/dashboard`):** Read-only historical archive isolation (`ArchivedPima.jsx`), bilingual doctor specialty directory & appointment filtering (`specialties.js`), doctor BMDC certificate uploads & admin inspection (`DocumentPreviewModal.jsx`), patient NID & DOB certificate uploads (owner + admin only), relationship-scoped profile pictures across all 3 roles (`UserAvatar.jsx`), general appointments without prior screening (`kind="general"`), doctor blocked-time scheduling, bounded patient–doctor messaging, right-to-erasure deletion requests (including uploaded media cleanup), TOTP-gated admin verification, and AI governance registry inspection.
 13. **Competition Briefing & Pitch Portal (`/presentation`, `/architecture`, `/security`, `/data`, `/governance`, `/audit`, `/pitchdeck`, `/app`, `/demo-user`, `/demo-doctor`, `/demo-admin`):** Public read-only briefing slides and architectural summaries.
 
 </details>
@@ -270,9 +270,9 @@ In [`ML_Research/ML_Engineering_Optimization/`](ML_Research/ML_Engineering_Optim
 
 | Module / Workspace | Routes | Target Users & Capabilities |
 |---|---|---|
-| **Patient Workspace** | `/dashboard`, `/doctors`, `/messages` | View saved history (with read-only archive warnings on historical Pima/Cleveland rows and exclusion from current risk summaries), inspect clinical guidelines, book **general appointments (`kind="general"`, `record_id=0`)** without needing a screening score, message authorized doctors, withdraw consent, or request data deletion. |
-| **Doctor Workspace** | `/doctor/dashboard`, `/messages`, `/notices` | Requires administrator approval of registration/BMDC text. Confirm, decline, suggest reschedules, or complete appointments; block unavailable time slots; view patient records **strictly after a confirmed appointment or an authored clinical guideline** (patient email is never exposed); publish health notices. |
-| **Administrator Workspace** | `/admin/dashboard` (`9` tabs) | Mandatory password + **6-digit TOTP authenticator code**. Review pending doctor registrations, toggle user status, moderate notices and blood simulation rows, inspect coordination health (`bodies_exposed: false`), review privacy requests, audit logs, and inspect the AI Governance registry. |
+| **Patient Workspace** | `/dashboard`, `/doctors`, `/messages` | View saved history (with read-only archive warnings on historical Pima/Cleveland rows and exclusion from current risk summaries), filter and choose approved doctors by **medical specialty** (Medicine, Cardiology, Diabetology, etc.), upload a profile picture plus private **NID & DOB certificates** (viewable only by owner & admin), inspect clinical guidelines, book **general appointments (`kind="general"`, `record_id=0`)** without needing a screening score, message authorized doctors, withdraw consent, or request data deletion (wiping stored media). |
+| **Doctor Workspace** | `/doctor/dashboard`, `/messages`, `/notices` | Requires administrator approval of registration/BMDC credentials. Select a structured medical specialty, upload a **BMDC certificate (`JPG/PNG/WebP/PDF`)** and profile picture during registration or resubmission, confirm/decline/reschedule/complete appointments, block unavailable time slots, view authorized patient avatars and records **strictly after a confirmed appointment or an authored clinical guideline** (patient email & NID/DOB documents are never exposed), and publish health notices. |
+| **Administrator Workspace** | `/admin/dashboard` (`9` tabs) | Mandatory password + **6-digit TOTP authenticator code**. Upload admin profile picture, review pending doctor registrations and inspect uploaded **BMDC certificates** (internal review only—not an official government registry seal), inspect patient **NID & DOB documents** with automatic `ADMIN_DOCUMENT_VIEWED` audit logging, toggle user status, moderate notices and blood simulation rows, inspect coordination health (`bodies_exposed: false`), review privacy requests, audit logs, and inspect the AI Governance registry. |
 | **Healthcare Education & Devices** | `/awareness`, `/devices`, `/notices` | Multimedia awareness guides, practical reference ranges, Bangladesh home health-device catalog ([`HealthDevices.jsx`](frontend/src/pages/HealthDevices.jsx)) with glucose (`mmol/L` $\leftrightarrow$ `mg/dL`) and BP unit converters, and clinician-authored health notices. |
 | **Knowledge Hub & Concept Graph** | `/knowledge`, `/knowledge/articles/:articleId`, `/knowledge/graph` | 39 bilingual educational articles, lexical project-document search ([`knowledge.py`](backend/app/services/knowledge.py)), and an interactive concept graph with keyboard node selection citing repository source files. |
 | **Bangladesh Hospital Directory** | `/hospitals`, `/hospitals/:hospitalId` | 73-branch private hospital catalog ([`bd_private_hospitals.py`](backend/app/data/bd_private_hospitals.py)) with search/district filtering, clipboard contact copy, and explicit unverified-field notices. |
@@ -282,7 +282,7 @@ In [`ML_Research/ML_Engineering_Optimization/`](ML_Research/ML_Engineering_Optim
 
 ## ⚙️ 10. Backend Architecture, API Reference & Security Controls
 
-The backend ([`backend/app/main.py`](backend/app/main.py)) mounts 12 modular routers under `/api` and enforces defense-in-depth security controls:
+The backend ([`backend/app/main.py`](backend/app/main.py)) mounts 13 modular routers under `/api` and enforces defense-in-depth security controls:
 - **Fail-Closed Signing Key & Production CORS ([`backend/app/security_config.py`](backend/app/security_config.py)):** Refuses startup if `JWT_SECRET` / `JWT_SECRET_KEY` is missing, shorter than 32 characters, or matches known weak placeholders. In production (`VITAGUARD_ENV=production`), startup fails closed if `CORS_ORIGINS` is missing, blank, or separator-only, and wildcard Vercel regexes are disabled outside local development.
 - **Authentication & Role Isolation ([`backend/app/auth.py`](backend/app/auth.py), [`backend/app/services/care_access.py`](backend/app/services/care_access.py)):** `bcrypt` password hashing, `HS256` JWT validation (`iss="vitaguard-ai"`, `aud="vitaguard-api"`), RFC 6238 TOTP verification for administrators, and strict patient–doctor chart access verification.
 - **HTTP Security Headers:** Every response includes `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, and `Cache-Control: no-store`.
@@ -303,7 +303,8 @@ The backend ([`backend/app/main.py`](backend/app/main.py)) mounts 12 modular rou
 | [`routes/directory.py`](backend/app/routes/directory.py) | `GET /api/knowledge/categories`, `GET /api/knowledge/articles`, `GET /api/knowledge/articles/{id}`, `GET /api/knowledge/suggestions`, `POST /api/knowledge/articles`, `GET /api/hospitals`, `GET /api/hospitals/filters`, `GET /api/hospitals/{id}` | Bilingual knowledge article catalog and 73-branch Bangladesh private hospital directory. |
 | [`routes/blood.py`](backend/app/routes/blood.py) | `GET /api/blood/locations`, `GET /api/blood/requests`, `GET /api/blood/requests/mine`, `POST /api/blood/requests`, `POST /api/blood/requests/{id}/cancel`, `GET /api/blood/requests/{id}/history`, `DELETE /api/blood/requests/{id}`, `GET /api/blood/donors`, `GET /api/blood/donor-profile`, `PUT /api/blood/donor-profile`, `GET /api/blood/requests/{id}/matches`, `POST /api/blood/requests/{id}/interest`, `POST /api/blood/requests/{id}/report` | Labeled blood network simulation with synthetic donors and 48-hour duplicate window flagging. |
 | [`routes/notices.py`](backend/app/routes/notices.py) | `GET /api/notices`, `POST /api/notices`, `POST /api/notices/{id}/replies`, `POST /api/notices/{id}/report`, `GET /api/admin/notices`, `POST /api/admin/notices/{id}/hide`, `POST /api/admin/replies/{id}/hide` | Doctor-published educational notices, replies, and admin moderation. |
-| [`routes/privacy.py`](backend/app/routes/privacy.py) | `GET /api/patient/privacy`, `POST /api/patient/consent/withdraw`, `POST /api/patient/deletion-request` | Patient consent withdrawal and privacy deletion request logging. |
+| [`routes/privacy.py`](backend/app/routes/privacy.py) | `GET /api/patient/privacy`, `POST /api/patient/consent/withdraw`, `POST /api/patient/deletion-request` | Patient consent withdrawal and privacy deletion request logging (including media cleanup on account deletion). |
+| [`routes/media.py`](backend/app/routes/media.py) | `GET /api/media/me`, `POST /api/media/me/upload`, `DELETE /api/media/me/{kind}`, `GET /api/media/users/{id}/avatar`, `GET /api/media/public/doctors/{id}/avatar`, `GET /api/media/users/{id}/documents/{kind}` | Magic-byte-validated profile pictures (`JPG/PNG/WebP`, max 2 MB) and BMDC/NID/DOB certificates (`JPG/PNG/WebP/PDF`, max 5 MB) stored outside SQLite (`backend/uploads/user_media/`), with relationship-scoped avatar RBAC and owner/admin-only document inspection. |
 
 </details>
 
@@ -318,17 +319,18 @@ All performance figures below come from local loopback benchmarks on synthetic f
 | **Backend Slot Availability (`GET /api/appointments/slots`)** | SQL statements per request (`16` slots evaluated) | `50` SQL statements | **`5` SQL statements** (`-90%`) | Bulk-loads day reservations for doctor and patient plus active doctor time blocks. |
 | **Backend Slot Availability Latency (Local Synthetic Fixture)** | Warm `TestClient` median (`p50`) latency | `25.03 ms` | **`9.60 ms`** *(and `5.41–7.90 ms` in later 100-sample checks)* | Local single-process SQLite benchmark; does not measure remote network or multi-worker contention. |
 | **Concurrent Booking Protection (`POST /api/appointments`)** | 4 simultaneous colliding requests (duplicate, doctor overlap, patient overlap) | Checked for race conditions | **`1` HTTP `200` + `3` HTTP `409`** per scenario | Prevents double-booking and rejects booking or rescheduling into doctor-blocked slots. |
-| **Frontend Main JS Entry Bundle (Vite `5.4.21`)** | Uncompressed / Gzip entry bundle size | `979.56 kB` (`313.34 kB` gzip) | **`240.47 kB` (`~78.7 kB` gzip)** | **~75% reduction in the main compressed entry bundle size** via `React.lazy` route splitting (`0` chunks $>500\text{ kB}$). This is a compressed entry-bundle reduction, **not** a 4× total website loading speed claim. |
+| **Frontend Main JS Entry Bundle (Vite `5.4.21`)** | Uncompressed / Gzip entry bundle size | `979.56 kB` (`313.34 kB` gzip) | **`240.47 kB` (`~78.7 kB` gzip)** baseline *(current build with shared avatar/media modules: `296.36 kB` / `99.53 kB` gzip)* | **~68–75% reduction in the main compressed entry bundle size** via `React.lazy` route splitting (`0` chunks $>500\text{ kB}$). This is a compressed entry-bundle reduction, **not** a total website loading speed multiplier claim. |
 
 ---
 
 ## 🧪 12. Automated Verification, Reproducibility & Protected Artifact Integrity
 
-- **Automated Test Suites (`63` Passing Tests + `2` Live Smoke Entrypoints):**
+- **Automated Test Suites (`64` Passing Tests Across `10` Suites + `2` Live Smoke Entrypoints):**
   - `backend/tests/test_final_model_safety.py` (`9` tests: HTTP `410` retirement for Pima & Cleveland across all roles, synthetic demo validation, archive isolation, general appointments, concurrent booking collisions, slot query count `= 5`, protected hashes)
   - `backend/tests/test_phase_a_security.py` (`14` tests: JWT, bcrypt, TOTP, RBAC, fail-closed production CORS)
   - `backend/tests/test_phase_b_privacy.py` (`6` tests: consent withdrawal, deletion requests, doctor chart access boundary)
   - `backend/tests/test_phase_c_platform.py` (`8` tests), `test_phase_d_coordination.py` (`5` tests), `test_phase_e_intelligence.py` (`8` tests), `test_phase_f_readiness.py` (`4` tests), `test_phase_g_ecosystem.py` (`4` tests)
+  - `backend/tests/test_user_media_and_relationships.py` (`1` end-to-end 3-role workflow test: BMDC/NID/DOB uploads, doctor specialty directory visibility, relationship-scoped avatar & document RBAC, magic-byte rejection, admin inspection audit logs, and account-deletion media cleanup)
   - `ML_Research/ML_Engineering_Optimization/test_research.py` (`5` research regression tests)
   - Live HTTP smoke scripts: `backend/test_api.py` and `tests/test_api.py`.
 - **Protected File Baseline (`440 / 440` Verified):**
@@ -389,11 +391,13 @@ TriNexus-VitaGuard-AI/
 ├── README.md                      # Comprehensive project, scientific & architecture reference
 ├── frontend/                      # React 18 + Vite 5 + Tailwind CSS application
 │   ├── src/
-│   │   ├── components/            # Navbar, Footer, Appointments, ArchivedPima, DiaBDAgeEvidence, ShapChart, UI primitives
+│   │   ├── components/            # Navbar, Footer, Appointments, ArchivedPima, DiaBDAgeEvidence, ShapChart, UserAvatar, DocumentPreviewModal & UI primitives
+│   │   ├── constants/             # Bilingual medical specialty catalog (specialties.js)
 │   │   ├── context/               # AuthContext.jsx & LanguageContext.jsx
 │   │   ├── data/                  # Bangladesh health devices catalog (healthDevices.js)
-│   │   ├── pages/                 # Lazy-loaded route views (Assessment, BangladeshScreen, DiabetesPredict, CardioPredict, etc.)
+│   │   ├── pages/                 # Lazy-loaded route views (Assessment, BangladeshScreen, DiabetesPredict, CardioPredict, Dashboards, DoctorDirectory, etc.)
 │   │   ├── services/              # Axios API client (api.js)
+│   │   ├── utils/                 # Validation schemas, role helpers & mediaUpload.js
 │   │   ├── App.jsx                # 38-pattern router with React.lazy code splitting & single main landmark
 │   │   └── i18n.js                # Bilingual dictionary (262 English & 262 Bengali keys)
 │   └── package.json
@@ -403,13 +407,14 @@ TriNexus-VitaGuard-AI/
 │   │   ├── database/              # SQLAlchemy engine & VITAGUARD_DB_PATH isolation
 │   │   ├── ml_models/             # bd_diabetes.joblib, cardio_model.joblib, cardio_scaler.joblib
 │   │   ├── models/                # SQLAlchemy ORM models (models.py, phase2.py) & schemas
-│   │   ├── routes/                # 12 modular API routers mounted under /api
-│   │   ├── services/              # Inference, TreeSHAP, WHO chart, archive isolation, care access, knowledge
+│   │   ├── routes/                # 13 modular API routers mounted under /api (including media.py)
+│   │   ├── services/              # Inference, TreeSHAP, WHO chart, archive isolation, care access, knowledge & user_media.py
 │   │   ├── auth.py                # JWT, Bcrypt, TOTP 2FA & Google OAuth verification
 │   │   ├── security_config.py     # Fail-closed signing secret & CORS policy enforcement
 │   │   └── main.py                # FastAPI entrypoint & SecurityHeadersMiddleware
 │   ├── scripts/                   # seed_presentation.py & verify_demo_database.py
-│   ├── tests/                     # 8 backend test suites (58 tests: security, privacy, safety, concurrency, readiness)
+│   ├── tests/                     # 9 backend test suites (59 tests: security, privacy, safety, concurrency, readiness, 3-role media RBAC)
+│   ├── uploads/                   # Gitignored runtime user media/certificate storage (outside SQLite schema)
 │   └── vitaguard.db               # Local application SQLite database (protected; never used by tests)
 ├── ML_Model/                      # Evaluation JSON records & historical Pima artifacts
 ├── ML_Research/                   # Offline research pipelines, leakage audits, calibration & 440-file protected.json
@@ -425,6 +430,11 @@ TriNexus-VitaGuard-AI/
 │   └── Phase14_Final_Statistical_Correction/ # ECE folded-normal, CV overlap & threshold provenance audit
 ├── dataset/                       # Historical Pima and Cleveland CSV tables & data dictionary
 ├── docs/                          # Release verification, governance registry, data cards, viva & demo guides
+├── Clinical_Governance_and_Cohort_Protocols/ # BMRC/DGHS governance, external validation & cohort protocols
+├── Presentation_and_Repo_Assets/  # Presentation briefs, project guide & repository assets
+├── Project_Audits_and_ML_Verification/ # Phase-by-phase ML & project audit records
+├── Security_and_API_Safety_Reports/ # Security, privacy, RBAC & API safety verification records
+├── UI_UX_and_Architecture_Specs/  # UI/UX audits, architecture specs & design records
 ├── submission/                    # Earlier readiness and consistency audit records
 └── tests/                         # Root API smoke script (test_api.py)
 ```
