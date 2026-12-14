@@ -73,6 +73,24 @@ function Footer() {
             >
               {t('notice')}
             </Link>
+            <Link
+              to="/devices"
+              className="hover:text-[#0D9488] transition-colors py-1"
+            >
+              {t('navDevices')}
+            </Link>
+            <Link
+              to="/hospitals"
+              className="hover:text-[#0D9488] transition-colors py-1"
+            >
+              {t('navHospitals')}
+            </Link>
+            <Link
+              to="/presentation"
+              className="hover:text-[#0D9488] transition-colors py-1"
+            >
+              {t('navBriefing')}
+            </Link>
           </nav>
         </div>
 

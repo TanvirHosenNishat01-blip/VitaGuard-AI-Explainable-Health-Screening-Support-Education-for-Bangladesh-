@@ -17,7 +17,10 @@ const ROWS = [
     inputs: ['Age, sex, BMI, blood pressure, family history', 'বয়স, লিঙ্গ, বিএমআই, রক্তচাপ, পারিবারিক ইতিহাস'],
     output: ['Uncalibrated screening index', 'ক্যালিব্রেট না করা স্ক্রিনিং সূচক'],
     explain: ['Local TreeSHAP', 'লোকাল TreeSHAP'],
-    access: ['Open. Result is not saved.', 'খোলা। ফল সেভ হয় না।'],
+    access: [
+      'Open. Saves automatically when signed in; screen-only for guests.',
+      'খোলা। লগইন থাকলে ড্যাশবোর্ডে সেভ হয়; গেস্ট হলে কেবল স্ক্রিনে দেখায়।',
+    ],
   },
   {
     name: ['Pima historical demonstration', 'পিমা ঐতিহাসিক প্রদর্শনী'],
@@ -41,7 +44,10 @@ const ROWS = [
     inputs: ['Age, sex, smoking, systolic pressure, BMI', 'বয়স, লিঙ্গ, ধূমপান, সিস্টোলিক চাপ, বিএমআই'],
     output: ['Ten-year cardiovascular risk from the chart cell', 'চার্টের ঘর অনুযায়ী দশ বছরের হৃদ্‌রোগ ও স্ট্রোকের ঝুঁকি'],
     explain: ['Lookup, not a model', 'খোঁজ, মডেল নয়'],
-    access: ['Open. A prior heart attack or stroke is refused.', 'খোলা। আগের হার্ট অ্যাটাক বা স্ট্রোক নিলে চলবে না।'],
+    access: [
+      'Open (saves when signed in). Refuses prior heart attack or stroke.',
+      'খোলা (লগইন থাকলে সেভ হয়)। আগে হার্ট অ্যাটাক বা স্ট্রোক থাকলে বন্ধ থাকে।',
+    ],
   },
 ];
 

@@ -59,16 +59,13 @@ const ROLE_NAV_CONFIG = {
     { to: '/admin/dashboard?tab=security', key: 'navAdminSecurity', icon: Settings },
   ],
   guest: [
-    { to: '/assessment', key: 'assessment', icon: Stethoscope, matchPrefix: ['/assessment', '/predict'] },
     { to: '/bangladesh', key: 'bangladesh', icon: Globe },
-    { to: '/blood', key: 'blood', icon: Droplets },
-    { to: '/notices', key: 'notice', icon: Bell },
-    { to: '/evaluation', key: 'evaluation', icon: BarChart3, matchPrefix: ['/evaluation', '/explain', '/fairness'] },
-    { to: '/awareness', key: 'awareness', icon: BookOpen },
-    { to: '/knowledge', key: 'navKnowledge', icon: FileText },
+    { to: '/assessment', key: 'assessment', icon: Stethoscope, matchPrefix: ['/assessment', '/predict'] },
     { to: '/hospitals', key: 'navHospitals', icon: Building2 },
+    { to: '/knowledge', key: 'navKnowledge', icon: FileText, matchPrefix: ['/knowledge', '/awareness'] },
     { to: '/devices', key: 'navDevices', icon: Cpu },
-    { to: '/presentation', key: 'navBriefing', icon: ClipboardCheck, matchPrefix: ['/presentation', '/architecture', '/security', '/data', '/governance', '/audit', '/pitchdeck', '/app', '/demo-user', '/demo-doctor', '/demo-admin'] },
+    { to: '/blood', key: 'blood', icon: Droplets },
+    { to: '/evaluation', key: 'evaluation', icon: BarChart3, matchPrefix: ['/evaluation', '/explain', '/fairness', '/presentation', '/architecture', '/security', '/data', '/governance', '/audit', '/pitchdeck'] },
   ],
 };
 
