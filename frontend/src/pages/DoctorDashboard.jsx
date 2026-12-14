@@ -18,7 +18,10 @@ function DoctorDashboard() {
   const isBn = lang === 'bn';
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState('cases');
+  const rawTab = new URLSearchParams(location.search).get('tab') || 'overview';
+  const activeTab = ['overview', 'reviews', 'appointments', 'cases', 'articles'].includes(rawTab)
+    ? rawTab
+    : 'overview';
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [loading, setLoading] = useState(false);
   const [doctorName, setDoctorName] = useState('Doctor');
@@ -122,19 +125,8 @@ function DoctorDashboard() {
     }
   };
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const tab = params.get('tab');
-    if (tab === 'articles') {
-      setActiveTab('articles');
-    } else if (tab === 'reviews' || tab === 'appointments' || tab === 'cases' || tab === 'profile') {
-      setActiveTab('cases');
-      setTimeout(() => {
-        const el = document.getElementById(`doctor-section-${tab}`);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
-  }, [location.search]);
+  // Tab routing is driven strictly by ?tab= (overview | reviews | appointments | cases | articles)
+  // so every Navbar link renders a dedicated view with zero scroll-hunting or repeated widgets.
 
   const mapNotices = (rows) =>
     (rows || []).map((item) => ({
@@ -333,102 +325,27 @@ function DoctorDashboard() {
         };
 
   return (
-    <div className="min-h-screen bg-clinical-bg flex flex-col lg:flex-row relative pb-20 lg:pb-0">
-      {/* Left Sidebar (Desktop lg+) */}
-      <aside className="hidden lg:flex w-64 bg-white border-r border-slate-200 flex-col justify-between p-6 shrink-0 min-h-[calc(100vh-4rem)] sticky top-16">
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">
-              {isBn ? 'ডাক্তার পোর্টাল' : 'Doctor Portal'}
-            </h1>
-            <p className="text-xs font-semibold text-clinical-navy mt-0.5">
-              {isBn ? 'ক্লিনিক্যাল ডিসিশন সাপোর্ট' : 'Clinical Decision Support'}
-            </p>
-          </div>
-
-          <nav className="space-y-2" aria-label="Doctor sidebar navigation">
-            <button
-              aria-pressed={activeTab === 'cases'}
-              onClick={() => setActiveTab('cases')}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                activeTab === 'cases'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-bold'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {isBn ? 'রোগীর কেস ও রিভিউ' : 'Patient Cases & Reviews'}
-            </button>
-            <button
-              aria-pressed={activeTab === 'articles'}
-              onClick={() => setActiveTab('articles')}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                activeTab === 'articles'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-bold'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {isBn ? 'হেলথ নোটিশ ও প্রশ্নোত্তর' : 'Health Notices & Q&A'}
-            </button>
-            <button
-              onClick={() => navigate('/messages')}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer flex items-center gap-2"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-[#0D9488]" />
-              <span>{isBn ? 'সমন্বয় বার্তা' : 'Coordination Messages'}</span>
-            </button>
-          </nav>
-        </div>
-
-        <button
-          onClick={handleLogout}
-          className="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl border border-rose-200 transition cursor-pointer"
-        >
-          {t('signOut')}
-        </button>
-      </aside>
-
+    <div className="min-h-screen bg-clinical-bg pb-20 lg:pb-8">
       {/* Main Content Area */}
-      <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-        <div className="max-w-6xl mx-auto space-y-6">
-          {/* Mobile/Tablet Section Switcher */}
-          <div className="lg:hidden flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 overflow-x-auto">
-            <button
-              type="button"
-              aria-pressed={activeTab === 'cases'}
-              onClick={() => setActiveTab('cases')}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                activeTab === 'cases'
-                  ? 'bg-clinical-navy text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'রোগীর কেস ও রিভিউ' : 'Patient Cases & Reviews'}
-            </button>
-            <button
-              type="button"
-              aria-pressed={activeTab === 'articles'}
-              onClick={() => setActiveTab('articles')}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                activeTab === 'articles'
-                  ? 'bg-clinical-navy text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'হেলথ নোটিশ' : 'Health Notices'}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/messages')}
-              className="px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4]"
-            >
-              {isBn ? 'বার্তা' : 'Messages'}
+      <div className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        {caseBanner && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2">
+            <span>{caseBanner}</span>
+            <button type="button" onClick={() => setCaseBanner('')} className="font-bold text-emerald-700 cursor-pointer">
+              ✕
             </button>
           </div>
+        )}
 
+        {/* ============================================================ */}
+        {/* TAB 1: OVERVIEW & PROFILE (/doctor/dashboard)                */}
+        {/* ============================================================ */}
+        {activeTab === 'overview' && (
+          <>
           {/* Header Banner */}
           <div
             id="doctor-section-profile"
-            className="scroll-mt-20 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4"
+            className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4"
           >
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
               <div className="flex items-start gap-4 min-w-0">
@@ -486,23 +403,13 @@ function DoctorDashboard() {
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => navigate('/messages')}
-                  className="px-3.5 py-2 bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-bold rounded-lg border border-[#99F6E4] transition cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>{isBn ? 'সমন্বয় বার্তা' : 'Coordination Messages'}</span>
-                </button>
-                <button
-                  onClick={fetchDashboardRecords}
-                  disabled={loading}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition cursor-pointer disabled:opacity-50"
-                >
-                  {loading ? (isBn ? 'লোড হচ্ছে...' : 'Refreshing...') : isBn ? 'রিফ্রেশ' : 'Refresh Records'}
-                </button>
-              </div>
+              <button
+                onClick={fetchDashboardRecords}
+                disabled={loading}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                {loading ? (isBn ? 'লোড হচ্ছে...' : 'Refreshing...') : isBn ? 'রিফ্রেশ' : 'Refresh Records'}
+              </button>
             </div>
 
             {/* BMDC Certificate & Credential Row */}
@@ -563,15 +470,6 @@ function DoctorDashboard() {
               {mediaNotice && <span className="font-semibold text-[#0F766E]">{mediaNotice}</span>}
             </div>
           </div>
-
-          {caseBanner && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2">
-              <span>{caseBanner}</span>
-              <button type="button" onClick={() => setCaseBanner('')} className="font-bold text-emerald-700">
-                ✕
-              </button>
-            </div>
-          )}
 
           {/* Two-way Doctor <-> Admin Verification Feedback & Resubmission Card */}
           {verificationStatus !== 'approved' && (
@@ -670,6 +568,46 @@ function DoctorDashboard() {
             </div>
           )}
 
+          {/* Metric Summary Cards (Overview Only) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                {isBn ? 'অনুমোদিত রোগী' : 'AUTHORIZED PATIENTS'}
+              </p>
+              <p className="text-3xl font-extrabold text-slate-900">{patientCases.length}</p>
+              <p className="text-xs text-clinical-navy font-medium">
+                {isBn ? 'নিশ্চিত অ্যাপয়েন্টমেন্ট বা গাইডলাইন সূত্রে যুক্ত' : 'Active care relationship'}
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                {isBn ? 'উচ্চ ঝুঁকির সতর্কতা' : 'ELEVATED SCREENING FLAGS'}
+              </p>
+              <p className="text-3xl font-extrabold text-rose-600">
+                {patientCases.filter((p) => p.riskLevel === 'Critical').length}
+              </p>
+              <p className="text-xs text-rose-600 font-medium">
+                {isBn ? 'অগ্রাধিকার ভিত্তিতে পর্যালোচনা প্রয়োজন' : 'Priority clinical review recommended'}
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                {isBn ? 'গাইডলাইন প্রদানকৃত রেকর্ড' : 'REVIEWED ASSESSMENTS'}
+              </p>
+              <p className="text-3xl font-extrabold text-emerald-600">
+                {patientCases.reduce(
+                  (total, p) => total + p.assessments.filter((a) => a.status === 'Reviewed').length,
+                  0
+                )}
+              </p>
+              <p className="text-xs text-emerald-600 font-medium">
+                {isBn ? 'রোগীর ড্যাশবোর্ডে যুক্ত' : 'Doctor follow-up attached'}
+              </p>
+            </div>
+          </div>
+
           <NotificationCenter compact />
 
           <p className="text-xs text-slate-500">
@@ -677,111 +615,93 @@ function DoctorDashboard() {
             {resubmitForm.specialty || user?.specialty || 'specialty not set'} ·{' '}
             {resubmitForm.workplace || user?.workplace || 'workplace not set'}. Admin review of typed registration is not a government seal.
           </p>
+          </>
+        )}
 
-          {activeTab === 'cases' ? (
-            <>
-              {verificationStatus === 'approved' && (
+        {/* ============================================================ */}
+        {/* TAB 2: REVIEW QUEUE ONLY (/doctor/dashboard?tab=reviews)     */}
+        {/* ============================================================ */}
+        {activeTab === 'reviews' && (
+          verificationStatus === 'approved' ? (
+            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+              <h2 className="text-base font-bold text-slate-900">{t('reviewQueue')}</h2>
+              <p className="text-xs text-slate-500">{t('reviewNote')}</p>
+              {reviewRequests.length === 0 && <p className="text-xs text-slate-500">{t('reviewEmpty')}</p>}
+              {reviewRequests.map((item) => item.historical_only ? (
+                <div key={item.id} className="rounded-xl border p-3">
+                  <p>{item.patient_name} · {item.pathway === 'cleveland' ? 'Cleveland' : 'Pima'} · {item.created_at}</p>
+                  <ArchivedPima record={item} isBn={isBn} />
+                </div>
+              ) : (
                 <div
-                  id="doctor-section-reviews"
-                  className="scroll-mt-20 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3"
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-xl p-3 bg-slate-50/50"
                 >
-                  <h3 className="text-sm font-bold text-slate-900">{t('reviewQueue')}</h3>
-                  <p className="text-xs text-slate-500">{t('reviewNote')}</p>
-                  {reviewRequests.length === 0 && <p className="text-xs text-slate-500">{t('reviewEmpty')}</p>}
-                  {reviewRequests.map((item) => item.historical_only ? (
-                    <div key={item.id} className="rounded-xl border p-3">
-                      <p>{item.patient_name} · {item.pathway === "cleveland" ? "Cleveland" : "Pima"} · {item.created_at}</p>
-                      <ArchivedPima record={item} isBn={isBn} />
-                    </div>
-                  ) : (
-                    <div
-                      key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-xl p-3 bg-slate-50/50"
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">
+                      {item.patient_name} · {item.kind === 'heart' ? 'Cardiovascular' : 'Diabetes'}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {item.risk_level} · {item.probability}% · {item.status} · {item.created_at}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openFromReviewQueue(item)}
+                      className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg cursor-pointer"
                     >
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">
-                          {item.patient_name} · {item.kind === 'heart' ? 'Cardiovascular' : 'Diabetes'}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {item.risk_level} · {item.probability}% · {item.status} · {item.created_at}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openFromReviewQueue(item)}
-                          className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg cursor-pointer"
-                        >
-                          {isBn ? 'পরীক্ষা ও গাইডলাইন' : 'Inspect & Advise'}
-                        </button>
-                        {item.status !== 'seen' && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await API.post(`/api/doctor/reviews/${item.id}/seen`);
-                              fetchDashboardRecords();
-                            }}
-                            className="px-3 py-1.5 bg-clinical-navy text-white text-xs font-bold rounded-lg cursor-pointer"
-                          >
-                            {t('markSeen')}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {verificationStatus === 'approved' && (
-                <div id="doctor-section-appointments" className="scroll-mt-20">
-                  <Appointments mode="doctor" onChanged={fetchDashboardRecords} />
-                </div>
-              )}
-
-              {/* Metric Summary Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    {isBn ? 'অনুমোদিত রোগী' : 'AUTHORIZED PATIENTS'}
-                  </p>
-                  <p className="text-3xl font-extrabold text-slate-900">{patientCases.length}</p>
-                  <p className="text-xs text-clinical-navy font-medium">
-                    {isBn ? 'নিশ্চিত অ্যাপয়েন্টমেন্ট বা গাইডলাইন সূত্রে যুক্ত' : 'Active care relationship'}
-                  </p>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    {isBn ? 'উচ্চ ঝুঁকির সতর্কতা' : 'CRITICAL RISK ALERTS'}
-                  </p>
-                  <p className="text-3xl font-extrabold text-rose-600">
-                    {patientCases.filter((p) => p.riskLevel === 'Critical').length}
-                  </p>
-                  <p className="text-xs text-rose-600 font-medium">
-                    {isBn ? 'অগ্রাধিকার ভিত্তিতে পর্যালোচনা প্রয়োজন' : 'Priority clinical review recommended'}
-                  </p>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    {isBn ? 'গাইডলাইন প্রদানকৃত রেকর্ড' : 'REVIEWED ASSESSMENTS'}
-                  </p>
-                  <p className="text-3xl font-extrabold text-emerald-600">
-                    {patientCases.reduce(
-                      (total, p) => total + p.assessments.filter((a) => a.status === 'Reviewed').length,
-                      0
+                      {isBn ? 'পরীক্ষা ও গাইডলাইন' : 'Inspect & Advise'}
+                    </button>
+                    {item.status !== 'seen' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await API.post(`/api/doctor/reviews/${item.id}/seen`);
+                          fetchDashboardRecords();
+                        }}
+                        className="px-3 py-1.5 bg-clinical-navy text-white text-xs font-bold rounded-lg cursor-pointer"
+                      >
+                        {t('markSeen')}
+                      </button>
                     )}
-                  </p>
-                  <p className="text-xs text-emerald-600 font-medium">
-                    {isBn ? 'রোগীর ড্যাশবোর্ডে যুক্ত' : 'Doctor follow-up attached'}
-                  </p>
+                  </div>
                 </div>
-              </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-xs text-amber-900 font-medium">
+              {isBn
+                ? 'অ্যাডমিন আপনার বিএমডিসি তথ্য অনুমোদন করলে এখানে রিভিউ কিউ সক্রিয় হবে।'
+                : 'Review queue unlocks once an administrator approves your BMDC registration.'}
+            </div>
+          )
+        )}
 
+        {/* ============================================================ */}
+        {/* TAB 3: APPOINTMENTS ONLY (/doctor/dashboard?tab=appointments)*/}
+        {/* ============================================================ */}
+        {activeTab === 'appointments' && (
+          verificationStatus === 'approved' ? (
+            <Appointments mode="doctor" onChanged={fetchDashboardRecords} />
+          ) : (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-xs text-amber-900 font-medium">
+              {isBn
+                ? 'অ্যাডমিন অনুমোদনের পর অ্যাপয়েন্টমেন্ট কিউ সক্রিয় হবে।'
+                : 'Your appointment queue unlocks once an administrator approves your doctor account.'}
+            </div>
+          )
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 4: PATIENT CASES ONLY (/doctor/dashboard?tab=cases)      */}
+        {/* ============================================================ */}
+        {activeTab === 'cases' && (
+          <>
               {/* Severity Filter Tabs */}
               <div
                 id="doctor-section-cases"
-                className="scroll-mt-20 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center gap-2 sm:gap-3 text-xs"
+                className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center gap-2 sm:gap-3 text-xs"
               >
                 <span className="font-bold text-slate-400 uppercase tracking-wider text-[11px]">
                   {isBn ? 'ঝুঁকির স্তর ফিল্টার:' : 'FILTER SEVERITY:'}
@@ -931,8 +851,13 @@ function DoctorDashboard() {
                   ))
                 )}
               </div>
-            </>
-          ) : (
+          </>
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 5: HEALTH NOTICES ONLY (/doctor/dashboard?tab=articles)  */}
+        {/* ============================================================ */}
+        {activeTab === 'articles' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               {/* Publish Article */}
               <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
@@ -1052,7 +977,6 @@ function DoctorDashboard() {
               </div>
             </div>
           )}
-        </div>
       </div>
 
       {/* SHAP + Clinical Guideline Modal */}

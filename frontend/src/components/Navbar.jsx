@@ -37,26 +37,17 @@ const ROLE_NAV_CONFIG = {
     { to: '/assessment', key: 'navAssessment', icon: Stethoscope, matchPrefix: ['/assessment', '/predict', '/bangladesh'] },
     { to: '/dashboard?section=records', key: 'navRecords', icon: FileText },
     { to: '/dashboard?section=appointments', key: 'navAppointments', icon: Calendar },
-    { to: '/messages', key: 'navMessages', icon: MessageSquare },
     { to: '/doctors', key: 'navDoctors', icon: Users },
-    { to: '/blood', key: 'navBlood', icon: Droplets },
-    { to: '/hospitals', key: 'navHospitals', icon: Building2 },
-    { to: '/devices', key: 'navDevices', icon: Cpu },
-    { to: '/knowledge', key: 'navKnowledge', icon: BookOpen, matchPrefix: ['/knowledge', '/awareness', '/notices', '/evaluation', '/explain', '/fairness'] },
+    { to: '/messages', key: 'navMessages', icon: MessageSquare },
     { to: '/dashboard?section=profile', key: 'navProfile', icon: User },
   ],
   doctor: [
     { to: '/doctor/dashboard', key: 'navDoctorDash', icon: LayoutDashboard, exact: true },
     { to: '/doctor/dashboard?tab=reviews', key: 'navDoctorReviews', icon: ClipboardCheck },
     { to: '/doctor/dashboard?tab=appointments', key: 'navDoctorAppts', icon: Calendar },
-    { to: '/messages', key: 'navMessages', icon: MessageSquare },
     { to: '/doctor/dashboard?tab=cases', key: 'navDoctorHistory', icon: History },
     { to: '/doctor/dashboard?tab=articles', key: 'navDoctorNotes', icon: FileText },
-    { to: '/blood', key: 'navBlood', icon: Droplets },
-    { to: '/hospitals', key: 'navHospitals', icon: Building2 },
-    { to: '/devices', key: 'navDevices', icon: Cpu },
-    { to: '/evaluation', key: 'evaluation', icon: BarChart3, matchPrefix: ['/evaluation', '/explain', '/fairness'] },
-    { to: '/knowledge', key: 'navKnowledge', icon: BookOpen },
+    { to: '/messages', key: 'navMessages', icon: MessageSquare },
   ],
   admin: [
     { to: '/admin/dashboard?tab=overview', key: 'navAdminOverview', icon: LayoutDashboard, defaultForPath: '/admin/dashboard' },
@@ -64,33 +55,19 @@ const ROLE_NAV_CONFIG = {
     { to: '/admin/dashboard?tab=doctors', key: 'navAdminDoctors', icon: ShieldCheck },
     { to: '/admin/dashboard?tab=coordination', key: 'navAdminCoord', icon: MessageSquare },
     { to: '/admin/dashboard?tab=notices', key: 'navAdminSettings', icon: Bell },
-    { to: '/blood', key: 'navBlood', icon: Droplets },
-    { to: '/evaluation', key: 'navAdminModels', icon: BarChart3, matchPrefix: ['/evaluation', '/explain', '/fairness'] },
-    { to: '/knowledge', key: 'navKnowledge', icon: BookOpen },
-    { to: '/hospitals', key: 'navHospitals', icon: Building2 },
-    { to: '/devices', key: 'navDevices', icon: Cpu },
     { to: '/admin/dashboard?tab=audits', key: 'navAdminAudits', icon: History },
     { to: '/admin/dashboard?tab=security', key: 'navAdminSecurity', icon: Settings },
   ],
   guest: [
-    { to: '/assessment', key: 'assessment', icon: Stethoscope, matchPrefix: ['/assessment', '/predict'] },
     { to: '/bangladesh', key: 'bangladesh', icon: Globe },
-    { to: '/blood', key: 'blood', icon: Droplets },
-    { to: '/notices', key: 'notice', icon: Bell },
-    { to: '/evaluation', key: 'evaluation', icon: BarChart3, matchPrefix: ['/evaluation', '/explain', '/fairness'] },
-    { to: '/awareness', key: 'awareness', icon: BookOpen },
-    { to: '/knowledge', key: 'navKnowledge', icon: FileText },
+    { to: '/assessment', key: 'assessment', icon: Stethoscope, matchPrefix: ['/assessment', '/predict'] },
     { to: '/hospitals', key: 'navHospitals', icon: Building2 },
+    { to: '/knowledge', key: 'navKnowledge', icon: FileText, matchPrefix: ['/knowledge', '/awareness'] },
     { to: '/devices', key: 'navDevices', icon: Cpu },
-    { to: '/presentation', key: 'navBriefing', icon: ClipboardCheck, matchPrefix: ['/presentation', '/architecture', '/security', '/data', '/governance', '/audit', '/pitchdeck', '/app', '/demo-user', '/demo-doctor', '/demo-admin'] },
+    { to: '/blood', key: 'blood', icon: Droplets },
+    { to: '/evaluation', key: 'evaluation', icon: BarChart3, matchPrefix: ['/evaluation', '/explain', '/fairness', '/presentation', '/architecture', '/security', '/data', '/governance', '/audit', '/pitchdeck'] },
   ],
 };
-
-const SECONDARY_PATIENT_LINKS = [
-  { to: '/bangladesh', key: 'bangladesh' },
-  { to: '/notices', key: 'notice' },
-  { to: '/evaluation', key: 'evaluation' },
-];
 
 function Navbar() {
   const navigate = useNavigate();
@@ -132,7 +109,12 @@ function Navbar() {
   const isItemActive = (item) => {
     const currentFull = `${location.pathname}${location.search}`;
     if (item.to.includes('?')) {
-      if (currentFull === item.to) return true;
+      const [itemPath, itemQuery] = item.to.split('?');
+      if (location.pathname !== itemPath) return false;
+      const itemParams = new URLSearchParams(itemQuery);
+      const currParams = new URLSearchParams(location.search);
+      const matchesAll = Array.from(itemParams.entries()).every(([k, v]) => currParams.get(k) === v);
+      if (matchesAll) return true;
       if (item.defaultForPath && location.pathname === item.defaultForPath && !location.search) {
         return true;
       }
@@ -329,28 +311,6 @@ function Navbar() {
                 );
               })}
             </nav>
-
-            {/* Quick Secondary Links for Signed-In Patients */}
-            {activeRole === 'patient' && (
-              <div className="flex items-center gap-1 border-l border-[#E2E8F0] pl-3">
-                {SECONDARY_PATIENT_LINKS.map((sub) => {
-                  const subActive = location.pathname === sub.to;
-                  return (
-                    <Link
-                      key={sub.to}
-                      to={sub.to}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                        subActive
-                          ? 'bg-[#F0FDFA] text-[#0F766E] font-bold border border-[#99F6E4]'
-                          : 'text-[#64748B] hover:text-[#12304A] hover:bg-white'
-                      }`}
-                    >
-                      {t(sub.key)}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
 
@@ -412,21 +372,6 @@ function Navbar() {
                   </Link>
                 );
               })}
-
-              {activeRole === 'patient' && (
-                <div className="pt-2 mt-1 border-t border-[#E2E8F0] grid grid-cols-3 gap-1.5">
-                  {SECONDARY_PATIENT_LINKS.map((sub) => (
-                    <Link
-                      key={sub.to}
-                      to={sub.to}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="min-h-[44px] px-2.5 py-2 rounded-xl bg-[#F6F9FC] border border-[#E2E8F0] text-center text-xs font-semibold text-[#12304A] flex items-center justify-center"
-                    >
-                      {t(sub.key)}
-                    </Link>
-                  ))}
-                </div>
-              )}
             </nav>
 
             <div className="pt-2 border-t border-[#E2E8F0] flex flex-col gap-2">

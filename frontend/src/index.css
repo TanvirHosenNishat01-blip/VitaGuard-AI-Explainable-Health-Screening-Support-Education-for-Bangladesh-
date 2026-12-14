@@ -3,21 +3,21 @@
 @tailwind utilities;
 
 :root {
-  /* Approved VitaGuard AI Clinical Design Tokens */
-  --color-primary-navy: #12304A;
-  --color-primary-navy-light: #1E4668;
-  --color-primary-navy-dark: #0B1F31;
+  /* Calming, Village-Friendly Clinical Design Tokens (High Legibility, Low Glare) */
+  --color-primary-navy: #102A43;
+  --color-primary-navy-light: #1D4363;
+  --color-primary-navy-dark: #0A1E30;
   --color-medical-teal: #0D9488;
   --color-medical-teal-hover: #0F766E;
   --color-medical-teal-light: #F0FDFA;
-  --color-background: #F4F8FB;
+  --color-background: #F6FAF9;
   --color-surface: #FFFFFF;
-  --color-border: #E2E8F0;
+  --color-border: #DCE7E5;
   --color-success: #15803D;
   --color-success-bg: #DCFCE7;
-  --color-warning: #D97706;
+  --color-warning: #B45309;
   --color-warning-bg: #FEF3C7;
-  --color-critical: #DC2626;
+  --color-critical: #B91C1C;
   --color-critical-bg: #FEE2E2;
   --color-muted-text: #475569;
 

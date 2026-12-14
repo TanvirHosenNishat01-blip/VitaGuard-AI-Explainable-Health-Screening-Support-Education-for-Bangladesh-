@@ -129,6 +129,15 @@ function AdminDashboard() {
     }
   };
 
+  const selectAdminTab = (tabId) => {
+    setActiveTab(tabId);
+    setActionNotice('');
+    navigate(`/admin/dashboard?tab=${tabId}`, { replace: true });
+    if (tabId === 'notices') loadNotices();
+    if (tabId === 'governance') loadAiGovernance();
+    if (tabId === 'privacy' || tabId === 'security' || tabId === 'audits') loadGovernance();
+  };
+
   const handleAdminAvatarUpload = async (file) => {
     if (!file) return;
     const errText = validateSelectedFile(file, 'profile_picture', isBn);
@@ -306,207 +315,45 @@ function AdminDashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-clinical-bg flex flex-col lg:flex-row pb-20 lg:pb-0">
-      {/* Sidebar (Desktop lg+) */}
-      <aside className="hidden lg:flex w-64 bg-white border-r border-slate-200 p-6 flex-col justify-between shrink-0 min-h-[calc(100vh-4rem)] sticky top-16">
-        <div className="space-y-6">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">{isBn ? 'প্রশাসন' : 'Administration'}</h2>
-            <div className="flex items-center gap-1.5 mt-1 text-emerald-600 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Secure 2FA Verified
-            </div>
+    <div className="min-h-screen bg-clinical-bg pb-20 lg:pb-8">
+      {/* Main Container (Navigation handled cleanly by single top Navbar) */}
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        {/* Sub-switcher ONLY inside the Security / Governance / Privacy cluster */}
+        {(activeTab === 'security' || activeTab === 'governance' || activeTab === 'privacy') && (
+          <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+            {[
+              { id: 'security', label: isBn ? 'নিরাপত্তা কেন্দ্র' : 'Security Center' },
+              { id: 'governance', label: isBn ? 'এআই তদারকি' : 'AI Governance' },
+              { id: 'privacy', label: isBn ? 'গোপনীয়তার অনুরোধ' : 'Privacy Requests' },
+            ].map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                aria-pressed={activeTab === sub.id}
+                onClick={() => selectAdminTab(sub.id)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  activeTab === sub.id
+                    ? 'bg-clinical-navy text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {sub.label}
+              </button>
+            ))}
           </div>
+        )}
 
-          <nav className="space-y-1.5" aria-label="Admin sidebar navigation">
-            <button
-              aria-pressed={activeTab === 'overview'}
-              onClick={() => {
-                setActiveTab('overview');
-                setActionNotice('');
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'overview'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'প্রশাসনের সারাংশ' : 'Admin dashboard'}
+        {actionNotice && (
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-lg flex justify-between items-center">
+            <span>{actionNotice}</span>
+            <button onClick={() => setActionNotice('')} className="text-emerald-600 font-bold cursor-pointer">
+              ✕
             </button>
-            <button
-              aria-pressed={activeTab === 'patients'}
-              onClick={() => {
-                setActiveTab('patients');
-                setActionNotice('');
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'patients'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'রোগীর অ্যাকাউন্ট' : 'Patient accounts'}
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('doctors');
-                setActionNotice('');
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition flex items-center justify-between ${
-                activeTab === 'doctors'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <span>{isBn ? 'চিকিৎসক যাচাই' : 'Doctor review'}</span>
-              {dashboardData.pending_doctors_count > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
-                  {dashboardData.pending_doctors_count}
-                </span>
-              )}
-            </button>
-            <button
-              aria-pressed={activeTab === 'coordination'}
-              onClick={() => {
-                setActiveTab('coordination');
-                setActionNotice('');
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'coordination'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'সমন্বয়' : 'Coordination'}
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('notices');
-                setActionNotice('');
-                loadNotices();
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition flex items-center justify-between ${
-                activeTab === 'notices'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <span>{isBn ? 'নোটিশ পর্যালোচনা' : 'Notice moderation'}</span>
-              {dashboardData.reported_notices_count > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">
-                  {dashboardData.reported_notices_count}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('audits');
-                setActionNotice('');
-                loadGovernance();
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'audits'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'অডিট ইতিহাস' : 'Audit history'}
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('governance');
-                setActionNotice('');
-                loadAiGovernance();
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'governance'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'এআই তদারকি' : 'AI governance'}
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('privacy');
-                setActionNotice('');
-                loadGovernance();
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'privacy'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'গোপনীয়তার অনুরোধ' : 'Privacy requests'}
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('security');
-                setActionNotice('');
-                loadGovernance();
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition ${
-                activeTab === 'security'
-                  ? 'bg-clinical-navy-50 text-clinical-navy font-semibold shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {isBn ? 'নিরাপত্তা কেন্দ্র' : 'Security center'}
-            </button>
-          </nav>
-        </div>
+          </div>
+        )}
 
-        <div>
-          <button
-            onClick={handleSignOut}
-            className="w-full py-2 px-4 rounded-lg bg-rose-50 text-rose-600 font-medium text-sm hover:bg-rose-100 transition border border-rose-100"
-          >
-            {isBn ? 'সাইন আউট' : 'Sign out'}
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Container */}
-      <div className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 overflow-x-hidden">
-        {/* Mobile/Tablet Section Switcher */}
-        <div className="lg:hidden flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 overflow-x-auto">
-          {[
-            { id: 'overview', label: isBn ? 'সারাংশ' : 'Overview' },
-            { id: 'patients', label: isBn ? 'রোগী' : 'Patients' },
-            { id: 'doctors', label: isBn ? 'চিকিৎসক যাচাই' : 'Doctor Review' },
-            { id: 'coordination', label: isBn ? 'সমন্বয়' : 'Coordination' },
-            { id: 'notices', label: isBn ? 'নোটিশ' : 'Notices' },
-            { id: 'audits', label: isBn ? 'অডিট লগ' : 'Audit Logs' },
-            { id: 'governance', label: isBn ? 'এআই তদারকি' : 'AI governance' },
-            { id: 'privacy', label: isBn ? 'গোপনীয়তা' : 'Privacy' },
-            { id: 'security', label: isBn ? 'নিরাপত্তা' : 'Security' },
-          ].map((tabItem) => (
-            <button
-              key={tabItem.id}
-              aria-pressed={activeTab === tabItem.id}
-              type="button"
-              onClick={() => {
-                setActiveTab(tabItem.id);
-                setActionNotice('');
-                if (tabItem.id === 'governance') loadAiGovernance();
-                if (tabItem.id === 'notices') loadNotices();
-                if (tabItem.id === 'privacy' || tabItem.id === 'security' || tabItem.id === 'audits') {
-                  loadGovernance();
-                }
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                activeTab === tabItem.id
-                  ? 'bg-clinical-navy text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {tabItem.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Header Banner */}
+        {/* Header Banner — shown ONLY on Overview so sub-tabs stay clean & focused */}
+        {activeTab === 'overview' && (
         <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex items-start sm:items-center gap-4 min-w-0">
             <div className="relative shrink-0">
@@ -556,22 +403,14 @@ function AdminDashboard() {
           <button
             onClick={fetchDashboard}
             disabled={loading}
-            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition shrink-0"
+            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition shrink-0 cursor-pointer"
           >
             {loading ? 'Refreshing...' : 'Refresh Data'}
           </button>
         </div>
-
-        {actionNotice && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-lg flex justify-between items-center">
-            <span>{actionNotice}</span>
-            <button onClick={() => setActionNotice('')} className="text-emerald-600 font-bold">
-              ✕
-            </button>
-          </div>
         )}
 
-        {/* Tab 1: Overview */}
+        {/* Tab 1: Overview (KPI Summary & Notifications Only — Audit Logs live in Audit tab) */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -583,87 +422,37 @@ function AdminDashboard() {
                 </span>
               </div>
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-2">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Doctor verification</p>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending doctor reviews</p>
                 <p className="text-3xl font-extrabold text-amber-600">{dashboardData.pending_doctors_count}</p>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">
-                    {dashboardData.approved_doctors_count} approved · {dashboardData.info_requested_doctors_count} info requested
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('doctors')}
-                    className="font-bold text-clinical-navy hover:underline"
-                  >
-                    Review →
-                  </button>
-                </div>
+                <span className="text-xs text-slate-500">
+                  {dashboardData.approved_doctors_count} approved · {dashboardData.info_requested_doctors_count} info requested
+                </span>
               </div>
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-2">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{isBn ? 'সংরক্ষিত রেকর্ড' : 'Stored records'}</p>
                 <p className="text-3xl font-extrabold text-clinical-navy">{dashboardData.current_health_records}</p>
-                <span className="text-xs text-slate-500">{isBn ? 'এর মধ্যে পুরোনো পিমা রেকর্ড' : 'Includes historical Pima records'} · {dashboardData.archived_pima_records} · {isBn ? 'ক্লিভল্যান্ড আর্কাইভ' : 'Cleveland archives'} · {dashboardData.archived_cleveland_records}</span>
+                <span className="text-xs text-slate-500">
+                  {isBn ? 'পিমা আর্কাইভ' : 'Pima archive'}: {dashboardData.archived_pima_records} · {isBn ? 'ক্লিভল্যান্ড আর্কাইভ' : 'Cleveland'}: {dashboardData.archived_cleveland_records}
+                </span>
               </div>
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active appointments</p>
                 <p className="text-2xl font-extrabold text-teal-700">{dashboardData.active_appointments_count}</p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('coordination')}
-                  className="text-xs font-bold text-teal-700 hover:underline"
-                >
-                  Open coordination health →
-                </button>
+                <span className="text-xs text-slate-500">Pending, confirmed, or reschedule requests</span>
               </div>
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Reported notices</p>
                 <p className="text-2xl font-extrabold text-rose-600">{dashboardData.reported_notices_count}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('notices');
-                    loadNotices();
-                  }}
-                  className="text-xs font-bold text-rose-700 hover:underline"
-                >
-                  Moderate notices →
-                </button>
+                <span className="text-xs text-slate-500">Community-flagged health notices</span>
               </div>
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Open blood requests</p>
                 <p className="text-2xl font-extrabold text-slate-900">{dashboardData.open_blood_requests_count}</p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/blood')}
-                  className="text-xs font-bold text-clinical-navy hover:underline"
-                >
-                  Open blood network →
-                </button>
+                <span className="text-xs text-slate-500">Simulated blood network entries</span>
               </div>
             </div>
 
             <NotificationCenter compact />
-
-            <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
-              <h3 className="text-base font-bold text-slate-900">Recent Security & System Events</h3>
-              <div className="divide-y divide-slate-100">
-                {dashboardData.audit_history.slice(0, 6).map((item) => (
-                  <div key={item.id} className="py-3 flex flex-wrap justify-between items-center gap-2 text-sm">
-                    <div>
-                      <p className="font-semibold text-slate-800">{item.action}</p>
-                      <p className="text-xs text-slate-400">
-                        Actor: {item.actor} {item.details ? `· ${item.details}` : ''}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700">
-                        {item.status}
-                      </span>
-                      <p className="text-xs text-slate-400 mt-0.5">{item.timestamp}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         )}
 
