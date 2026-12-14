@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database.database import get_db
-from app.models.models import User, PredictionRecord, CardioPredictionRecord, AuditLog, ClinicalGuideline, ScreeningReview, Appointment, VerificationReview, BloodRequest, NoticeReport
+from app.models.models import User, PredictionRecord, CardioPredictionRecord, BangladeshScreeningRecord, AuditLog, ClinicalGuideline, ScreeningReview, Appointment, VerificationReview, BloodRequest, NoticeReport
 from app.auth import age_from_iso, get_current_user
 from app.services.care_access import authorized_patient_ids, doctor_can_access_patient
 from app.services.notify import notify
@@ -32,7 +32,49 @@ def get_patient_dashboard(
     user_id = current_user.id
     measurements = []
 
-    # Diabetes records
+    # Active saved Bangladesh DiaBD & WHO South Asia CVD screenings
+    bd_q = (
+        db.query(BangladeshScreeningRecord)
+        .filter(BangladeshScreeningRecord.user_id == user_id)
+        .order_by(BangladeshScreeningRecord.created_at.desc())
+        .all()
+    )
+    for r in bd_q:
+        feat_imp = []
+        if r.explanation_json:
+            try:
+                feat_imp = json.loads(r.explanation_json)
+            except Exception:
+                feat_imp = []
+        is_diabd = r.pathway == "diabd"
+        measurements.append({
+            "id": f"bd_{r.id}",
+            "raw_id": r.id,
+            "pathway": r.pathway,
+            "historical_only": False,
+            "type": "Bangladesh DiaBD Screening" if is_diabd else "WHO South Asia CVD Chart",
+            "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recent",
+            "created_at": r.created_at.strftime("%b %d, %Y") if r.created_at else "Recent",
+            "risk_level": r.risk_label,
+            "risk_band": r.risk_band,
+            "probability": round(r.screening_score_index, 1) if is_diabd and r.screening_score_index is not None else None,
+            "screening_score_index": round(r.screening_score_index, 1) if is_diabd and r.screening_score_index is not None else None,
+            "threshold_percent": r.threshold_percent if is_diabd else None,
+            "flagged": bool(r.flagged) if is_diabd else None,
+            "feature_importance": feat_imp,
+            "inputs": {
+                "age": r.age,
+                "sex": r.sex,
+                "bmi": r.bmi,
+                "systolic_bp": r.systolic_bp,
+                "diastolic_bp": r.diastolic_bp,
+                "family_diabetes": r.family_diabetes,
+                "smoker": r.smoker,
+            },
+            "raw_date": r.created_at,
+        })
+
+    # Diabetes records (archived historical Pima)
     diabetes_q = (
         db.query(PredictionRecord)
         .filter(PredictionRecord.user_id == user_id)
@@ -174,9 +216,10 @@ def get_admin_dashboard(
             "documents": p_media["documents"],
         })
 
+    bd_count = db.query(BangladeshScreeningRecord).count()
     d_count = db.query(PredictionRecord).count()
     c_count = db.query(CardioPredictionRecord).count()
-    total_records = d_count + c_count
+    total_records = bd_count + d_count + c_count
 
     audits = db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(15).all()
     audit_list = []
@@ -240,6 +283,7 @@ def get_admin_dashboard(
         "active_patients": active_count,
         "disabled_patients": disabled_count,
         "current_health_records": total_records,
+        "bangladesh_screenings_count": bd_count,
         "archived_pima_records": d_count,
         "archived_cleveland_records": c_count,
         "pending_doctors_count": pending_docs,
@@ -607,7 +651,48 @@ def get_doctor_records(
             for g in db.query(ClinicalGuideline).filter(ClinicalGuideline.patient_id == p.id).all()
         }
 
-        # Diabetes
+        # Active saved Bangladesh DiaBD & WHO South Asia CVD screenings
+        bd_recs = (
+            db.query(BangladeshScreeningRecord)
+            .filter(BangladeshScreeningRecord.user_id == p.id)
+            .order_by(BangladeshScreeningRecord.created_at.desc())
+            .all()
+        )
+        for r in bd_recs:
+            shap_data = []
+            if r.explanation_json:
+                try:
+                    shap_data = json.loads(r.explanation_json)
+                except Exception:
+                    shap_data = []
+            aid = f"bd_{r.id}"
+            is_diabd = r.pathway == "diabd"
+            metrics = [
+                {"label": "Age", "value": f"{r.age}"},
+                {"label": "BMI", "value": f"{r.bmi if r.bmi is not None else '—'}"},
+                {"label": "Systolic BP", "value": f"{r.systolic_bp if r.systolic_bp is not None else '—'}"},
+            ]
+            if is_diabd:
+                metrics.append({"label": "Diastolic BP", "value": f"{r.diastolic_bp if r.diastolic_bp is not None else '—'}"})
+                metrics.append({"label": "Index", "value": f"{round(r.screening_score_index, 1) if r.screening_score_index is not None else '—'}/100"})
+            else:
+                metrics.append({"label": "Smoker", "value": "Yes" if r.smoker else "No"})
+                metrics.append({"label": "10-yr Band", "value": r.risk_band or "—"})
+
+            assessments.append({
+                "id": aid,
+                "pathway": r.pathway,
+                "historical_only": False,
+                "type": "Bangladesh DiaBD Screening" if is_diabd else "WHO South Asia CVD Chart",
+                "risk_level": r.risk_label,
+                "date": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "Recent",
+                "status": "Reviewed" if aid in existing_guidelines else "Pending Review",
+                "existing_advice": existing_guidelines.get(aid, ""),
+                "metrics": metrics,
+                "shapData": shap_data,
+            })
+
+        # Diabetes (archived historical Pima)
         d_recs = (
             db.query(PredictionRecord)
             .filter(PredictionRecord.user_id == p.id)
@@ -692,14 +777,28 @@ def get_doctor_records(
             else False
         )
 
+        risk_level = "Unassessed"
+        risk_badge = "No eligible screening"
+        if bd_recs:
+            bands = {(r.risk_band or "").lower() for r in bd_recs}
+            if bands & {"high", "20_to_30", "over_30"}:
+                risk_level = "Critical"
+                risk_badge = "Elevated Screening Flag"
+            elif bands & {"moderate", "10_to_20"}:
+                risk_level = "Moderate"
+                risk_badge = "Moderate Screening Band"
+            else:
+                risk_level = "Stable"
+                risk_badge = "Lower Screening Band"
+
         patient_cases.append({
             "id": p.id,
             "name": p.full_name or p.name or p.username,
             "blood_group": p.blood_group or "O+",
             "has_avatar": has_avatar(p.id),
             "has_confirmed_appointment": has_confirmed_appt,
-            "riskLevel": "Unassessed",
-            "riskBadge": "No eligible screening",
+            "riskLevel": risk_level,
+            "riskBadge": risk_badge,
             "totalRecords": total_records,
             "assessments": assessments
         })

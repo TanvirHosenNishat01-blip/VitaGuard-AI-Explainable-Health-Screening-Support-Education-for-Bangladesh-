@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 
 import { Printer, Activity, HeartPulse, AlertTriangle } from 'lucide-react';
 
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import API, { getApiError } from '../services/api';
 
 import ShapChart from '../components/ShapChart';
@@ -462,7 +462,11 @@ function BangladeshScreen() {
 
       <AlertBanner tone="warning" title={t('bdOneLine')}>
 
-        <p>{t('bdNotSaved')}</p>
+        <p>
+          {isBn
+            ? 'সাইন-ইন করা থাকলে আপনার DiaBD ও WHO স্ক্রিনিং ফলাফল স্বয়ংক্রিয়ভাবে আপনার পেশেন্ট ড্যাশবোর্ডে সংরক্ষিত হবে; গেস্ট অবস্থায় কেবল স্ক্রিনে দেখানো হয়। এটি কোনো রোগনির্ণয় নয়।'
+            : 'When signed in, your Bangladesh DiaBD and WHO chart results are automatically saved to your Patient Dashboard history. Guest checks stay screen-only and are not saved.'}
+        </p>
 
       </AlertBanner>
 
@@ -836,6 +840,35 @@ function BangladeshScreen() {
                 className={`p-5 rounded-2xl border shadow-clinical-xs space-y-4 ${diabetesTone.shell}`}
 
               >
+
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs">
+                  {diabetesResult.saved ? (
+                    <>
+                      <span className="font-bold text-emerald-700">
+                        {isBn
+                          ? '✓ আপনার পেশেন্ট ড্যাশবোর্ডে সংরক্ষিত হয়েছে'
+                          : '✓ Saved to your Patient Dashboard history'}
+                      </span>
+                      <Link
+                        to="/dashboard?section=records"
+                        className="font-bold text-[#0F766E] hover:underline"
+                      >
+                        {isBn ? 'ড্যাশবোর্ডে দেখুন →' : 'View in Dashboard →'}
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-slate-600">
+                        {isBn
+                          ? 'গেস্ট মোড — ফলাফল সংরক্ষিত হয়নি। ইতিহাস রাখতে সাইন ইন করুন।'
+                          : 'Guest mode — result not saved. Sign in to keep screening history.'}
+                      </span>
+                      <Link to="/login" className="font-bold text-[#12304A] hover:underline">
+                        {isBn ? 'সাইন ইন →' : 'Sign in →'}
+                      </Link>
+                    </>
+                  )}
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
 
@@ -1305,6 +1338,35 @@ function BangladeshScreen() {
                 className={`p-5 rounded-2xl border shadow-clinical-xs space-y-4 ${heartTone.shell}`}
 
               >
+
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs">
+                  {cvdResult.saved ? (
+                    <>
+                      <span className="font-bold text-emerald-700">
+                        {isBn
+                          ? '✓ আপনার পেশেন্ট ড্যাশবোর্ডে সংরক্ষিত হয়েছে'
+                          : '✓ Saved to your Patient Dashboard history'}
+                      </span>
+                      <Link
+                        to="/dashboard?section=records"
+                        className="font-bold text-[#0F766E] hover:underline"
+                      >
+                        {isBn ? 'ড্যাশবোর্ডে দেখুন →' : 'View in Dashboard →'}
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-slate-600">
+                        {isBn
+                          ? 'গেস্ট মোড — ফলাফল সংরক্ষিত হয়নি। ইতিহাস রাখতে সাইন ইন করুন।'
+                          : 'Guest mode — result not saved. Sign in to keep screening history.'}
+                      </span>
+                      <Link to="/login" className="font-bold text-[#12304A] hover:underline">
+                        {isBn ? 'সাইন ইন →' : 'Sign in →'}
+                      </Link>
+                    </>
+                  )}
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
 

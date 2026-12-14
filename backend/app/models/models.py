@@ -34,6 +34,7 @@ class User(Base):
     # Relationships
     predictions = relationship("PredictionRecord", back_populates="user", cascade="all, delete-orphan")
     cardio_predictions = relationship("CardioPredictionRecord", back_populates="user", cascade="all, delete-orphan")
+    bangladesh_screenings = relationship("BangladeshScreeningRecord", back_populates="user", cascade="all, delete-orphan")
     received_guidelines = relationship("ClinicalGuideline", foreign_keys="[ClinicalGuideline.patient_id]", back_populates="patient", cascade="all, delete-orphan")
     blood_requests = relationship("BloodRequest", back_populates="patient", cascade="all, delete-orphan")
 
@@ -252,3 +253,28 @@ class PrivacyRequest(Base):
     scope = Column(String(20), nullable=False)
     summary = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class BangladeshScreeningRecord(Base):
+    __tablename__ = "bangladesh_screenings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    pathway = Column(String(20), nullable=False)  # "diabd" | "who_chart"
+    age = Column(Integer, nullable=False)
+    sex = Column(String(10), nullable=False)
+    bmi = Column(Float, nullable=True)
+    systolic_bp = Column(Float, nullable=True)
+    diastolic_bp = Column(Float, nullable=True)
+    family_diabetes = Column(Integer, nullable=True)
+    smoker = Column(Integer, nullable=True)
+    prior_cvd = Column(Integer, nullable=True)
+    screening_score_index = Column(Float, nullable=True)
+    threshold_percent = Column(Float, nullable=True)
+    flagged = Column(Integer, nullable=True)
+    risk_band = Column(String(30), nullable=True)
+    risk_label = Column(String(80), nullable=False)
+    explanation_json = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="bangladesh_screenings")

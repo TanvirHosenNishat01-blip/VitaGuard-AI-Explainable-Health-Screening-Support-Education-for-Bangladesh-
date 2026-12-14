@@ -4,14 +4,37 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_db_override = os.environ.get("VITAGUARD_DB_PATH", "").strip()
-DB_PATH = os.path.abspath(_db_override).replace("\\", "/") if _db_override else os.path.join(BACKEND_DIR, "vitaguard.db").replace("\\", "/")
-SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
 
-# Create the SQLAlchemy engine for SQLite
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
+
+def _resolve_database_url() -> tuple[str, str]:
+    """Resolve database connection URL.
+
+    Priority:
+      1. VITAGUARD_DB_PATH (explicit SQLite path for demos/tests)
+      2. DATABASE_URL (PostgreSQL or persistent SQLite for live deployments)
+      3. Local default backend/vitaguard.db
+    """
+    db_override = os.environ.get("VITAGUARD_DB_PATH", "").strip()
+    if db_override:
+        abs_path = os.path.abspath(db_override).replace("\\", "/")
+        return f"sqlite:///{abs_path}", abs_path
+
+    env_url = os.environ.get("DATABASE_URL", "").strip()
+    if env_url:
+        if env_url.startswith("postgres://"):
+            env_url = "postgresql://" + env_url[len("postgres://"):]
+        return env_url, env_url
+
+    default_path = os.path.join(BACKEND_DIR, "vitaguard.db").replace("\\", "/")
+    return f"sqlite:///{default_path}", default_path
+
+
+SQLALCHEMY_DATABASE_URL, DB_PATH = _resolve_database_url()
+IS_SQLITE = SQLALCHEMY_DATABASE_URL.startswith("sqlite")
+
+# Create SQLAlchemy engine (SQLite for local/demo, PostgreSQL/etc. for live deployments)
+_engine_kwargs = {"connect_args": {"check_same_thread": False}} if IS_SQLITE else {"pool_pre_ping": True}
+engine = create_engine(SQLALCHEMY_DATABASE_URL, **_engine_kwargs)
 
 # Create a local session factory for database operations
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -138,5 +161,6 @@ def ensure_user_and_blood_columns():
                 conn.execute(text(f"ALTER TABLE blood_requests ADD COLUMN {name} {ddl}"))
 
 
-ensure_sqlite_columns()
-ensure_user_and_blood_columns()
+if IS_SQLITE:
+    ensure_sqlite_columns()
+    ensure_user_and_blood_columns()

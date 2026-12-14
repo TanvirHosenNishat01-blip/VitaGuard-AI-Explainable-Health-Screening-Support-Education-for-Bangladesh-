@@ -192,29 +192,40 @@ function Dashboard() {
 
   const userIdentifier = userData?.username || user?.username || 'user';
 
+  const bangladeshRecords = useMemo(
+    () =>
+      measurements.filter(
+        (m) => !m.historical_only && (m.pathway === 'diabd' || m.pathway === 'who_chart')
+      ),
+    [measurements]
+  );
+
   const diabetesRecords = useMemo(
     () =>
-      measurements.filter((m) =>
-        String(m.type || '').toLowerCase().includes('diabetes')
+      measurements.filter(
+        (m) => m.historical_only && (m.pathway === 'pima' || String(m.type || '').toLowerCase().includes('diabetes'))
       ),
     [measurements]
   );
 
   const cardioRecords = useMemo(
     () =>
-      measurements.filter((m) =>
-        String(m.type || '').toLowerCase().includes('cardio')
+      measurements.filter(
+        (m) => m.historical_only && (m.pathway === 'cleveland' || String(m.type || '').toLowerCase().includes('cardio'))
       ),
     [measurements]
   );
 
   const filteredMeasurements = useMemo(() => {
+    if (historyFilter === 'BANGLADESH') return bangladeshRecords;
     if (historyFilter === 'DIABETES') return diabetesRecords;
     if (historyFilter === 'CARDIO') return cardioRecords;
     return measurements;
-  }, [measurements, diabetesRecords, cardioRecords, historyFilter]);
+  }, [measurements, bangladeshRecords, diabetesRecords, cardioRecords, historyFilter]);
 
   const latestOverall = measurements.find(record => !record.historical_only) || null;
+  const latestDiaBD = bangladeshRecords.find((m) => m.pathway === 'diabd') || null;
+  const latestWho = bangladeshRecords.find((m) => m.pathway === 'who_chart') || null;
   const latestDiabetes = diabetesRecords[0] || null;
   const latestCardio = cardioRecords[0] || null;
 
@@ -471,9 +482,20 @@ function Dashboard() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="p-3.5 rounded-xl bg-[#F6F9FC] border border-[#E2E8F0]">
                         <p className="text-xs font-semibold text-[#64748B]">
-                          {isBn ? 'সংরক্ষিত পিমা রেকর্ড' : 'Archived Pima record'}
+                          {latestDiaBD
+                            ? isBn ? 'বাংলাদেশ DiaBD স্ক্রিনিং' : 'Bangladesh DiaBD Screening'
+                            : isBn ? 'সংরক্ষিত পিমা রেকর্ড' : 'Archived Pima record'}
                         </p>
-                        {latestDiabetes ? (
+                        {latestDiaBD ? (
+                          <div className="mt-1 space-y-1">
+                            <p className="text-sm font-bold text-[#12304A]">
+                              {latestDiaBD.risk_level} ({latestDiaBD.probability ?? '—'}/100)
+                            </p>
+                            <p className="text-[11px] font-mono text-[#64748B]">
+                              {latestDiaBD.created_at || latestDiaBD.date}
+                            </p>
+                          </div>
+                        ) : latestDiabetes ? (
                           <div className="mt-1 space-y-1">
                             <ArchivedPima record={latestDiabetes} isBn={isBn} />
                             <p className="text-[11px] font-mono text-[#64748B]">
@@ -489,13 +511,22 @@ function Dashboard() {
 
                       <div className="p-3.5 rounded-xl bg-[#F6F9FC] border border-[#E2E8F0]">
                         <p className="text-xs font-semibold text-[#64748B]">
-                          {isBn ? 'হৃদরোগ স্ক্রিনিং' : 'Latest Cardiovascular Screening'}
+                          {latestWho
+                            ? isBn ? 'WHO দক্ষিণ এশিয়া CVD চার্ট' : 'WHO South Asia CVD Chart'
+                            : isBn ? 'হৃদরোগ স্ক্রিনিং' : 'Latest Cardiovascular Screening'}
                         </p>
-                        {latestCardio ? (
+                        {latestWho ? (
                           <div className="mt-1 space-y-1">
                             <p className="text-sm font-bold text-[#12304A]">
-                              {latestCardio.risk_level} ({latestCardio.probability ?? '—'}%)
+                              {latestWho.risk_level}
                             </p>
+                            <p className="text-[11px] font-mono text-[#64748B]">
+                              {latestWho.created_at || latestWho.date}
+                            </p>
+                          </div>
+                        ) : latestCardio ? (
+                          <div className="mt-1 space-y-1">
+                            <ArchivedPima record={latestCardio} isBn={isBn} />
                             <p className="text-[11px] font-mono text-[#64748B]">
                               {latestCardio.created_at || latestCardio.date}
                             </p>
@@ -861,6 +892,12 @@ function Dashboard() {
                     {[
                       { id: 'ALL', label: isBn ? `সব (${measurements.length})` : `All (${measurements.length})` },
                       {
+                        id: 'BANGLADESH',
+                        label: isBn
+                          ? `বাংলাদেশ স্ক্রিনিং (${bangladeshRecords.length})`
+                          : `Bangladesh Screenings (${bangladeshRecords.length})`,
+                      },
+                      {
                         id: 'DIABETES',
                         label: isBn
                           ? `পিমা আর্কাইভ (${diabetesRecords.length})`
@@ -869,8 +906,8 @@ function Dashboard() {
                       {
                         id: 'CARDIO',
                         label: isBn
-                          ? `হৃদরোগ (${cardioRecords.length})`
-                          : `Cardiovascular (${cardioRecords.length})`,
+                          ? `ক্লিভল্যান্ড আর্কাইভ (${cardioRecords.length})`
+                          : `Archived Cleveland (${cardioRecords.length})`,
                       },
                     ].map((tab) => (
                       <button
@@ -944,9 +981,11 @@ function Dashboard() {
                             </td>
                             <td className="py-3.5 px-3.5 font-mono font-bold tabular-nums text-[#12304A]">
                               {record.probability !== undefined && record.probability !== null
-                                ? `${record.probability}%`
+                                ? `${record.probability}${record.pathway === 'diabd' ? ' / 100' : '%'}`
                                 : record.risk_probability_percentage !== undefined
                                 ? `${record.risk_probability_percentage}%`
+                                : record.risk_band
+                                ? record.risk_level
                                 : '—'}
                             </td>
                             <td className="py-3.5 px-3.5 text-right whitespace-nowrap">

@@ -11,6 +11,7 @@ from app.database.database import get_db
 from app.models.models import (
     Appointment,
     AuditLog,
+    BangladeshScreeningRecord,
     BloodRequest,
     CardioPredictionRecord,
     ClinicalGuideline,
@@ -117,6 +118,21 @@ def patient_journey(
 ):
     user = _signed_in(current_user)
     events = []
+    for row in db.query(BangladeshScreeningRecord).filter(BangladeshScreeningRecord.user_id == user.id).all():
+        is_diabd = row.pathway == "diabd"
+        events.append({
+            "at": row.created_at.isoformat() if row.created_at else None,
+            "kind": "screening",
+            "pathway": row.pathway,
+            "historical_only": False,
+            "title_en": "Bangladesh DiaBD screening saved" if is_diabd else "WHO South Asia CVD chart saved",
+            "title_bn": "বাংলাদেশ DiaBD স্ক্রিনিং সংরক্ষিত" if is_diabd else "WHO দক্ষিণ এশিয়া CVD চার্ট সংরক্ষিত",
+            "detail": (
+                f"{row.risk_label} ({row.screening_score_index:.1f}/100)"
+                if is_diabd and row.screening_score_index is not None
+                else row.risk_label
+            ),
+        })
     for row in db.query(PredictionRecord).filter(PredictionRecord.user_id == user.id).all():
         events.append({
             "at": row.created_at.isoformat() if row.created_at else None,

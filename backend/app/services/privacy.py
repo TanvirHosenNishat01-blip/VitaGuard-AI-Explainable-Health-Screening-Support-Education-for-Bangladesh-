@@ -9,6 +9,7 @@ from app.auth import get_password_hash, verify_password
 from app.models.models import (
     Appointment,
     AuditLog,
+    BangladeshScreeningRecord,
     BloodRequest,
     CardioPredictionRecord,
     ClinicalGuideline,
@@ -96,6 +97,7 @@ def withdraw_screening_consent(db: Session, user):
 
 def _counts(db: Session, user_id: int) -> dict:
     return {
+        "bangladesh_screenings": db.query(BangladeshScreeningRecord).filter(BangladeshScreeningRecord.user_id == user_id).count(),
         "diabetes_screenings": db.query(PredictionRecord).filter(PredictionRecord.user_id == user_id).count(),
         "heart_screenings": db.query(CardioPredictionRecord).filter(CardioPredictionRecord.user_id == user_id).count(),
         "guidelines": db.query(ClinicalGuideline).filter(ClinicalGuideline.patient_id == user_id).count(),
@@ -142,6 +144,7 @@ def delete_personal_data(db: Session, user, scope: str) -> dict:
     user_id = user.id
     _delete_phase2_rows(db, user_id)
     deleted = _counts(db, user_id)
+    db.query(BangladeshScreeningRecord).filter(BangladeshScreeningRecord.user_id == user_id).delete(synchronize_session=False)
     db.query(PredictionRecord).filter(PredictionRecord.user_id == user_id).delete(synchronize_session=False)
     db.query(CardioPredictionRecord).filter(CardioPredictionRecord.user_id == user_id).delete(synchronize_session=False)
     db.query(ClinicalGuideline).filter(ClinicalGuideline.patient_id == user_id).delete(synchronize_session=False)

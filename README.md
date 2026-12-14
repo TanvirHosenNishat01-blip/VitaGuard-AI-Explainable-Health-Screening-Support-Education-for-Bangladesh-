@@ -50,7 +50,7 @@ Non-communicable diseases—particularly Type 2 Diabetes and Cardiovascular Dise
 
 | Readiness Dimension | Verified Status | Scope & Boundary |
 |---|---|---|
-| **Local Software Engineering** | **VERIFIED (`PASS`)** | Exercised across 64 automated backend/research tests (9 backend suites + 1 ML research suite), 2 live HTTP smoke checks, 76 public route-language pairs, 18 signed-in role-language views across 9 viewport widths (`320px–1920px`), and production Vite builds (`0` unmatched routes/links). |
+| **Local Software Engineering** | **VERIFIED (`PASS`)** | Exercised across 66 automated backend/research tests (10 backend suites + 1 ML research suite), 2 live HTTP smoke checks, 76 public route-language pairs, 18 signed-in role-language views across 9 viewport widths (`320px–1920px`), and production Vite builds (`0` unmatched routes/links). |
 | **Research & Competition Demo** | **READY (`v1.0.0-research-demo`)** | Ready for local loopback demonstration using synthetic profiles and the isolated presentation fixture (`backend/presentation/vitaguard_presentation.db`). |
 | **Offline Candidate Models** | **RETAINED OFFLINE** | Three nested-CV spline candidates (`diabd_offline.joblib`, `pima_offline.joblib`, `cleveland_offline.joblib`) and harmonized 7-feature research artifacts remain strictly offline; none met promotion criteria. |
 | **Independent Clinical Validation** | **BLOCKED** | No approved external Bangladesh validation cohort with harmonized predictors and adjudicated clinical outcomes is available in the repository. |
@@ -64,7 +64,7 @@ Non-communicable diseases—particularly Type 2 Diabetes and Cardiovascular Dise
 
 ### Technology Stack
 - **Frontend:** React `18.2`, Vite `5.4`, React Router `6.23`, Tailwind CSS `3.4`, Axios `1.6`, Lucide React icons, route-level `React.lazy` code splitting, custom bilingual `LanguageContext` (`262` matched English and Bengali keys in [`frontend/src/i18n.js`](frontend/src/i18n.js)).
-- **Backend:** Python `3.14`, FastAPI `0.141`, Uvicorn `0.53`, SQLAlchemy `2.0`, Pydantic `2.13`, SQLite (`backend/vitaguard.db` for local runtime; `backend/presentation/vitaguard_presentation.db` for isolated demos).
+- **Backend:** Python `3.14`, FastAPI `0.141`, Uvicorn `0.53`, SQLAlchemy `2.0`, Pydantic `2.13`, SQLite (`backend/vitaguard.db` for local runtime; `backend/presentation/vitaguard_presentation.db` for isolated demos) plus `DATABASE_URL` support (PostgreSQL / persistent SQLite) for live deployments.
 - **Security & Auth:** `PyJWT 2.10` (`HS256` with `iss`/`aud` claims), `bcrypt 4.3`, `pyotp 2.9` (RFC 6238 TOTP 2FA for administrators), strict startup signing-key validation ([`backend/app/security_config.py`](backend/app/security_config.py)), fail-closed production CORS allowlist, and HTTP security headers middleware.
 - **Machine Learning & Explainability:** `scikit-learn 1.9.1`, `xgboost 3.4.1`, `shap 0.52.0` (`TreeExplainer`), `scipy 1.18.1`, `numpy 2.5.3`, `pandas 3.0.5`, `joblib 1.6.0`.
 
@@ -293,7 +293,7 @@ The backend ([`backend/app/main.py`](backend/app/main.py)) mounts 13 modular rou
 | Router Module | Mounted Endpoints | Core Responsibility |
 |---|---|---|
 | [`routes/auth.py`](backend/app/routes/auth.py) | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/admin/totp/enroll`, `POST /api/auth/admin/totp/confirm`, `GET /api/auth/google-config`, `POST /api/auth/google`, `GET /api/auth/me` | User registration, role-aware login, admin TOTP enrollment & verification, optional Google OAuth login. |
-| [`routes/bangladesh.py`](backend/app/routes/bangladesh.py) | `GET /api/bangladesh/diabetes/limits`, `POST /api/bangladesh/diabetes`, `POST /api/bangladesh/cvd` | DiaBD non-lab screening + local TreeSHAP ([`bd_diabetes_service.py`](backend/app/services/bd_diabetes_service.py)) and WHO South Asia 10-year CVD chart lookup ([`bd_cvd_chart.py`](backend/app/services/bd_cvd_chart.py)). Logs measurement-free consent in `screening_consents`. |
+| [`routes/bangladesh.py`](backend/app/routes/bangladesh.py) | `GET /api/bangladesh/diabetes/limits`, `POST /api/bangladesh/diabetes`, `POST /api/bangladesh/cvd` | DiaBD non-lab screening + local TreeSHAP ([`bd_diabetes_service.py`](backend/app/services/bd_diabetes_service.py)) and WHO South Asia 10-year CVD chart lookup ([`bd_cvd_chart.py`](backend/app/services/bd_cvd_chart.py)). Logs measurement-free consent in `screening_consents` and saves results in `bangladesh_screenings` when signed in (`saved: false` for guests). |
 | [`routes/prediction.py`](backend/app/routes/prediction.py) | `POST /api/research/pima/demo`, `POST /api/research/cleveland/demo`, `POST /api/predict` (**410**), `POST /api/predict/diabetes` (**410**), `POST /api/predict/cardio` (**410**), `GET /api/shap-importance`, `POST /api/reviews`, `GET /api/doctor/reviews`, `POST /api/doctor/reviews/{id}/seen` | Server-controlled synthetic demos (`example_a`, `example_b`) for Pima and Cleveland; retires personal inference routes with HTTP `410`; blocks new clinical actions on archived records. |
 | [`routes/evaluation.py`](backend/app/routes/evaluation.py) | `GET /api/evaluation` | Serves locked-test confusion matrices, Wilson 95% intervals, DiaBD offline age-subgroup metadata, Pima leakage quarantine metadata, WHO `700/700` chart audit, and Pabna refusal metadata. |
 | [`routes/appointments.py`](backend/app/routes/appointments.py) | `GET /api/appointments/meta`, `GET /api/appointments/doctors`, `GET /api/appointments/slots`, `POST /api/appointments`, `GET /api/appointments/mine`, `POST /api/appointments/{id}/cancel`, `POST /api/appointments/{id}/reschedule`, `POST /api/appointments/{id}/accept-suggestion`, `GET /api/doctor/appointments`, `POST /api/doctor/appointments/{id}/confirm`, `POST /api/doctor/appointments/{id}/decline`, `POST /api/doctor/appointments/{id}/suggest`, `POST /api/doctor/appointments/{id}/note`, `POST /api/doctor/appointments/{id}/complete`, `POST /api/doctor/availability` | Bulk-optimized 16-slot availability check (`5` SQL queries), general appointments without screening (`kind="general"`), blocked-time protection, and concurrent conflict protection (`HTTP 409`). |
@@ -325,12 +325,13 @@ All performance figures below come from local loopback benchmarks on synthetic f
 
 ## 🧪 12. Automated Verification, Reproducibility & Protected Artifact Integrity
 
-- **Automated Test Suites (`64` Passing Tests Across `10` Suites + `2` Live Smoke Entrypoints):**
+- **Automated Test Suites (`66` Passing Tests Across `11` Suites + `2` Live Smoke Entrypoints):**
   - `backend/tests/test_final_model_safety.py` (`9` tests: HTTP `410` retirement for Pima & Cleveland across all roles, synthetic demo validation, archive isolation, general appointments, concurrent booking collisions, slot query count `= 5`, protected hashes)
   - `backend/tests/test_phase_a_security.py` (`14` tests: JWT, bcrypt, TOTP, RBAC, fail-closed production CORS)
   - `backend/tests/test_phase_b_privacy.py` (`6` tests: consent withdrawal, deletion requests, doctor chart access boundary)
   - `backend/tests/test_phase_c_platform.py` (`8` tests), `test_phase_d_coordination.py` (`5` tests), `test_phase_e_intelligence.py` (`8` tests), `test_phase_f_readiness.py` (`4` tests), `test_phase_g_ecosystem.py` (`4` tests)
   - `backend/tests/test_user_media_and_relationships.py` (`1` end-to-end 3-role workflow test: BMDC/NID/DOB uploads, doctor specialty directory visibility, relationship-scoped avatar & document RBAC, magic-byte rejection, admin inspection audit logs, and account-deletion media cleanup)
+  - `backend/tests/test_assessment_persistence_and_db_url.py` (`2` tests: signed-in DiaBD & WHO screening persistence across Patient/Doctor/Admin dashboards & deletion cleanup, guest non-persistence, and `DATABASE_URL` live-deployment resolution)
   - `ML_Research/ML_Engineering_Optimization/test_research.py` (`5` research regression tests)
   - Live HTTP smoke scripts: `backend/test_api.py` and `tests/test_api.py`.
 - **Protected File Baseline (`440 / 440` Verified):**
@@ -413,7 +414,7 @@ TriNexus-VitaGuard-AI/
 │   │   ├── security_config.py     # Fail-closed signing secret & CORS policy enforcement
 │   │   └── main.py                # FastAPI entrypoint & SecurityHeadersMiddleware
 │   ├── scripts/                   # seed_presentation.py & verify_demo_database.py
-│   ├── tests/                     # 9 backend test suites (59 tests: security, privacy, safety, concurrency, readiness, 3-role media RBAC)
+│   ├── tests/                     # 10 backend test suites (61 tests: security, privacy, safety, concurrency, readiness, 3-role media RBAC, screening persistence)
 │   ├── uploads/                   # Gitignored runtime user media/certificate storage (outside SQLite schema)
 │   └── vitaguard.db               # Local application SQLite database (protected; never used by tests)
 ├── ML_Model/                      # Evaluation JSON records & historical Pima artifacts
