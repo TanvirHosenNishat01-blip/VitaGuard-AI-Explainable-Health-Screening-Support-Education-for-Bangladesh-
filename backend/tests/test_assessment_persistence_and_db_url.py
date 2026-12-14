@@ -96,6 +96,28 @@ class AssessmentPersistenceAndDatabaseUrlTests(unittest.TestCase):
         token = create_access_token({"sub": str(uid), "username": username, "role": role})
         return uid, {"Authorization": f"Bearer {token}"}
 
+    def test_screening_dates_display_in_bangladesh_time_without_changing_storage(self):
+        patient_id, headers = self._add_user("patient", "timezone_patient")
+        utc_created = datetime(2026, 12, 14, 20, 30)
+        with self.Session() as db:
+            for pathway in ("diabd", "who_chart"):
+                db.add(BangladeshScreeningRecord(
+                    user_id=patient_id, pathway=pathway, age=54, sex="male",
+                    risk_label="Low", created_at=utc_created,
+                ))
+            db.commit()
+
+        response = self.client.get("/api/patient/dashboard", headers=headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        records = response.json()["measurements"]
+        self.assertEqual(len(records), 2)
+        for record in records:
+            self.assertEqual(record["date"], "Dec 15, 2026, 02:30 AM BST")
+            self.assertEqual(record["created_at"], "Dec 15, 2026")
+        with self.Session() as db:
+            for row in db.query(BangladeshScreeningRecord).all():
+                self.assertEqual(row.created_at, utc_created)
+
     def test_database_url_resolution_for_live_deployments(self):
         with patch.dict(os.environ, {"DATABASE_URL": "postgres://user:pw@host:5432/vitaguard"}, clear=True):
             url, _ = _resolve_database_url()

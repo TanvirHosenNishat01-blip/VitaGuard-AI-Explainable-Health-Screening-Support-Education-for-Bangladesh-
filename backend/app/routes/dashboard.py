@@ -9,6 +9,7 @@ from app.models.models import User, PredictionRecord, CardioPredictionRecord, Ba
 from app.auth import age_from_iso, get_current_user
 from app.services.care_access import authorized_patient_ids, doctor_can_access_patient
 from app.services.notify import notify
+from app.services.display_time import format_bangladesh_time
 from app.services.user_media import get_user_media_summary, has_avatar
 
 from app.services.pima_archive import archive_metadata, guideline_archive, reject_archive_use
@@ -53,8 +54,8 @@ def get_patient_dashboard(
             "pathway": r.pathway,
             "historical_only": False,
             "type": "Bangladesh DiaBD Screening" if is_diabd else "WHO South Asia CVD Chart",
-            "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recent",
-            "created_at": r.created_at.strftime("%b %d, %Y") if r.created_at else "Recent",
+            "date": format_bangladesh_time(r.created_at, "%b %d, %Y, %I:%M %p BST"),
+            "created_at": format_bangladesh_time(r.created_at, "%b %d, %Y"),
             "risk_level": r.risk_label,
             "risk_band": r.risk_band,
             "probability": round(r.screening_score_index, 1) if is_diabd and r.screening_score_index is not None else None,
@@ -92,8 +93,8 @@ def get_patient_dashboard(
         measurements.append({
             "id": r.id,
             "type": "Diabetes",
-            "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recent",
-            "created_at": r.created_at.strftime("%b %d, %Y") if r.created_at else "Recent",
+            "date": format_bangladesh_time(r.created_at, "%b %d, %Y, %I:%M %p BST"),
+            "created_at": format_bangladesh_time(r.created_at, "%b %d, %Y"),
             **archive_metadata(),
             "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage,
                                 "feature_importance": feat_imp},
@@ -118,8 +119,8 @@ def get_patient_dashboard(
         measurements.append({
             "id": r.id,
             "type": "Cardiovascular",
-            "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recent",
-            "created_at": r.created_at.strftime("%b %d, %Y") if r.created_at else "Recent",
+            "date": format_bangladesh_time(r.created_at, "%b %d, %Y, %I:%M %p BST"),
+            "created_at": format_bangladesh_time(r.created_at, "%b %d, %Y"),
             **archive_metadata("heart"),
             "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage,
                                 "feature_importance": feat_imp},
@@ -148,7 +149,7 @@ def get_patient_dashboard(
             "assessment_id": g.assessment_id,
             **guideline_archive(g.assessment_id, g.assessment_type),
             "guideline": g.guideline_text,
-            "date": g.created_at.strftime("%b %d, %Y, %I:%M %p") if g.created_at else "Recent"
+            "date": format_bangladesh_time(g.created_at, "%b %d, %Y, %I:%M %p BST")
         })
 
     my_media = get_user_media_summary(current_user.id)
@@ -685,7 +686,7 @@ def get_doctor_records(
                 "historical_only": False,
                 "type": "Bangladesh DiaBD Screening" if is_diabd else "WHO South Asia CVD Chart",
                 "risk_level": r.risk_label,
-                "date": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "Recent",
+                "date": format_bangladesh_time(r.created_at, "%Y-%m-%d %H:%M BST"),
                 "status": "Reviewed" if aid in existing_guidelines else "Pending Review",
                 "existing_advice": existing_guidelines.get(aid, ""),
                 "metrics": metrics,
@@ -715,7 +716,7 @@ def get_doctor_records(
                 **archive_metadata(),
                 "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage,
                                     "feature_importance": shap_data},
-                "date": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "Recent",
+                "date": format_bangladesh_time(r.created_at, "%Y-%m-%d %H:%M BST"),
                 "status": "Archived",
                 "existing_advice": existing_guidelines.get(aid, ""),
                 "metrics": [
@@ -750,7 +751,7 @@ def get_doctor_records(
                 "type": "Cardiovascular Assessment",
                 **archive_metadata("heart"),
                 "archived_result": {"risk_level": r.risk_level, "score": r.risk_probability_percentage, "feature_importance": shap_data},
-                "date": r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "Recent",
+                "date": format_bangladesh_time(r.created_at, "%Y-%m-%d %H:%M BST"),
                 "status": "Archived",
                 "existing_advice": existing_guidelines.get(aid, ""),
                 "metrics": [
