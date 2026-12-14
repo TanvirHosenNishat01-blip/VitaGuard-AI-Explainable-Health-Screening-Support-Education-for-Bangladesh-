@@ -1,20 +1,8 @@
 import axios from 'axios';
 
-// Automatically detect whether running in local development or deployed production
-const isLocalhost = Boolean(
-  typeof window !== 'undefined' && (
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname === '[::1]'
-  )
-);
-
-const defaultBaseUrl = isLocalhost
-  ? 'http://127.0.0.1:8000'
-  : '';
-
+// Use the website origin so local and tunneled requests share the API proxy.
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || defaultBaseUrl,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
 });
 
 API.interceptors.request.use((config) => {
