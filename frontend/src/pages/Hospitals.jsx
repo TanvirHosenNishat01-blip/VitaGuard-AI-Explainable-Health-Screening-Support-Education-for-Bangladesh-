@@ -24,7 +24,6 @@ import { useLanguage } from '../context/LanguageContext';
 import PageContainer from '../components/ui/PageContainer';
 import ClinicalCard from '../components/ui/ClinicalCard';
 import MedicalButton from '../components/ui/MedicalButton';
-import AlertBanner from '../components/ui/AlertBanner';
 import ClinicalInput from '../components/ui/ClinicalInput';
 import ClinicalSelect from '../components/ui/ClinicalSelect';
 import EvidenceDetails from '../components/ui/EvidenceDetails';
@@ -282,11 +281,11 @@ function Hospitals() {
         headingAs="h1"
         tone="teal"
         icon={Building2}
-        title={isBn ? 'বাংলাদেশ হাসপাতাল ও সকল শাখা ডিরেক্টরি' : 'Bangladesh Hospital & Multi-Branch Directory'}
+        title={isBn ? 'বাংলাদেশ হাসপাতাল ও সকল শাখা ডিরেক্টরি' : 'Find a hospital in Bangladesh'}
         subtitle={
           isBn
-            ? '৮টি বিভাগের প্রধান হাসপাতাল ও ডায়াগনস্টিক চেইনসমূহের শহরভিত্তিক সকল শাখা, রাস্তার ঠিকানা, হটলাইন ও বিভাগের তথ্য (কোনো র‍্যাঙ্কিং নয়)।'
-            : 'City-by-city directory of major hospitals and multi-branch diagnostic networks across all 8 divisions with street addresses, hotlines, and departments. Not a ranking.'
+            ? 'স্থান, নাম বা বিশেষত্ব অনুযায়ী হাসপাতাল ও ডায়াগনস্টিক শাখা খুঁজুন। তালিকাটি র‍্যাঙ্কিং নয়।'
+            : 'Search hospitals and diagnostic branches by location, name, or specialty. Listings are not ranked.'
         }
         headerAction={
           <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-1.5 text-xs font-bold text-[#991B1B] flex items-center gap-1.5">
@@ -295,37 +294,44 @@ function Hospitals() {
           </div>
         }
       >
-        {/* Stats Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
-            <p className="text-lg font-bold text-[#12304A] tabular-nums">{meta?.total_curated || rows.length}</p>
-            <p className="text-xs text-[#64748B]">{isBn ? 'মোট হাসপাতাল ও শাখা' : 'Total Listed Campuses & Branches'}</p>
-          </div>
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
-            <p className="text-lg font-bold text-[#0F766E] tabular-nums">8</p>
-            <p className="text-xs text-[#64748B]">{isBn ? 'সকল বিভাগ অন্তর্ভুক্ত' : 'All Divisions Covered'}</p>
-          </div>
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
-            <p className="text-lg font-bold text-[#12304A] tabular-nums">{meta?.multi_branch_networks?.length ?? '—'}</p>
-            <p className="text-xs text-[#64748B]">{isBn ? 'মাল্টি-ব্রাঞ্চ নেটওয়ার্ক' : 'Multi-Branch Networks'}</p>
-          </div>
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
-            <p className="text-lg font-bold text-[#0F766E]">{isBn ? 'ঠিকানা + হটলাইন' : 'Address + Hotline'}</p>
-            <p className="text-xs text-[#64748B]">{isBn ? 'ম্যাপ ও সরাসরি কল সুবিধা' : 'Map & Direct Call Links'}</p>
-          </div>
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#64748B] mb-5">
+          <span><strong className="text-[#12304A] tabular-nums">{meta?.total_curated ?? '—'}</strong> {isBn ? 'হাসপাতাল ও শাখা' : 'hospitals & branches'}</span>
+          <span><strong className="text-[#12304A]">8</strong> {isBn ? 'বিভাগ' : 'divisions'}</span>
+          <span><strong className="text-[#12304A] tabular-nums">{meta?.multi_branch_networks?.length ?? '—'}</strong> {isBn ? 'নেটওয়ার্ক' : 'networks'}</span>
         </div>
 
-        <AlertBanner tone="info" title={isBn ? 'তথ্য ও নেভিগেশন নির্দেশিকা' : 'Navigation & Contact Guidance'}>
-          {isBn
-            ? 'প্রকাশিত রাস্তার ঠিকানা, শর্টকোড হটলাইন ও ফোন নম্বর দ্রুত যোগাযোগের সুবিধার্থে সংযুক্ত করা হয়েছে। জরুরি রোগী নেওয়ার আগে বা বিশেষজ্ঞ চিকিৎসকের চেম্বার সিডিউল জানতে সরাসরি হটলাইনে কল করে নিশ্চিত হয়ে নিন।'
-            : 'Public street addresses, 5-digit hotlines, and branch numbers are provided for navigation. Always phone ahead to confirm emergency bed availability or specific consultant chamber timings.'}
-        </AlertBanner>
+        {/* Primary Search Bar + Advanced Cascading Filter Drawer */}
+        <form
+          className="space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            load(filters, query);
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
+            <ClinicalInput
+              label={isBn ? 'নাম, এলাকা বা হটলাইন দিয়ে দ্রুত খুঁজুন' : 'Search hospitals'}
+              placeholder={isBn ? 'যেমন: Square, 10616, উত্তরা, ধানমন্ডি...' : 'e.g., Square, 10616, Uttara, Dhanmondi...'}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <MedicalButton type="submit" leftIcon={<Search className="w-4 h-4" />}>
+                {isBn ? 'খুঁজুন' : 'Search'}
+              </MedicalButton>
+              {hasActiveFilter && (
+                <MedicalButton type="button" variant="outline" onClick={resetAll} leftIcon={<RotateCcw className="w-3.5 h-3.5" />}>
+                  {isBn ? 'রিসেট' : 'Reset'}
+                </MedicalButton>
+              )}
+            </div>
+          </div>
 
         {/* Quick City / District Chips */}
         {(meta?.district_counts || []).length > 0 && (
           <div className="mt-4">
             <p className="text-xs font-bold text-[#12304A] mb-2">
-              {isBn ? 'শহর বা জেলা অনুযায়ী দ্রুত দেখুন:' : 'Quick Filter by City / District:'}
+              {isBn ? 'শহর বা জেলা অনুযায়ী দ্রুত দেখুন:' : 'Choose a city'}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -402,41 +408,14 @@ function Hospitals() {
           </div>
         )}
 
-        {/* Primary Search Bar + Advanced Cascading Filter Drawer */}
-        <form
-          className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            load(filters, query);
-          }}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
-            <ClinicalInput
-              label={isBn ? 'নাম, এলাকা বা হটলাইন দিয়ে দ্রুত খুঁজুন' : 'Quick Search by Name, Area, or Hotline'}
-              placeholder={isBn ? 'যেমন: Square, 10616, উত্তরা, ধানমন্ডি...' : 'e.g., Square, 10616, Uttara, Dhanmondi...'}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <MedicalButton type="submit" leftIcon={<Search className="w-4 h-4" />}>
-                {isBn ? 'খুঁজুন' : 'Search'}
-              </MedicalButton>
-              {hasActiveFilter && (
-                <MedicalButton type="button" variant="outline" onClick={resetAll} leftIcon={<RotateCcw className="w-3.5 h-3.5" />}>
-                  {isBn ? 'রিসেট' : 'Reset'}
-                </MedicalButton>
-              )}
-            </div>
-          </div>
-
           <EvidenceDetails
             tone="teal"
-            defaultOpen={Boolean(filters.division || filters.thana || filters.area || filters.network || filters.specialty)}
-            badge={isBn ? 'উন্নত ফিল্টার' : 'Advanced Filters'}
+            defaultOpen={Boolean(filters.thana || filters.network || filters.specialty)}
+            badge={isBn ? 'ঐচ্ছিক' : 'Optional'}
             label={
               isBn
-                ? 'বিভাগ, জেলা, থানা, চেইন নেটওয়ার্ক ও বিশেষত্ব অনুযায়ী উন্নত ফিল্টার খুলুন'
-                : 'Open advanced filters by Division, District, Thana, Chain Network & Specialty'
+                ? 'আরও ফিল্টার: স্থান, নেটওয়ার্ক ও বিশেষত্ব'
+                : 'More filters: location, network & specialty'
             }
           >
             {(meta?.multi_branch_networks || []).length > 0 && (
@@ -527,11 +506,8 @@ function Hospitals() {
                 onChange={(e) => change('emergency_only', e.target.checked ? 'true' : '')}
                 className="rounded border-[#CBD5E1] text-[#0D9488] focus:ring-[#0D9488]"
               />
-              {isBn ? 'শুধু ২৪/৭ ইনপেশেন্ট জরুরি সেবামূলক হাসপাতাল দেখান' : 'Show 24/7 Emergency Inpatient Hospitals only'}
+              {isBn ? 'শুধু ২৪/৭ জরুরি সেবার হাসপাতাল' : '24/7 emergency hospitals only'}
             </label>
-            <span className="text-xs text-[#64748B]">
-              {isBn ? `প্রদর্শিত শাখা: ${rows.length}টি` : `Showing ${rows.length} branches`}
-            </span>
           </div>
 
           <div className="inline-flex rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-1 gap-1">
@@ -568,6 +544,17 @@ function Hospitals() {
           </div>
         </div>
 
+        <details className="mt-4 border-t border-[#E2E8F0] pt-3 text-xs text-[#64748B]">
+          <summary className="cursor-pointer font-medium text-[#475569]">
+            {isBn ? 'যাওয়ার আগে ফোন করে নিশ্চিত করুন · যোগাযোগ নির্দেশিকা' : 'Call before visiting · Contact guidance'}
+          </summary>
+          <p className="mt-2 max-w-3xl leading-relaxed">
+            {isBn
+              ? 'ঠিকানা ও ফোন নম্বর যোগাযোগের সুবিধার্থে দেওয়া হয়েছে। জরুরি শয্যা ও চিকিৎসকের সময়সূচি সরাসরি ফোন করে নিশ্চিত করুন।'
+              : 'Addresses and phone numbers are provided for navigation. Call the hospital to confirm emergency beds, contact details, and consultant schedules before visiting.'}
+          </p>
+        </details>
+
         {error && (
           <div className="mt-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-center justify-between gap-2">
             <p className="text-sm text-[#B91C1C]">{error}</p>
@@ -577,6 +564,17 @@ function Hospitals() {
           </div>
         )}
       </ClinicalCard>
+
+      <div className="flex flex-wrap items-end justify-between gap-2" aria-live="polite" role="status">
+        <div>
+          <h2 className="text-lg font-bold text-[#12304A]">{isBn ? 'হাসপাতালের তালিকা' : 'Hospital directory'}</h2>
+          <p className="mt-1 text-sm text-[#64748B]">
+            {loading ? (isBn ? 'তালিকা লোড হচ্ছে…' : 'Loading hospitals…') : error ? (isBn ? 'তালিকা লোড করা যায়নি' : 'Unable to load results') : (isBn ? `${rows.length}টি শাখা পাওয়া গেছে` : `${rows.length} branches found`)}
+            {filters.district && ` · ${isBn ? DISTRICT_BN[filters.district] || filters.district : filters.district}`}
+          </p>
+        </div>
+        <p className="text-xs text-[#64748B]">{isBn ? 'ঠিকানা, যোগাযোগ ও সেবা একনজরে' : 'Location, contact & services at a glance'}</p>
+      </div>
 
       {/* 2. SIDE-BY-SIDE COMPARISON DRAWER (WHEN >= 2 SELECTED) */}
       {compared.length > 0 && (
@@ -693,7 +691,7 @@ function Hospitals() {
             return (
               <ClinicalCard
                 key={row.id}
-                padding="sm"
+                padding="md"
                 className="flex flex-col justify-between hover:border-[#99F6E4] transition-colors"
               >
                 <div>
@@ -753,7 +751,8 @@ function Hospitals() {
                     <div className="flex items-start gap-2 text-[#1E293B]">
                       <MapPin className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-medium">{row.address}</span>
+                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#64748B] mb-1">{isBn ? 'ঠিকানা' : 'Address'}</span>
+                        <span className="font-medium leading-relaxed break-words">{row.address}</span>
                         <span className="block text-[11px] text-[#64748B]">
                           {isBn ? `থানা: ${row.thana} · বিভাগ: ${DIVISION_BN[row.division] || row.division}` : `Thana: ${row.thana} · Division: ${row.division}`}
                         </span>
@@ -761,7 +760,7 @@ function Hospitals() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#E2E8F0]">
-                      <div className="flex items-center gap-2 text-[#0F766E] font-bold tabular-nums">
+                      <div className="flex items-center gap-2 text-[#0F766E] font-bold tabular-nums min-w-0 break-words">
                         <Phone className="w-4 h-4 shrink-0" />
                         <span>{row.phone}</span>
                       </div>
@@ -799,7 +798,9 @@ function Hospitals() {
 
                   {/* Specialties Preview */}
                   {(row.specialties || []).length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
+                    <div className="mt-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] mb-2">{isBn ? 'বিভাগ ও সেবা' : 'Departments & services'}</p>
+                      <div className="flex flex-wrap gap-1.5">
                       {row.specialties.slice(0, 5).map((sp) => (
                         <button
                           key={sp}
@@ -815,6 +816,7 @@ function Hospitals() {
                           +{row.specialties.length - 5}
                         </span>
                       )}
+                      </div>
                     </div>
                   )}
                 </div>

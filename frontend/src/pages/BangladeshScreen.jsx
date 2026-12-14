@@ -10,6 +10,7 @@ import API, { getApiError } from '../services/api';
 import ShapChart from '../components/ShapChart';
 
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 
 import PageContainer from '../components/ui/PageContainer';
 
@@ -214,6 +215,7 @@ export function applySyntheticCvdPreset(currentState, presetKey) {
 function BangladeshScreen() {
 
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
 
   const isBn = lang === 'bn';
 
@@ -460,15 +462,17 @@ function BangladeshScreen() {
 
 
 
-      <AlertBanner tone="warning" title={t('bdOneLine')}>
+      {!user && (
+        <AlertBanner tone="warning" title={t('bdOneLine')}>
 
-        <p>
-          {isBn
-            ? 'সাইন-ইন করা থাকলে আপনার DiaBD ও WHO স্ক্রিনিং ফলাফল স্বয়ংক্রিয়ভাবে আপনার পেশেন্ট ড্যাশবোর্ডে সংরক্ষিত হবে; গেস্ট অবস্থায় কেবল স্ক্রিনে দেখানো হয়। এটি কোনো রোগনির্ণয় নয়।'
-            : 'When signed in, your Bangladesh DiaBD and WHO chart results are automatically saved to your Patient Dashboard history. Guest checks stay screen-only and are not saved.'}
-        </p>
+          <p>
+            {isBn
+              ? 'সাইন-ইন করা থাকলে আপনার DiaBD ও WHO স্ক্রিনিং ফলাফল স্বয়ংক্রিয়ভাবে আপনার পেশেন্ট ড্যাশবোর্ডে সংরক্ষিত হবে; গেস্ট অবস্থায় কেবল স্ক্রিনে দেখানো হয়। এটি কোনো রোগনির্ণয় নয়।'
+              : 'When signed in, your Bangladesh DiaBD and WHO chart results are automatically saved to your Patient Dashboard history. Guest checks stay screen-only and are not saved.'}
+          </p>
 
-      </AlertBanner>
+        </AlertBanner>
+      )}
 
 
 

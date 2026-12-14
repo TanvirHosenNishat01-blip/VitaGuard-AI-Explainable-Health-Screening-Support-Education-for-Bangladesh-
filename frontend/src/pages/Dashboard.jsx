@@ -1,6 +1,6 @@
 import ArchivedPima from '../components/ArchivedPima';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Activity,
   HeartPulse,
@@ -37,6 +37,8 @@ import UserAvatar from '../components/ui/UserAvatar';
 import DocumentPreviewModal from '../components/ui/DocumentPreviewModal';
 import { AVATAR_ACCEPT, DOCUMENT_ACCEPT, uploadUserMedia, validateSelectedFile } from '../utils/mediaUpload';
 import { formatSpecialtyLabel } from '../constants/specialties';
+
+const VALID_SECTIONS = new Set(['overview', 'records', 'appointments', 'profile']);
 
 function Dashboard() {
   const [userData, setUserData] = useState(null);
@@ -102,20 +104,19 @@ function Dashboard() {
     }
   };
 
+  const activeSection = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    const raw = (params.get('section') || 'overview').toLowerCase();
+    return VALID_SECTIONS.has(raw) ? raw : 'overview';
+  }, [location.search]);
+
   useEffect(() => {
     fetchDashboardData();
   }, []);
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const section = params.get('section');
-    if (section) {
-      const el = document.getElementById(`section-${section}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-  }, [location.search, loading]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeSection]);
 
   const fetchDashboardData = async () => {
     try {
@@ -231,202 +232,6 @@ function Dashboard() {
 
   return (
     <PageContainer className="space-y-8 py-6 sm:py-8">
-      {/* 1. PERSONALIZED GREETING & PROFILE HEADER */}
-      <div
-        id="section-profile"
-        className="scroll-mt-20 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs space-y-4"
-      >
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-          <div className="flex items-start sm:items-center gap-4 min-w-0">
-            <div className="relative shrink-0">
-              <UserAvatar
-                userId={userData?.id || user?.id}
-                name={displayName}
-                hasAvatar={Boolean(userData?.has_avatar || user?.has_avatar)}
-                version={avatarVersion}
-                size="lg"
-                rounded
-                tone="navy"
-              />
-              <label
-                htmlFor="patient-avatar-upload"
-                title={isBn ? 'প্রোফাইল ছবি পরিবর্তন করুন' : 'Upload or change profile picture'}
-                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center justify-center shadow-sm border-2 border-white cursor-pointer"
-              >
-                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-              </label>
-              <input
-                id="patient-avatar-upload"
-                type="file"
-                accept={AVATAR_ACCEPT}
-                disabled={Boolean(mediaBusy)}
-                onChange={(e) => {
-                  if (e.target.files?.[0]) handleUploadMedia('profile_picture', e.target.files[0]);
-                  e.target.value = '';
-                }}
-                className="sr-only"
-              />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-[#12304A] break-words">
-                  {isBn ? `স্বাগতম, ${displayName}` : `Welcome, ${displayName}`}
-                </h1>
-                <StatusBadge
-                  tone="info"
-                  size="sm"
-                  label={isBn ? 'পেশেন্ট পোর্টাল' : 'Patient Portal'}
-                />
-              </div>
-              <p className="text-xs text-[#64748B]">
-                ID: <span className="font-mono font-semibold text-[#12304A]">{userIdentifier}</span>
-                {(userData?.sex || userData?.age) && (
-                  <span>
-                    {' · '}
-                    {userData.sex === 'male'
-                      ? t('genderMale')
-                      : userData.sex === 'female'
-                      ? t('genderFemale')
-                      : userData.sex === 'other'
-                      ? t('genderOthers')
-                      : userData.sex}
-                    {userData.age ? ` · ${userData.age} ${isBn ? 'বছর' : 'yrs'}` : ''}
-                  </span>
-                )}
-                {userData?.blood_group && (
-                  <span>
-                    {' · '}
-                    {isBn ? 'রক্তের গ্রুপ:' : 'Blood:'}{' '}
-                    <strong className="text-[#DC2626]">{userData.blood_group}</strong>
-                  </span>
-                )}
-                {userData?.district && <span>{` · ${userData.district}`}</span>}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-            <MedicalButton
-              variant="primary"
-              size="sm"
-              onClick={() => navigate('/assessment')}
-              leftIcon={<PlusCircle className="w-4 h-4" />}
-            >
-              {isBn ? 'নতুন স্বাস্থ্য পরীক্ষা' : 'Start Assessment'}
-            </MedicalButton>
-            <MedicalButton
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/blood')}
-              leftIcon={<Droplets className="w-4 h-4 text-[#DC2626]" />}
-            >
-              {t('blood')}
-            </MedicalButton>
-            <MedicalButton
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/doctors')}
-              leftIcon={<Stethoscope className="w-4 h-4" />}
-            >
-              {isBn ? 'ডাক্তার' : 'Doctors'}
-            </MedicalButton>
-            <MedicalButton variant="outline" size="sm" onClick={() => navigate('/messages')}>
-              {isBn ? 'বার্তা' : 'Messages'}
-            </MedicalButton>
-            <MedicalButton
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/knowledge')}
-              leftIcon={<BookOpen className="w-4 h-4" />}
-            >
-              {isBn ? 'জ্ঞান হাব' : 'Knowledge'}
-            </MedicalButton>
-            <MedicalButton
-              variant="ghost"
-              size="sm"
-              onClick={() => setDeleteModalOpen(true)}
-              leftIcon={<Trash2 className="w-4 h-4 text-[#64748B]" />}
-            >
-              {t('deleteData')}
-            </MedicalButton>
-          </div>
-        </div>
-
-        {/* Compact Patient Identity Documents Row (NID & DOB Certificate) */}
-        <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-bold text-[#475569]">
-              {isBn ? 'ব্যক্তিগত ডকুমেন্ট (NID ও জন্মসনদ):' : 'Identity Documents (NID & DOB):'}
-            </span>
-            {[
-              { kind: 'nid_certificate', labelEn: 'NID Certificate', labelBn: 'এনআইডি ফাইল' },
-              { kind: 'dob_certificate', labelEn: 'DOB Certificate', labelBn: 'জন্ম সনদ' },
-            ].map((docItem) => {
-              const meta = userData?.documents?.[docItem.kind];
-              const inputId = `patient-doc-${docItem.kind}`;
-              return (
-                <div key={docItem.kind} className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1">
-                  {meta ? (
-                    <>
-                      <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-                      <span className="font-semibold text-[#12304A]">
-                        {isBn ? docItem.labelBn : docItem.labelEn}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDocPreview({
-                            userId: userData?.id || user?.id,
-                            docKind: docItem.kind,
-                            title: isBn ? docItem.labelBn : docItem.labelEn,
-                            subtitle: meta.original_name || '',
-                          })
-                        }
-                        className="text-[#0D9488] hover:underline font-bold cursor-pointer ml-1"
-                      >
-                        {isBn ? 'দেখুন' : 'View'}
-                      </button>
-                      <span className="text-slate-300">·</span>
-                    </>
-                  ) : (
-                    <span className="text-[#64748B]">
-                      {isBn ? `${docItem.labelBn} (যুক্ত নেই)` : `${docItem.labelEn} (Not uploaded)`}
-                    </span>
-                  )}
-                  <label
-                    htmlFor={inputId}
-                    className="inline-flex items-center gap-1 text-[#12304A] hover:text-[#0D9488] font-bold cursor-pointer"
-                  >
-                    <Upload className="w-3 h-3" aria-hidden="true" />
-                    <span>
-                      {mediaBusy === docItem.kind
-                        ? isBn ? 'আপলোড হচ্ছে...' : 'Uploading...'
-                        : meta
-                        ? isBn ? 'আপডেট' : 'Replace'
-                        : isBn ? 'আপলোড' : 'Upload'}
-                    </span>
-                  </label>
-                  <input
-                    id={inputId}
-                    type="file"
-                    accept={DOCUMENT_ACCEPT}
-                    disabled={Boolean(mediaBusy)}
-                    onChange={(e) => {
-                      if (e.target.files?.[0]) handleUploadMedia(docItem.kind, e.target.files[0]);
-                      e.target.value = '';
-                    }}
-                    className="sr-only"
-                  />
-                </div>
-              );
-            })}
-          </div>
-          {mediaNotice && (
-            <span className="text-xs font-semibold text-[#0F766E]">{mediaNotice}</span>
-          )}
-        </div>
-      </div>
-
       {/* ADMINISTRATIVE WARNING BANNER */}
       {userData?.active_warning && (
         <AlertBanner
@@ -437,9 +242,6 @@ function Dashboard() {
         </AlertBanner>
       )}
 
-      <NotificationCenter compact />
-      <JourneyTimeline />
-
       {/* ERROR STATE */}
       {error && (
         <ErrorState
@@ -449,14 +251,268 @@ function Dashboard() {
         />
       )}
 
-      {/* LOADING STATE */}
-      {loading ? (
-        <div className="space-y-6">
-          <LoadingSkeleton variant="cards" count={4} />
-          <LoadingSkeleton variant="table" rows={3} />
+      {/* SECTION: PROFILE (/dashboard?section=profile) */}
+      {activeSection === 'profile' && (
+        <div
+          id="section-profile"
+          className="space-y-6"
+        >
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs space-y-5">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+              <div className="flex items-start sm:items-center gap-4 min-w-0">
+                <div className="relative shrink-0">
+                  <UserAvatar
+                    userId={userData?.id || user?.id}
+                    name={displayName}
+                    hasAvatar={Boolean(userData?.has_avatar || user?.has_avatar)}
+                    version={avatarVersion}
+                    size="lg"
+                    rounded
+                    tone="navy"
+                  />
+                  <label
+                    htmlFor="patient-avatar-upload"
+                    title={isBn ? 'প্রোফাইল ছবি পরিবর্তন করুন' : 'Upload or change profile picture'}
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center justify-center shadow-sm border-2 border-white cursor-pointer"
+                  >
+                    <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                  </label>
+                  <input
+                    id="patient-avatar-upload"
+                    type="file"
+                    accept={AVATAR_ACCEPT}
+                    disabled={Boolean(mediaBusy)}
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleUploadMedia('profile_picture', e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                    className="sr-only"
+                  />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#12304A] break-words">
+                      {displayName}
+                    </h1>
+                    <StatusBadge
+                      tone="info"
+                      size="sm"
+                      label={isBn ? 'পেশেন্ট প্রোফাইল' : 'Patient Profile'}
+                    />
+                  </div>
+                  <p className="text-xs text-[#64748B]">
+                    ID: <span className="font-mono font-semibold text-[#12304A]">{userIdentifier}</span>
+                    {(userData?.sex || userData?.age) && (
+                      <span>
+                        {' · '}
+                        {userData.sex === 'male'
+                          ? t('genderMale')
+                          : userData.sex === 'female'
+                          ? t('genderFemale')
+                          : userData.sex === 'other'
+                          ? t('genderOthers')
+                          : userData.sex}
+                        {userData.age ? ` · ${userData.age} ${isBn ? 'বছর' : 'yrs'}` : ''}
+                      </span>
+                    )}
+                    {userData?.blood_group && (
+                      <span>
+                        {' · '}
+                        {isBn ? 'রক্তের গ্রুপ:' : 'Blood:'}{' '}
+                        <strong className="text-[#DC2626]">{userData.blood_group}</strong>
+                      </span>
+                    )}
+                    {userData?.district && <span>{` · ${userData.district}`}</span>}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <MedicalButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDeleteModalOpen(true)}
+                  leftIcon={<Trash2 className="w-4 h-4 text-[#64748B]" />}
+                >
+                  {t('deleteData')}
+                </MedicalButton>
+              </div>
+            </div>
+
+            {/* Patient Identity Documents Row (NID & DOB Certificate) */}
+            <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-bold text-[#475569]">
+                  {isBn ? 'ব্যক্তিগত ডকুমেন্ট (NID ও জন্মসনদ):' : 'Identity Documents (NID & DOB):'}
+                </span>
+                {[
+                  { kind: 'nid_certificate', labelEn: 'NID Certificate', labelBn: 'এনআইডি ফাইল' },
+                  { kind: 'dob_certificate', labelEn: 'DOB Certificate', labelBn: 'জন্ম সনদ' },
+                ].map((docItem) => {
+                  const meta = userData?.documents?.[docItem.kind];
+                  const inputId = `patient-doc-${docItem.kind}`;
+                  return (
+                    <div key={docItem.kind} className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2.5 py-1">
+                      {meta ? (
+                        <>
+                          <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                          <span className="font-semibold text-[#12304A]">
+                            {isBn ? docItem.labelBn : docItem.labelEn}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDocPreview({
+                                userId: userData?.id || user?.id,
+                                docKind: docItem.kind,
+                                title: isBn ? docItem.labelBn : docItem.labelEn,
+                                subtitle: meta.original_name || '',
+                              })
+                            }
+                            className="text-[#0D9488] hover:underline font-bold cursor-pointer ml-1"
+                          >
+                            {isBn ? 'দেখুন' : 'View'}
+                          </button>
+                          <span className="text-slate-300">·</span>
+                        </>
+                      ) : (
+                        <span className="text-[#64748B]">
+                          {isBn ? `${docItem.labelBn} (যুক্ত নেই)` : `${docItem.labelEn} (Not uploaded)`}
+                        </span>
+                      )}
+                      <label
+                        htmlFor={inputId}
+                        className="inline-flex items-center gap-1 text-[#12304A] hover:text-[#0D9488] font-bold cursor-pointer"
+                      >
+                        <Upload className="w-3 h-3" aria-hidden="true" />
+                        <span>
+                          {mediaBusy === docItem.kind
+                            ? isBn ? 'আপলোড হচ্ছে...' : 'Uploading...'
+                            : meta
+                            ? isBn ? 'আপডেট' : 'Replace'
+                            : isBn ? 'আপলোড' : 'Upload'}
+                        </span>
+                      </label>
+                      <input
+                        id={inputId}
+                        type="file"
+                        accept={DOCUMENT_ACCEPT}
+                        disabled={Boolean(mediaBusy)}
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) handleUploadMedia(docItem.kind, e.target.files[0]);
+                          e.target.value = '';
+                        }}
+                        className="sr-only"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              {mediaNotice && (
+                <span className="text-xs font-semibold text-[#0F766E]">{mediaNotice}</span>
+              )}
+            </div>
+          </div>
         </div>
-      ) : (
+      )}
+
+      {/* SECTION: APPOINTMENTS (/dashboard?section=appointments) */}
+      {activeSection === 'appointments' && (
+        <div id="section-appointments">
+          <Appointments mode="patient" />
+        </div>
+      )}
+
+      {/* SECTION: OVERVIEW (/dashboard) */}
+      {activeSection === 'overview' && (
         <>
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+              <div className="flex items-start sm:items-center gap-4 min-w-0">
+                <UserAvatar
+                  userId={userData?.id || user?.id}
+                  name={displayName}
+                  hasAvatar={Boolean(userData?.has_avatar || user?.has_avatar)}
+                  version={avatarVersion}
+                  size="lg"
+                  rounded
+                  tone="navy"
+                />
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#12304A] break-words">
+                      {isBn ? `স্বাগতম, ${displayName}` : `Welcome, ${displayName}`}
+                    </h1>
+                    <StatusBadge
+                      tone="info"
+                      size="sm"
+                      label={isBn ? 'পেশেন্ট পোর্টাল' : 'Patient Portal'}
+                    />
+                  </div>
+                  <p className="text-xs text-[#64748B]">
+                    ID: <span className="font-mono font-semibold text-[#12304A]">{userIdentifier}</span>
+                    {userData?.blood_group && (
+                      <span>
+                        {' · '}
+                        {isBn ? 'রক্তের গ্রুপ:' : 'Blood:'}{' '}
+                        <strong className="text-[#DC2626]">{userData.blood_group}</strong>
+                      </span>
+                    )}
+                    {userData?.district && <span>{` · ${userData.district}`}</span>}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <MedicalButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => navigate('/assessment')}
+                  leftIcon={<PlusCircle className="w-4 h-4" />}
+                >
+                  {isBn ? 'নতুন স্বাস্থ্য পরীক্ষা' : 'Start Assessment'}
+                </MedicalButton>
+                <MedicalButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate('/blood')}
+                  leftIcon={<Droplets className="w-4 h-4 text-[#DC2626]" />}
+                >
+                  {t('blood')}
+                </MedicalButton>
+                <MedicalButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate('/doctors')}
+                  leftIcon={<Stethoscope className="w-4 h-4" />}
+                >
+                  {isBn ? 'ডাক্তার' : 'Doctors'}
+                </MedicalButton>
+                <MedicalButton variant="outline" size="sm" onClick={() => navigate('/messages')}>
+                  {isBn ? 'বার্তা' : 'Messages'}
+                </MedicalButton>
+                <MedicalButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate('/knowledge')}
+                  leftIcon={<BookOpen className="w-4 h-4" />}
+                >
+                  {isBn ? 'জ্ঞান হাব' : 'Knowledge'}
+                </MedicalButton>
+              </div>
+            </div>
+          </div>
+
+          <NotificationCenter compact />
+          <JourneyTimeline />
+
+          {loading ? (
+            <div className="space-y-6">
+              <LoadingSkeleton variant="cards" count={4} />
+              <LoadingSkeleton variant="table" rows={3} />
+            </div>
+          ) : (
+            <>
           {/* 2. LATEST ASSESSMENT SUMMARY & QUICK STATS */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Latest Assessment Status Card */}
@@ -761,116 +817,20 @@ function Dashboard() {
             </ClinicalCard>
           </div>
 
-          {/* 4. DOCTOR'S VERIFIED CLINICAL GUIDELINES */}
-          <ClinicalCard accent="teal">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-                <div className="flex items-center gap-2.5">
-                  <Stethoscope className="w-5 h-5 text-[#0D9488]" aria-hidden="true" />
-                  <div>
-                    <h2 className="text-base sm:text-lg font-bold text-[#12304A]">
-                      {isBn
-                        ? `ডাক্তারের যাচাইকৃত ক্লিনিক্যাল গাইডলাইন (${doctorGuidelines.length})`
-                        : `Doctor's Verified Clinical Guidelines (${doctorGuidelines.length})`}
-                    </h2>
-                    <p className="text-xs text-[#64748B]">
-                      {isBn
-                        ? 'আপনার সেভ করা স্ক্রিনিংয়ের ওপর অনুমোদিত ডাক্তারদের লিখিত পরামর্শ।'
-                        : 'Clinical recommendations attached to your saved screenings by admin-reviewed doctors.'}
-                    </p>
-                  </div>
-                </div>
-                <StatusBadge
-                  tone={doctorGuidelines.length > 0 ? 'low' : 'neutral'}
-                  size="sm"
-                  label={
-                    doctorGuidelines.length > 0
-                      ? isBn
-                        ? 'সক্রিয় ফলো-আপ'
-                        : 'Active Follow-Up'
-                      : isBn
-                      ? 'কোনো নোট নেই'
-                      : 'No Notes Yet'
-                  }
-                />
-              </div>
+            </>
+          )}
+        </>
+      )}
 
-              {doctorGuidelines.length === 0 ? (
-                <p className="text-xs text-[#64748B] py-2 leading-relaxed">
-                  {isBn
-                    ? 'এখনো কোনো ডাক্তার গাইডলাইন যুক্ত করেননি। আপনি নিচের সেভ করা হৃদরোগ রেকর্ডের "বিস্তারিত দেখুন" বাটনে ক্লিক করে ডাক্তারের রিভিউ অনুরোধ পাঠাতে পারেন।'
-                    : 'No doctor guidelines have been attached yet. You can open a saved cardiovascular record below and click "Ask an admin-reviewed doctor" to request a review.'}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {doctorGuidelines.map((g) => (
-                    <div
-                      key={g.id}
-                      className="bg-[#F0FDFA] p-4 rounded-xl border border-[#99F6E4] space-y-2"
-                    >
-                      <div className="flex justify-between items-center gap-2 text-xs">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <UserAvatar
-                            userId={g.doctor_id}
-                            name={g.doctor_name}
-                            hasAvatar={Boolean(g.doctor_has_avatar)}
-                            version={avatarVersion}
-                            size="xs"
-                            rounded
-                            tone="teal"
-                          />
-                          <div className="min-w-0">
-                            <span className="font-bold text-[#0F766E] block truncate">{g.doctor_name}</span>
-                            {g.doctor_specialty && (
-                              <span className="text-[10px] text-[#475569] block truncate">
-                                {formatSpecialtyLabel(g.doctor_specialty, isBn)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <span className="text-[#64748B] font-mono text-[11px] shrink-0">{g.date}</span>
-                      </div>
-                      <p className="text-sm text-[#12304A] font-medium leading-relaxed">
-                        “{g.guideline}”
-                      </p>
-                      <p className="text-[11px] font-bold text-[#12304A] uppercase tracking-wider">
-                        {isBn ? 'সংশ্লিষ্ট মূল্যায়ন:' : 'Related to:'} {g.assessment_type}
-                      </p>
-                      {g.historical_only && <ArchivedPima record={g} isBn={isBn} />}
-                      {g.doctor_id && !g.historical_only && (
-                        <div className="pt-2 flex flex-wrap gap-2">
-                          <MedicalButton
-                            type="button"
-                            variant="primary"
-                            size="sm"
-                            onClick={() => navigate(`/messages?doctor=${g.doctor_id}`)}
-                          >
-                            {isBn ? 'ডাক্তারকে বার্তা পাঠান' : 'Message Doctor'}
-                          </MedicalButton>
-                          <MedicalButton
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => navigate(`/dashboard?section=appointments&doctor=${g.doctor_id}`)}
-                          >
-                            {isBn ? 'ফলো-আপ সময় নিন' : 'Book Follow-Up'}
-                          </MedicalButton>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </ClinicalCard>
-
-          {/* 5. UPCOMING APPOINTMENTS & DOCTOR BOOKING */}
-          <div id="section-appointments" className="scroll-mt-20">
-            <Appointments mode="patient" />
+      {/* SECTION: RECORDS (/dashboard?section=records) */}
+      {activeSection === 'records' && (
+        loading ? (
+          <div className="space-y-6">
+            <LoadingSkeleton variant="table" rows={4} />
           </div>
-
-          {/* 6. CHRONOLOGICAL HEALTH RECORDS (DIABETES & CARDIOVASCULAR) */}
-          <div id="section-records" className="scroll-mt-20">
+        ) : (
+          <div id="section-records" className="space-y-8">
+            {/* CHRONOLOGICAL HEALTH RECORDS (DIABETES & CARDIOVASCULAR) */}
             <ClinicalCard accent="navy">
               <div className="space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
@@ -1006,59 +966,111 @@ function Dashboard() {
                 )}
               </div>
             </ClinicalCard>
-          </div>
 
-          {/* 7. HEALTH EDUCATION & PUBLIC DOCTOR NOTICES */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <ClinicalCard accent="navy" className="flex flex-col justify-between">
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-[#0D9488] text-xs font-bold uppercase tracking-wider">
-                  <BookOpen className="w-4 h-4" aria-hidden="true" />
-                  <span>{isBn ? 'স্বাস্থ্য শিক্ষা ও প্রতিরোধ' : 'Health Education & Prevention'}</span>
+            {/* DOCTOR'S VERIFIED CLINICAL GUIDELINES */}
+            <ClinicalCard accent="teal">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <Stethoscope className="w-5 h-5 text-[#0D9488]" aria-hidden="true" />
+                    <div>
+                      <h2 className="text-base sm:text-lg font-bold text-[#12304A]">
+                        {isBn
+                          ? `ডাক্তারের যাচাইকৃত ক্লিনিক্যাল গাইডলাইন (${doctorGuidelines.length})`
+                          : `Doctor's Verified Clinical Guidelines (${doctorGuidelines.length})`}
+                      </h2>
+                      <p className="text-xs text-[#64748B]">
+                        {isBn
+                          ? 'আপনার সেভ করা স্ক্রিনিংয়ের ওপর অনুমোদিত ডাক্তারদের লিখিত পরামর্শ।'
+                          : 'Clinical recommendations attached to your saved screenings by admin-reviewed doctors.'}
+                      </p>
+                    </div>
+                  </div>
+                  <StatusBadge
+                    tone={doctorGuidelines.length > 0 ? 'low' : 'neutral'}
+                    size="sm"
+                    label={
+                      doctorGuidelines.length > 0
+                        ? isBn
+                          ? 'সক্রিয় ফলো-আপ'
+                          : 'Active Follow-Up'
+                        : isBn
+                        ? 'কোনো নোট নেই'
+                        : 'No Notes Yet'
+                    }
+                  />
                 </div>
-                <h3 className="text-base font-bold text-[#12304A]">
-                  {isBn
-                    ? 'ডায়াবেটিস, রক্তচাপ ও হৃদরোগ প্রতিরোধের গাইডলাইন'
-                    : 'Bangladesh Health Education & Prevention Hub'}
-                </h3>
-                <p className="text-xs text-[#475569] leading-relaxed">
-                  {isBn
-                    ? 'সুষম খাদ্য, নিয়মিত হাঁটাচলা, রক্তচাপ নিয়ন্ত্রণ এবং কখন দ্রুত চিকিৎসকের কাছে যেতে হবে সে সম্পর্কে নির্ভরযোগ্য তথ্য জানুন।'
-                    : 'Read practical guidance on blood sugar control, salt reduction, physical activity, and warning signs requiring medical care.'}
-                </p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-[#E2E8F0]">
-                <Link
-                  to="/awareness"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D9488] hover:text-[#0F766E]"
-                >
-                  <span>{isBn ? 'স্বাস্থ্য শিক্ষা পাতায় যান →' : 'Explore Health Education →'}</span>
-                </Link>
+
+                {doctorGuidelines.length === 0 ? (
+                  <p className="text-xs text-[#64748B] py-2 leading-relaxed">
+                    {isBn
+                      ? 'এখনো কোনো ডাক্তার গাইডলাইন যুক্ত করেননি। আপনি উপরের সেভ করা হৃদরোগ রেকর্ডের "রিপোর্ট দেখুন" বাটনে ক্লিক করে ডাক্তারের রিভিউ অনুরোধ পাঠাতে পারেন।'
+                      : 'No doctor guidelines have been attached yet. You can open a saved cardiovascular record above and click "Ask an admin-reviewed doctor" to request a review.'}
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {doctorGuidelines.map((g) => (
+                      <div
+                        key={g.id}
+                        className="bg-[#F0FDFA] p-4 rounded-xl border border-[#99F6E4] space-y-2"
+                      >
+                        <div className="flex justify-between items-center gap-2 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <UserAvatar
+                              userId={g.doctor_id}
+                              name={g.doctor_name}
+                              hasAvatar={Boolean(g.doctor_has_avatar)}
+                              version={avatarVersion}
+                              size="xs"
+                              rounded
+                              tone="teal"
+                            />
+                            <div className="min-w-0">
+                              <span className="font-bold text-[#0F766E] block truncate">{g.doctor_name}</span>
+                              {g.doctor_specialty && (
+                                <span className="text-[10px] text-[#475569] block truncate">
+                                  {formatSpecialtyLabel(g.doctor_specialty, isBn)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <span className="text-[#64748B] font-mono text-[11px] shrink-0">{g.date}</span>
+                        </div>
+                        <p className="text-sm text-[#12304A] font-medium leading-relaxed">
+                          “{g.guideline}”
+                        </p>
+                        <p className="text-[11px] font-bold text-[#12304A] uppercase tracking-wider">
+                          {isBn ? 'সংশ্লিষ্ট মূল্যায়ন:' : 'Related to:'} {g.assessment_type}
+                        </p>
+                        {g.historical_only && <ArchivedPima record={g} isBn={isBn} />}
+                        {g.doctor_id && !g.historical_only && (
+                          <div className="pt-2 flex flex-wrap gap-2">
+                            <MedicalButton
+                              type="button"
+                              variant="primary"
+                              size="sm"
+                              onClick={() => navigate(`/messages?doctor=${g.doctor_id}`)}
+                            >
+                              {isBn ? 'ডাক্তারকে বার্তা পাঠান' : 'Message Doctor'}
+                            </MedicalButton>
+                            <MedicalButton
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => navigate(`/dashboard?section=appointments&doctor=${g.doctor_id}`)}
+                            >
+                              {isBn ? 'ফলো-আপ সময় নিন' : 'Book Follow-Up'}
+                            </MedicalButton>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </ClinicalCard>
-
-            <ClinicalCard accent="teal" className="flex flex-col justify-between">
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-[#0D9488] text-xs font-bold uppercase tracking-wider">
-                  <Stethoscope className="w-4 h-4" aria-hidden="true" />
-                  <span>{isBn ? 'ডাক্তারদের জনস্বাস্থ্য নোটিশ' : 'Doctor Public Health Notices'}</span>
-                </div>
-                <h3 className="text-base font-bold text-[#12304A]">
-                  {isBn ? 'অনুমোদিত ডাক্তারদের স্বাস্থ্য বার্তা ও প্রশ্নোত্তর' : 'Verified Doctor Health Notices'}
-                </h3>
-                <p className="text-xs text-[#475569] leading-relaxed">{t('replyPublic')}</p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-[#E2E8F0]">
-                <Link
-                  to="/notices"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D9488] hover:text-[#0F766E]"
-                >
-                  <span>{isBn ? 'নোটিশ বোর্ড খুলুন →' : 'Open Doctor Notices →'}</span>
-                </Link>
-              </div>
-            </ClinicalCard>
           </div>
-        </>
+        )
       )}
 
       {/* STORY / REPORT MODAL */}
