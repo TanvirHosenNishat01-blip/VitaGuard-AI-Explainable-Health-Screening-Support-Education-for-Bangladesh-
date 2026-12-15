@@ -426,11 +426,18 @@ function Dashboard() {
               </div>
 
               <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-                <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs flex flex-col justify-between">
-                  <p className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
-                    {isBn ? 'সংরক্ষিত রেকর্ড' : 'Stored Records'}
-                  </p>
-                  <p className="text-3xl font-extrabold font-mono text-[#12304A] mt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard?section=records')}
+                  className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-clinical-xs flex flex-col justify-between transition cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
+                      {isBn ? 'সংরক্ষিত রেকর্ড' : 'Stored Records'}
+                    </p>
+                    <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+                  </div>
+                  <p className="text-3xl font-extrabold font-mono text-[#12304A] group-hover:text-[#0F766E] transition mt-2">
                     {measurements.length}
                   </p>
                   <p className="text-xs text-[#64748B] mt-1">
@@ -438,12 +445,19 @@ function Dashboard() {
                       ? `বাংলাদেশ: ${bangladeshRecords.length} · আর্কাইভ: ${diabetesRecords.length + cardioRecords.length}`
                       : `Bangladesh: ${bangladeshRecords.length} · Archived: ${diabetesRecords.length + cardioRecords.length}`}
                   </p>
-                </div>
+                </button>
 
-                <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-clinical-xs flex flex-col justify-between">
-                  <p className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
-                    {isBn ? 'ডাক্তারের পরামর্শ' : 'Doctor Guidelines'}
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard?section=records')}
+                  className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-clinical-xs flex flex-col justify-between transition cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
+                      {isBn ? 'ডাক্তারের পরামর্শ' : 'Doctor Guidelines'}
+                    </p>
+                    <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+                  </div>
                   <p className="text-3xl font-extrabold font-mono text-[#0D9488] mt-2">
                     {doctorGuidelines.length}
                   </p>
@@ -452,6 +466,30 @@ function Dashboard() {
                       ? isBn ? 'সংরক্ষিত চিকিৎসকের নোট' : 'Saved clinician notes'
                       : isBn ? 'এখনো কোনো গাইডলাইন নেই' : 'No guidelines yet'}
                   </p>
+                </button>
+
+                <div className="col-span-2 grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/bangladesh')}
+                    className="px-3 py-2.5 rounded-xl bg-[#E6F6F4] hover:bg-[#CCFBF1] border border-[#B2E5DD] text-[#0F766E] text-xs font-bold transition cursor-pointer text-center"
+                  >
+                    {isBn ? 'নতুন স্ক্রিনিং →' : 'New Check →'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard?section=appointments')}
+                    className="px-3 py-2.5 rounded-xl bg-white hover:bg-[#F0FDFA] border border-[#DCE7E5] text-[#102A43] text-xs font-bold transition cursor-pointer text-center"
+                  >
+                    {isBn ? 'অ্যাপয়েন্টমেন্ট →' : 'Book Visit →'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/doctors')}
+                    className="px-3 py-2.5 rounded-xl bg-white hover:bg-[#F0FDFA] border border-[#DCE7E5] text-[#102A43] text-xs font-bold transition cursor-pointer text-center"
+                  >
+                    {isBn ? 'ডাক্তার খুঁজুন →' : 'Find Doctor →'}
+                  </button>
                 </div>
 
                 <div className="col-span-2">

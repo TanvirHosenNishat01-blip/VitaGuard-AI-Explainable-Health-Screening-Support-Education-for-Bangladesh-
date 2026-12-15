@@ -568,44 +568,71 @@ function DoctorDashboard() {
             </div>
           )}
 
-          {/* Metric Summary Cards (Overview Only) */}
+          {/* Interactive Metric Summary Cards (Click any card to jump to that view) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                {isBn ? 'অনুমোদিত রোগী' : 'AUTHORIZED PATIENTS'}
+            <button
+              type="button"
+              onClick={() => {
+                setSeverityFilter('ALL');
+                navigate('/doctor/dashboard?tab=cases');
+              }}
+              className="text-left group bg-white p-6 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-xs space-y-1 transition cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  {isBn ? 'অনুমোদিত রোগী' : 'AUTHORIZED PATIENTS'}
+                </p>
+                <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+              </div>
+              <p className="text-3xl font-extrabold text-[#102A43] group-hover:text-[#0F766E] transition">{patientCases.length}</p>
+              <p className="text-xs text-[#486581] font-medium">
+                {isBn ? 'রোগীদের তালিকা খুলতে ক্লিক করুন' : 'Click to open authorized patients'}
               </p>
-              <p className="text-3xl font-extrabold text-slate-900">{patientCases.length}</p>
-              <p className="text-xs text-clinical-navy font-medium">
-                {isBn ? 'নিশ্চিত অ্যাপয়েন্টমেন্ট বা গাইডলাইন সূত্রে যুক্ত' : 'Active care relationship'}
-              </p>
-            </div>
+            </button>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                {isBn ? 'উচ্চ ঝুঁকির সতর্কতা' : 'ELEVATED SCREENING FLAGS'}
-              </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSeverityFilter('Critical');
+                navigate('/doctor/dashboard?tab=cases');
+              }}
+              className="text-left group bg-white p-6 rounded-2xl border border-[#DCE7E5] hover:border-rose-400 hover:shadow-sm shadow-xs space-y-1 transition cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  {isBn ? 'উচ্চ ঝুঁকির সতর্কতা' : 'ELEVATED SCREENING FLAGS'}
+                </p>
+                <span className="text-xs font-bold text-rose-600 group-hover:translate-x-0.5 transition">→</span>
+              </div>
               <p className="text-3xl font-extrabold text-rose-600">
                 {patientCases.filter((p) => p.riskLevel === 'Critical').length}
               </p>
               <p className="text-xs text-rose-600 font-medium">
-                {isBn ? 'অগ্রাধিকার ভিত্তিতে পর্যালোচনা প্রয়োজন' : 'Priority clinical review recommended'}
+                {isBn ? 'শুধু উচ্চ ঝুঁকির রোগী ফিল্টার করতে ক্লিক করুন' : 'Click to filter priority cases'}
               </p>
-            </div>
+            </button>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                {isBn ? 'গাইডলাইন প্রদানকৃত রেকর্ড' : 'REVIEWED ASSESSMENTS'}
-              </p>
+            <button
+              type="button"
+              onClick={() => navigate('/doctor/dashboard?tab=reviews')}
+              className="text-left group bg-white p-6 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-xs space-y-1 transition cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  {isBn ? 'গাইডলাইন প্রদানকৃত রেকর্ড' : 'REVIEWED ASSESSMENTS'}
+                </p>
+                <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+              </div>
               <p className="text-3xl font-extrabold text-emerald-600">
                 {patientCases.reduce(
                   (total, p) => total + p.assessments.filter((a) => a.status === 'Reviewed').length,
                   0
                 )}
               </p>
-              <p className="text-xs text-emerald-600 font-medium">
-                {isBn ? 'রোগীর ড্যাশবোর্ডে যুক্ত' : 'Doctor follow-up attached'}
+              <p className="text-xs text-emerald-700 font-medium">
+                {isBn ? 'রিভিউ কিউ দেখতে ক্লিক করুন' : 'Click to open review queue'}
               </p>
-            </div>
+            </button>
           </div>
 
           <NotificationCenter compact />
