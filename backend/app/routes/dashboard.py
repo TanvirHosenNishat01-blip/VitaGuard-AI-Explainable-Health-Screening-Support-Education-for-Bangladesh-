@@ -127,6 +127,7 @@ def get_patient_dashboard(
             "raw_date": r.created_at
         })
 
+    # Sort by stored timestamps, not localized display strings that cross midnight.
     measurements.sort(key=lambda x: str(x.get("raw_date", "")), reverse=True)
 
     # Doctor Clinical Guidelines for this patient

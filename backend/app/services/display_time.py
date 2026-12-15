@@ -11,4 +11,5 @@ def format_bangladesh_time(value: datetime | None, fmt: str = "%b %d, %Y, %I:%M 
         return "Recent"
     # Existing SQLite DateTime columns contain UTC values without tzinfo.
     utc_value = value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+    # Convert only for display; keep persisted timestamps and ordering in UTC.
     return utc_value.astimezone(BANGLADESH_TIME).strftime(fmt)

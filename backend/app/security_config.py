@@ -28,6 +28,7 @@ def load_local_env():
         if not text or text.startswith("#") or "=" not in text:
             continue
         key, value = text.split("=", 1)
+        # Explicit process settings take precedence over the local .env file.
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
