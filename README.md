@@ -12,30 +12,32 @@ VitaGuard AI is a bilingual (Bengali and English) screening-support, health-educ
 
 ---
 
-## 📸 Project Screenshots
+## 📸 Project Screenshots (Current UI)
 
-![VitaGuard AI homepage with screening options and a Bengali–English language switch](screenshots/Project%20SS/Homepage.png)
+![VitaGuard AI lightweight Bengali homepage with informative navbar, Quick Start card, and non-diagnostic ethics notice](screenshots/current/home_hero.png)
 
-<details>
-<summary><strong>Explore the Bengali screening flow, model evaluation, and health resources</strong></summary>
+<details open>
+<summary><strong>Explore the interactive home workspace, DiaBD TreeSHAP output, model audit, home devices, awareness videos, and hospital directory</strong></summary>
 
-### DiaBD screening in Bengali
+### Interactive Home Workspace & DiaBD Screening Output (Synthetic Elevated Profile)
 
-The form collects health measurements and consent. The results screen shows the estimated risk, a caution about interpretation, and how each factor influenced the estimate.
+The home workspace includes a live South Asian BMI calculator and a 4-pathway tab explorer. On `/bangladesh`, running the built-in elevated synthetic demo profile with explicit consent renders the `0–100` screening index against the active **`51% (0.51)`** cutoff with local signed **TreeSHAP** feature explanations.
 
-| Screening form | Example result and SHAP explanation |
+| Interactive BMI & 4-Pathway Explorer | DiaBD Result (`0.51` Cutoff) & TreeSHAP |
 | --- | --- |
-| ![Bengali DiaBD form with age, waist size, blood pressure, and consent fields](screenshots/Project%20SS/DiaBD%20Screening%20Input.png) | ![Bengali DiaBD result with a risk estimate and a chart of contributing factors](screenshots/Project%20SS/DiaBD%20Screening%20Output.png) |
+| ![Interactive South Asian BMI calculator, 4-pathway tab switcher, and 3 clickable steps](screenshots/current/home_interactive.png) | ![Bengali DiaBD synthetic elevated result showing 81.1/100 score, 51% cutoff notice, and TreeSHAP bars](screenshots/current/diabd_result.png) |
 
-### Model evaluation
+### Ethical Model Evaluation & Home Health Devices Guide
 
-![Evaluation metrics and research limitations for the four pathways](screenshots/Project%20SS/Model%20Evaluation%20Top.png)
-
-### Health resources
-
-| Awareness Hub | Hospital directory |
+| Model Transparency & Governance (`NOT SUBMITTED — NOT APPROVED`) | Bangladesh Home Health Devices Guide (`13` Devices · `28` Videos) |
 | --- | --- |
-| ![Health education videos in the Awareness Hub](screenshots/Project%20SS/Awareness%20Hub.png) | ![Hospital search filters and a notice about pending verification](screenshots/Project%20SS/Hospital%20Searching.png) |
+| ![Lightweight Model Evaluation page with governance status badge, DiaBD age limitation note, and Production Freeze decision](screenshots/current/model_evaluation.png) | ![Lightweight Home Health Devices guide with Bangladesh glucose converter and South Asian BMI tools](screenshots/current/health_devices.png) |
+
+### Awareness Hub Videos & Bangladesh Hospital Directory
+
+| Awareness Hub (Bangla & International Health Videos) | Hospital Directory (`73` Branches · District Filters) |
+| --- | --- |
+| ![Awareness Hub showing categorized Bangla and international health education videos and search filters](screenshots/current/awareness_hub.png) | ![Hospital directory with city filters, search bar, hotline cards, and verification notice](screenshots/current/hospital_directory.png) |
 
 </details>
 
