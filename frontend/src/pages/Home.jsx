@@ -363,17 +363,17 @@ function Home() {
                 </Link>
 
                 <Link
-                  to="/knowledge"
+                  to="/awareness"
                   className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#DCE7E5] bg-[#F8FBFA] hover:bg-white transition"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <BookOpen className="w-5 h-5 text-[#0D9488] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#102A43] truncate">
-                        {isBn ? 'সহজ বাংলা স্বাস্থ্য গাইড ও ডিভাইস' : 'Plain Health Guides & Home Devices'}
+                        {isBn ? 'সচেতনতা হাব — ভিডিও ও স্বাস্থ্য লিংক' : 'Awareness Hub — Videos & Health Links'}
                       </p>
                       <p className="text-xs text-[#475569]">
-                        {isBn ? 'খাদ্যাভ্যাস, প্রেসার ও সুগার মাপার নিয়ম' : 'Diet, BP/glucose guides & measurement tips'}
+                        {isBn ? 'খাদ্যাভ্যাস, ব্যায়াম, বাংলা ভিডিও ও বিশ্বস্ত সূত্র' : 'Diet, exercise, Bangla videos & trusted links'}
                       </p>
                     </div>
                   </div>
