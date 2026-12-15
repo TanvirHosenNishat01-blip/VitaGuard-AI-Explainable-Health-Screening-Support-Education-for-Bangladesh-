@@ -254,13 +254,12 @@ In [`ML_Research/ML_Engineering_Optimization/`](ML_Research/ML_Engineering_Optim
 ## 💻 8. Frontend Architecture, Responsive Navigation & Bilingual Support
 
 - **Route-Level Code Splitting ([`frontend/src/App.jsx`](frontend/src/App.jsx)):** All 25 page/section components across the **38 route patterns** (`31` public content routes, `2` legacy redirects `/bangladesh-screen` and `/health-devices`, `5` role-protected routes, and `1` `*` fallback) are loaded on demand via `React.lazy` inside a single `<main id="main-content">` landmark with polite `role="status"` loading announcements.
-- **Responsive Device-Specific Navigation ([`frontend/src/components/Navbar.jsx`](frontend/src/components/Navbar.jsx)):**
-  - **Desktop ($\ge 1024\text{px}$):** Horizontal navigation header with role-scoped primary links and language/account controls.
-  - **Tablet & Mobile Drawer ($< 1024\text{px}$):** Scrollable slide-over navigation drawer with `Escape`-key dismissal, focus restoration to the trigger button, and mobile administrator access to AI Governance.
-  - **Mobile Quick Bar ($< 768\text{px}$):** Wrapped 5-item bottom quick-navigation bar preventing label clipping on narrow screens (`320px–414px`).
-  - **Verified Viewport Matrix:** Checked across **9 viewport widths (`320, 360, 390, 414, 768, 1024, 1280, 1440, 1920 px`)** across `76` public route-language pairs and `18` authenticated role-language views with zero document-level horizontal overflow ([`docs/FINAL_RELEASE_VERIFICATION.json`](docs/FINAL_RELEASE_VERIFICATION.json)).
+- **Responsive, Informative Role-Specific Navigation ([`frontend/src/components/Navbar.jsx`](frontend/src/components/Navbar.jsx)):**
+  - **Role-Scoped, Zero-Repetition Menus:** Guest (`8` clear items: *BD Screening*, *4 Risk Pathways*, *Find Hospitals*, *Videos & Guides*, *Health Articles*, *Home Devices*, *Blood (Demo)*, *Model Audit*), Patient (`7` role-only items: *My Dashboard*, *Check Risk*, *My Records*, *Appointments*, *Find Doctors*, *Care Messages*, *Profile & Privacy*), Doctor (`6` role-only items: *Doctor Home*, *Screening Queue*, *Appointments & Slots*, *Authorized Patients*, *Public Notices*, *Care Messages*), and Admin (`7` role-only items: *Admin Overview*, *Patient Accounts*, *BMDC Review*, *Appointments & Blood*, *Notice Moderation*, *Audit Logs*, *AI & Security*).
+  - **Lightweight Rural-Friendly Clinical Theme & Interactive Dashboards:** Calm mint-white headers (`#F0FDFA` → `#FFFFFF` → `#EFF6FF`) with high-legibility `#102A43` typography, an interactive [`Home.jsx`](frontend/src/pages/Home.jsx) workspace (live South Asian BMI slider calculator + interactive 4-pathway tab explorer + Quick Start cards), and click-through KPI overview tiles across [`Dashboard.jsx`](frontend/src/pages/Dashboard.jsx), [`DoctorDashboard.jsx`](frontend/src/pages/DoctorDashboard.jsx), and [`AdminDashboard.jsx`](frontend/src/pages/AdminDashboard.jsx).
+  - **Desktop ($\ge 1024\text{px}$), Tablet Drawer ($< 1024\text{px}$), and Mobile Quick Bar ($< 768\text{px}$):** Verified across **9 viewport widths (`320–1920 px`)** with zero document-level horizontal overflow ([`docs/FINAL_RELEASE_VERIFICATION.json`](docs/FINAL_RELEASE_VERIFICATION.json)).
 - **Bengali & English Localization ([`frontend/src/i18n.js`](frontend/src/i18n.js), [`frontend/src/context/LanguageContext.jsx`](frontend/src/context/LanguageContext.jsx)):**
-  - Contains **`262` matched English and `262` matched Bengali translation keys** (plus `13` matched keys in `frontend/src/locales/{en,bn}.json` and bilingual article/device catalogs), updating `document.documentElement.lang` (`en` / `bn`) dynamically.
+  - Contains **`267` matched English and `267` matched Bengali translation keys** (plus `13` matched keys in `frontend/src/locales/{en,bn}.json` and bilingual article/device/awareness catalogs), updating `document.documentElement.lang` (`en` / `bn`) dynamically.
 - **Progressive Disclosure & Accessibility Primitives:**
   - [`EvidenceDetails.jsx`](frontend/src/components/ui/EvidenceDetails.jsx) (`<details><summary>` keyboard-accessible scientific disclosures), [`SectionLinks.jsx`](frontend/src/components/ui/SectionLinks.jsx) (in-page jump links), [`LoadFeedback.jsx`](frontend/src/components/ui/LoadFeedback.jsx) (distinguishing loading, empty, and retryable error states), [`AccessibleModal.jsx`](frontend/src/components/ui/AccessibleModal.jsx) (focus trap, `Tab` wrap, `Escape` close, trigger focus restoration), and [`ClinicalInput.jsx`](frontend/src/components/ui/ClinicalInput.jsx) / [`ClinicalSelect.jsx`](frontend/src/components/ui/ClinicalSelect.jsx) (`aria-describedby` linking labels, units, hints, and validation messages).
 
@@ -409,7 +408,7 @@ TriNexus-VitaGuard-AI/
 │   │   ├── services/              # Axios API client (api.js)
 │   │   ├── utils/                 # Validation schemas, role helpers & mediaUpload.js
 │   │   ├── App.jsx                # 38-pattern router with React.lazy code splitting & single main landmark
-│   │   └── i18n.js                # Bilingual dictionary (262 English & 262 Bengali keys)
+│   │   └── i18n.js                # Bilingual dictionary (267 English & 267 Bengali keys)
 │   └── package.json
 ├── backend/                       # FastAPI backend, SQLite database & active ML artifacts
 │   ├── app/
