@@ -149,3 +149,11 @@ html {
     scroll-padding-block: 4.5rem calc(4.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Preserve the page layout during the clean navigation motion. */
+.page-transition-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

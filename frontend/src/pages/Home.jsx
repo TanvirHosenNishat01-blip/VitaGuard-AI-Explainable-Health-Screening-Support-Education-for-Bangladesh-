@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
   ArrowRight,
   BookOpen,
   Building2,
+  Calculator,
+  Compass,
+  HeartPulse,
   Lock,
   ShieldCheck,
   Stethoscope,
@@ -146,6 +149,65 @@ const COPY = {
   },
 };
 
+const PATHWAY_TABS = [
+  {
+    id: 'diabd',
+    labelEn: 'DiaBD Bangladesh',
+    labelBn: 'DiaBD ডায়াবেটিস',
+    to: '/bangladesh',
+    badgeEn: 'No Lab Needed · Screening Index',
+    badgeBn: 'ল্যাব ছাড়াই · প্রাথমিক সূচক',
+    inputsEn: 'Age, BMI, Blood Pressure & basic symptoms',
+    inputsBn: 'বয়স, উচ্চতা/ওজন (বিএমআই), রক্তচাপ ও সাধারণ লক্ষণ',
+    noteEn: 'Active cutoff 0.51 with TreeSHAP reasons. Screening index only — confirm with a doctor and HbA1c/FPG test.',
+    noteBn: '০.৫১ কাটঅফ ও TreeSHAP কারণ দেখায়। এটি রোগ নির্ণয় নয়—নিশ্চিত হতে ডাক্তার ও রক্তের পরীক্ষা প্রয়োজন।',
+    ctaEn: 'Open DiaBD Check',
+    ctaBn: 'DiaBD যাচাই শুরু করুন',
+  },
+  {
+    id: 'who',
+    labelEn: 'WHO Heart Chart',
+    labelBn: 'WHO হৃদঝুঁকি ছক',
+    to: '/bangladesh',
+    badgeEn: 'Published Chart · Ages 40–74',
+    badgeBn: 'প্রকাশিত ছক · বয়স ৪০–৭৪',
+    inputsEn: 'Age (40–74), Sex, Smoking, Systolic BP & BMI',
+    inputsBn: 'বয়স (৪০–৭৪), লিঙ্গ, ধূমপান, সিস্টোলিক প্রেশার ও বিএমআই',
+    noteEn: 'Deterministic WHO South Asia 10-year chart lookup. Automatically refuses if prior heart attack or stroke is reported.',
+    noteBn: 'WHO দক্ষিণ এশিয়া ১০ বছরের ছক। আগে হার্ট অ্যাটাক বা স্ট্রোক থাকলে নিরাপত্তার কারণে হিসাব বন্ধ রাখে।',
+    ctaEn: 'Open WHO Chart',
+    ctaBn: 'WHO হৃদঝুঁকি দেখুন',
+  },
+  {
+    id: 'pima',
+    labelEn: 'Pima Demo',
+    labelBn: 'Pima ডেমো',
+    to: '/predict/diabetes',
+    badgeEn: 'Synthetic Research Demo Only',
+    badgeBn: 'শুধু গবেষণা ডেমো (ব্যক্তিগত নয়)',
+    inputsEn: 'Fixed synthetic example profiles only (no personal medical input)',
+    inputsBn: 'শুধু নির্ধারিত উদাহরণ প্রোফাইল (ব্যক্তিগত তথ্য নেওয়া হয় না)',
+    noteEn: 'Historical 87.66% score was invalidated by insulin target leakage; personal inference is permanently retired (HTTP 410).',
+    noteBn: 'পুরনো ৮৭.৬৬% ফলাফলে ডেটা লিকেজ থাকায় ব্যক্তিগত ব্যবহার স্থায়ীভাবে বন্ধ রাখা হয়েছে।',
+    ctaEn: 'Inspect Pima Demo',
+    ctaBn: 'Pima ডেমো দেখুন',
+  },
+  {
+    id: 'cleveland',
+    labelEn: 'Cleveland Demo',
+    labelBn: 'Cleveland ডেমো',
+    to: '/predict/cardio',
+    badgeEn: 'Synthetic Research Demo Only',
+    badgeBn: 'শুধু গবেষণা ডেমো (ব্যক্তিগত নয়)',
+    inputsEn: 'Fixed synthetic 13-feature cardiac example profiles only',
+    inputsBn: 'শুধু নির্ধারিত ১৩টি কার্ডিয়াক উদাহরণ প্রোফাইল',
+    noteEn: 'Originates from a 1984 US catheterization referral cohort — kept as an educational demo, not community screening.',
+    noteBn: '১৯৮৪ সালের মার্কিন হাসপাতাল কোহর্ট থেকে তৈরি—সাধারণ স্ক্রিনিং নয়, শুধু শিক্ষামূলক ডেমো হিসেবে আছে।',
+    ctaEn: 'Inspect Cleveland Demo',
+    ctaBn: 'Cleveland ডেমো দেখুন',
+  },
+];
+
 function Home() {
   const { lang } = useLanguage();
   const { user, token } = useAuth();
@@ -155,40 +217,99 @@ function Home() {
   const isBn = lang === 'bn';
   const isLoggedIn = Boolean(token && user);
 
+  // Interactive South Asian BMI Quick Calculator + 4-Pathway Explorer state
+  const [weightKg, setWeightKg] = useState(66);
+  const [heightCm, setHeightCm] = useState(165);
+  const [activePathwayId, setActivePathwayId] = useState('diabd');
+
+  const bmiData = useMemo(() => {
+    const h = heightCm / 100;
+    const bmi = h > 0 ? weightKg / (h * h) : 0;
+    const totalInches = Math.round(heightCm / 2.54);
+    const feet = Math.floor(totalInches / 12);
+    const inches = totalInches % 12;
+    const markerPct = Math.max(4, Math.min(96, ((bmi - 14) / (34 - 14)) * 100));
+    if (bmi < 18.5) {
+      return {
+        value: bmi.toFixed(1),
+        feetInches: `${feet}'${inches}"`,
+        markerPct,
+        tone: 'text-amber-800 bg-amber-50 border-amber-200',
+        barColor: 'bg-amber-500',
+        label: isBn ? 'কম ওজন (< ১৮.৫)' : 'Underweight (< 18.5)',
+        tip: isBn ? 'পুষ্টিকর খাবার ও প্রয়োজনে চিকিৎসকের পরামর্শ নিন।' : 'Consider balanced nutrition and clinician advice.',
+      };
+    }
+    if (bmi < 23.0) {
+      return {
+        value: bmi.toFixed(1),
+        feetInches: `${feet}'${inches}"`,
+        markerPct,
+        tone: 'text-[#0F766E] bg-[#E6F6F4] border-[#B2E5DD]',
+        barColor: 'bg-[#0D9488]',
+        label: isBn ? 'স্বাভাবিক দক্ষিণ এশীয় সীমা (১৮.৫–২২.৯)' : 'Healthy South Asian Range (18.5–22.9)',
+        tip: isBn ? 'নিয়মিত হাঁটা ও সুষম খাবার বজায় রাখুন।' : 'Maintain regular walking and balanced meals.',
+      };
+    }
+    if (bmi < 27.5) {
+      return {
+        value: bmi.toFixed(1),
+        feetInches: `${feet}'${inches}"`,
+        markerPct,
+        tone: 'text-amber-800 bg-amber-50 border-amber-200',
+        barColor: 'bg-amber-500',
+        label: isBn ? 'অতিরিক্ত ওজন · দক্ষিণ এশীয় মানদণ্ড (২৩.০–২৭.৪)' : 'Overweight · South Asian Cutoff (23.0–27.4)',
+        tip: isBn ? 'ল্যাব ছাড়াই বাংলাদেশ ডায়াবেটিস ও হৃদঝুঁকি যাচাই করে দেখতে পারেন।' : 'Consider running the non-lab Bangladesh screening check.',
+      };
+    }
+    return {
+      value: bmi.toFixed(1),
+      feetInches: `${feet}'${inches}"`,
+      markerPct,
+      tone: 'text-rose-800 bg-rose-50 border-rose-200',
+      barColor: 'bg-rose-500',
+      label: isBn ? 'উচ্চ ওজন / স্থূলতা · দক্ষিণ এশীয় মানদণ্ড (≥ ২৭.৫)' : 'Obesity Range · South Asian Cutoff (≥ 27.5)',
+      tip: isBn ? 'প্রাথমিক যাচাই করুন এবং চিকিৎসকের সাথে পরামর্শের পরিকল্পনা নিন।' : 'Run an early screening check and plan a doctor follow-up.',
+    };
+  }, [weightKg, heightCm, isBn]);
+
+  const activePathway = PATHWAY_TABS.find((p) => p.id === activePathwayId) || PATHWAY_TABS[0];
+  const stepLinks = ['/bangladesh', '/evaluation', isLoggedIn ? getDashboardPath(user?.role) : '/doctors'];
+
   return (
     <div className="bg-[#F6FAF9] text-[#102A43]">
-      {/* CALM, WELCOMING HERO */}
-      <section className="bg-gradient-to-br from-[#10324E] via-[#134B5F] to-[#0F766E] text-white border-b border-[#0E4A5C]">
-        <PageContainer className="py-10 sm:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-[#CCFBF1] text-xs font-bold tracking-wide">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+      {/* CALM, LIGHTWEIGHT HERO */}
+      <section className="bg-gradient-to-br from-[#F0FDFA] via-[#FFFFFF] to-[#EFF6FF] text-[#102A43] border-b border-[#D5E8E4]">
+        <PageContainer className="py-8 sm:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E6F6F4] border border-[#B2E5DD] text-[#0F766E] text-xs font-bold tracking-wide">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-[#0D9488]" aria-hidden="true" />
                 <span>{c.eyebrow}</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#102A43]">
                 {c.heroTitle}
               </h1>
 
-              <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-[#334E68] leading-relaxed max-w-2xl">
                 {c.heroLead}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <MedicalButton
-                  variant="secondary"
-                  size="lg"
+                <button
+                  type="button"
                   onClick={() => navigate('/bangladesh')}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-2.5 rounded-xl font-bold text-sm sm:text-base text-white bg-[#0F766E] hover:bg-[#115E59] shadow-xs transition cursor-pointer"
                 >
-                  {c.primaryCta}
-                </MedicalButton>
+                  <span>{c.primaryCta}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
 
                 <button
                   type="button"
                   onClick={() => navigate(isLoggedIn ? getDashboardPath() : '/assessment')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/10 hover:bg-white/20 border border-white/25 transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm sm:text-base text-[#0F766E] bg-white hover:bg-[#F0FDFA] border border-[#B2E5DD] shadow-clinical-xs transition cursor-pointer"
                 >
                   <span>{isLoggedIn ? c.dashboardCta : c.secondaryCta}</span>
                 </button>
@@ -242,17 +363,17 @@ function Home() {
                 </Link>
 
                 <Link
-                  to="/knowledge"
+                  to="/awareness"
                   className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#DCE7E5] bg-[#F8FBFA] hover:bg-white transition"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <BookOpen className="w-5 h-5 text-[#0D9488] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#102A43] truncate">
-                        {isBn ? 'সহজ বাংলা স্বাস্থ্য গাইড ও ডিভাইস' : 'Plain Health Guides & Home Devices'}
+                        {isBn ? 'সচেতনতা হাব — ভিডিও ও স্বাস্থ্য লিংক' : 'Awareness Hub — Videos & Health Links'}
                       </p>
                       <p className="text-xs text-[#475569]">
-                        {isBn ? 'খাদ্যাভ্যাস, প্রেসার ও সুগার মাপার নিয়ম' : 'Diet, BP/glucose guides & measurement tips'}
+                        {isBn ? 'খাদ্যাভ্যাস, ব্যায়াম, বাংলা ভিডিও ও বিশ্বস্ত সূত্র' : 'Diet, exercise, Bangla videos & trusted links'}
                       </p>
                     </div>
                   </div>
@@ -271,21 +392,184 @@ function Home() {
           <p className="mt-1.5 text-xs font-semibold opacity-90">{c.governanceNote}</p>
         </AlertBanner>
 
-        {/* 3 SIMPLE STEPS */}
+        {/* INTERACTIVE WORKSPACE: LIVE SOUTH ASIAN BMI + 4-PATHWAY EXPLORER */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Interactive South Asian BMI Calculator */}
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-[#D5E8E4] p-5 sm:p-6 shadow-clinical-xs flex flex-col justify-between space-y-4">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0F766E]">
+                  <Calculator className="w-4 h-4" aria-hidden="true" />
+                  <span>{isBn ? 'তাৎক্ষণিক বিএমআই (BMI) হিসাব' : 'Instant South Asian BMI Check'}</span>
+                </span>
+                <span className="text-[11px] font-semibold text-[#486581]">
+                  {isBn ? 'শিক্ষামূলক · রোগ নির্ণয় নয়' : 'Educational · Not Diagnosis'}
+                </span>
+              </div>
+              <p className="text-xs text-[#486581]">
+                {isBn
+                  ? 'স্লাইডার সরিয়ে নিজের ওজন ও উচ্চতা অনুযায়ী দক্ষিণ এশীয় বিএমআই দেখুন।'
+                  : 'Move the sliders to see your South Asian BMI range immediately.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 bg-[#F8FBFA] p-3 rounded-xl border border-[#E2ECEA]">
+                <div className="flex items-center justify-between text-xs font-bold text-[#102A43]">
+                  <label htmlFor="home-bmi-weight">{isBn ? 'ওজন (কেজি)' : 'Weight (kg)'}</label>
+                  <span className="font-mono text-[#0F766E]">{weightKg} kg</span>
+                </div>
+                <input
+                  id="home-bmi-weight"
+                  type="range"
+                  min={35}
+                  max={130}
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(Number(e.target.value))}
+                  className="w-full accent-[#0F766E] cursor-pointer"
+                />
+              </div>
+
+              <div className="space-y-1.5 bg-[#F8FBFA] p-3 rounded-xl border border-[#E2ECEA]">
+                <div className="flex items-center justify-between text-xs font-bold text-[#102A43]">
+                  <label htmlFor="home-bmi-height">{isBn ? 'উচ্চতা (সেমি)' : 'Height (cm)'}</label>
+                  <span className="font-mono text-[#0F766E]">
+                    {heightCm} cm ({bmiData.feetInches})
+                  </span>
+                </div>
+                <input
+                  id="home-bmi-height"
+                  type="range"
+                  min={135}
+                  max={205}
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(Number(e.target.value))}
+                  className="w-full accent-[#0F766E] cursor-pointer"
+                />
+              </div>
+            </div>
+
+            {/* Live Result + Scale */}
+            <div className={`rounded-xl border p-3.5 space-y-2.5 ${bmiData.tone}`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-extrabold font-mono tabular-nums">{bmiData.value}</span>
+                  <span className="text-xs font-bold">kg/m²</span>
+                </div>
+                <span className="text-xs font-extrabold">{bmiData.label}</span>
+              </div>
+              <div className="relative h-2 rounded-full bg-white/80 overflow-hidden border border-black/5">
+                <div
+                  className={`h-full rounded-full transition-all duration-200 ${bmiData.barColor}`}
+                  style={{ width: `${bmiData.markerPct}%` }}
+                />
+              </div>
+              <p className="text-xs opacity-90">{bmiData.tip}</p>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => navigate('/bangladesh')}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:underline cursor-pointer"
+              >
+                <span>{isBn ? 'এই বিএমআই দিয়ে বাংলাদেশ স্ক্রিনিং করুন →' : 'Use in Bangladesh Screening →'}</span>
+              </button>
+              <Link to="/devices" className="text-xs font-semibold text-[#486581] hover:text-[#0F766E]">
+                {isBn ? 'সুগার কনভার্টার' : 'Glucose Converter'}
+              </Link>
+            </div>
+          </div>
+
+          {/* Interactive 4-Pathway Explorer */}
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-[#D5E8E4] p-5 sm:p-6 shadow-clinical-xs flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0F766E]">
+                  <Compass className="w-4 h-4" aria-hidden="true" />
+                  <span>{isBn ? 'কোন পথটি আপনার জন্য? (ক্লিক করে দেখুন)' : 'Explore the 4 Independent Pathways'}</span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={isBn ? '৪টি স্ক্রিনিং পথ' : 'Four pathways'}>
+                {PATHWAY_TABS.map((tab) => {
+                  const selected = tab.id === activePathway.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActivePathwayId(tab.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
+                        selected
+                          ? 'bg-[#E6F6F4] text-[#0F766E] border-[#99E2D8]'
+                          : 'bg-[#F8FBFA] text-[#486581] border-[#E2ECEA] hover:text-[#102A43]'
+                      }`}
+                    >
+                      {isBn ? tab.labelBn : tab.labelEn}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#F8FBFA] border border-[#E2ECEA] p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-extrabold text-[#102A43] flex items-center gap-1.5">
+                  <HeartPulse className="w-4 h-4 text-[#0D9488]" aria-hidden="true" />
+                  <span>{isBn ? activePathway.labelBn : activePathway.labelEn}</span>
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#D5E8E4] text-[11px] font-bold text-[#0F766E]">
+                  {isBn ? activePathway.badgeBn : activePathway.badgeEn}
+                </span>
+              </div>
+              <p className="text-xs text-[#334E68]">
+                <strong className="text-[#102A43]">{isBn ? 'কী লাগবে: ' : 'Inputs: '}</strong>
+                {isBn ? activePathway.inputsBn : activePathway.inputsEn}
+              </p>
+              <p className="text-xs text-[#486581] leading-relaxed">
+                <strong className="text-[#102A43]">{isBn ? 'নৈতিক সীমা: ' : 'Safety note: '}</strong>
+                {isBn ? activePathway.noteBn : activePathway.noteEn}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => navigate(activePathway.to)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold transition cursor-pointer"
+              >
+                <span>{isBn ? activePathway.ctaBn : activePathway.ctaEn}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+              <Link to="/assessment" className="text-xs font-semibold text-[#486581] hover:text-[#0F766E]">
+                {isBn ? 'সব ৪টির তুলনা দেখুন →' : 'Compare all 4 →'}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 3 SIMPLE INTERACTIVE STEPS */}
         <section className="space-y-4">
           <h2 className="text-lg sm:text-xl font-extrabold text-[#102A43]">{c.stepsTitle}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {c.steps.map((step) => (
-              <div
+            {c.steps.map((step, idx) => (
+              <button
                 key={step.num}
-                className="bg-white rounded-2xl border border-[#DCE7E5] p-5 shadow-clinical-xs space-y-2.5"
+                type="button"
+                onClick={() => navigate(stepLinks[idx] || '/bangladesh')}
+                className="text-left group bg-white rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm p-5 shadow-clinical-xs space-y-2.5 transition cursor-pointer"
               >
-                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#0F766E] text-white font-mono text-xs font-bold">
-                  {step.num}
-                </span>
-                <h3 className="text-base font-bold text-[#102A43]">{step.title}</h3>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#E6F6F4] text-[#0F766E] border border-[#B2E5DD] font-mono text-xs font-extrabold group-hover:bg-[#0F766E] group-hover:text-white transition">
+                    {step.num}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] group-hover:translate-x-0.5 transition" aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-bold text-[#102A43] group-hover:text-[#0F766E] transition">{step.title}</h3>
                 <p className="text-sm text-[#475569] leading-relaxed">{step.desc}</p>
-              </div>
+              </button>
             ))}
           </div>
         </section>

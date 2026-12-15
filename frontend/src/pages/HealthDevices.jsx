@@ -325,86 +325,86 @@ function HealthDevices() {
 
   return (
     <PageContainer className="py-6 sm:py-8 space-y-8">
-      {/* 1. HERO BANNER */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#0F2942] via-[#153B5E] to-[#0F766E] text-white p-6 sm:p-8 shadow-clinical-md space-y-5 border border-[#1E4970]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-[#99F6E4] text-xs font-bold tracking-wide uppercase">
-            <Cpu className="w-4 h-4 text-[#5EEAD4]" />
+      {/* 1. LIGHTWEIGHT HERO BANNER */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#F0FDFA] via-[#FFFFFF] to-[#EFF6FF] text-[#102A43] p-5 sm:p-7 shadow-clinical-xs space-y-5 border border-[#CDE7E2]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F6F4] border border-[#B2E5DD] text-[#0F766E] text-xs font-bold">
+            <Cpu className="w-4 h-4 text-[#0D9488]" />
             <span>
               {isBn
-                ? 'ডায়াবেটিস ও হৃদরোগের মেডিকেল ডিভাইস গাইড · বাংলাদেশ সংস্করণ'
-                : 'Diabetes & Cardiovascular Health Devices · Bangladesh Edition'}
+                ? 'স্বাস্থ্য যন্ত্রের সহজ গাইড · বাংলাদেশ'
+                : 'Simple Home Health Devices Guide · Bangladesh'}
             </span>
           </span>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-white">
-            <span className="px-3 py-1 rounded-full bg-white/15 border border-white/25">
-              {isBn ? `${HEALTH_DEVICES.length}টি ডিভাইস` : `${HEALTH_DEVICES.length} Essential Devices`}
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#334E68]">
+            <span className="px-2.5 py-1 rounded-full bg-white border border-[#D5E8E4]">
+              {isBn ? `${HEALTH_DEVICES.length}টি যন্ত্র` : `${HEALTH_DEVICES.length} Devices`}
             </span>
-            <span className="px-3 py-1 rounded-full bg-white/15 border border-white/25">
-              {isBn ? `${totalVideos}টি ভিডিও টিউটোরিয়াল` : `${totalVideos} Video Tutorials`}
+            <span className="px-2.5 py-1 rounded-full bg-white border border-[#D5E8E4]">
+              {isBn ? `${totalVideos}টি ভিডিও` : `${totalVideos} Videos`}
             </span>
-            <span className="px-3 py-1 rounded-full bg-white/15 border border-white/25">
-              {isBn ? 'বাংলা ও ইংরেজি' : 'Bilingual (BN + EN)'}
+            <span className="px-2.5 py-1 rounded-full bg-white border border-[#D5E8E4]">
+              {isBn ? 'বাংলা ও ইংরেজি' : 'BN + EN'}
             </span>
           </div>
         </div>
 
-        <div className="max-w-4xl space-y-3">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white drop-shadow-2xs">
+        <div className="max-w-3xl space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-[#102A43]">
             {isBn
-              ? 'ডায়াবেটিস ও হৃদরোগীদের জন্য প্রয়োজনীয় স্বাস্থ্য ডিভাইস: উপকারিতা, কেন ব্যবহার করবেন এবং কীভাবে কাজ করে'
-              : 'Essential Health Devices for Diabetes & Heart Patients: Benefits, Why They Matter & How They Work'}
+              ? 'ঘরে ডায়াবেটিস ও প্রেশার মাপার প্রয়োজনীয় যন্ত্র: সহজ ব্যবহারবিধি'
+              : 'Essential Home Devices for Diabetes & Heart Care: Simple Guide'}
           </h1>
-          <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#334E68] leading-relaxed">
             {isBn
-              ? 'গ্লুকোমিটার, সিজিএম, ইনসুলিন পেন, ইনসুলিন কুলিং ওয়ালেট, ডিজিটাল প্রেশার মেশিন, পালস অক্সিমিটার, পোর্টেবল ইসিজি ও HbA1c অ্যানালাইজার—প্রতিটি যন্ত্রের সহজ বৈজ্ঞানিক ব্যাখ্যা, ধাপে ধাপে ব্যবহারের নিয়ম, ছবি, ভিডিও এবং বাংলাদেশের বাজারে দাম ও প্রাপ্যতা।'
-              : 'Understand glucometers, CGMs, insulin pens, cooling wallets, upper-arm blood pressure monitors, pulse oximeters, portable ECGs, and HbA1c analyzers — with real device photos, video demonstrations, simple science explanations, and Bangladesh price & climate tips.'}
+              ? 'সুগার মেশিন, ইনসুলিন পেন, ডিজিটাল প্রেশার মেশিন ও পালস অক্সিমিটার—কোন যন্ত্র কী কাজে লাগে, কীভাবে মাপবেন এবং দেশের বাজারে আনুমানিক দাম সব এক জায়গায়।'
+              : 'Glucometers, insulin pens, digital BP monitors, and pulse oximeters — plain steps, real photos, short videos, and Bangladesh price & weather tips.'}
           </p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          <div className="rounded-2xl bg-white/95 text-[#12304A] p-3.5 border border-white shadow-clinical-xs">
-            <p className="text-xs text-[#0F766E] font-extrabold uppercase">
-              {isBn ? 'ডায়াবেটিস ডিভাইস' : 'Diabetes Care'}
+          <div className="rounded-2xl bg-white text-[#102A43] p-3.5 border border-[#D5E8E4]">
+            <p className="text-[11px] text-[#0F766E] font-bold">
+              {isBn ? 'ডায়াবেটিস যন্ত্র' : 'Diabetes Care'}
             </p>
-            <p className="text-lg font-extrabold text-[#12304A] mt-0.5">
-              {isBn ? 'সুগার ও ইনসুলিন যন্ত্র' : 'Glucose & Insulin'}
+            <p className="text-base font-extrabold text-[#102A43] mt-0.5">
+              {isBn ? 'সুগার ও ইনসুলিন' : 'Glucose & Insulin'}
             </p>
-            <p className="text-[11px] text-[#475569] mt-0.5 font-medium">
-              {isBn ? 'গ্লুকোমিটার, সিজিএম, পেন ও পা পরীক্ষা' : 'Meters, CGM, pens & foot check'}
+            <p className="text-[11px] text-[#486581] mt-0.5">
+              {isBn ? 'গ্লুকোমিটার, পেন ও পা পরীক্ষা' : 'Meters, pens & foot check'}
             </p>
           </div>
-          <div className="rounded-2xl bg-white/95 text-[#12304A] p-3.5 border border-white shadow-clinical-xs">
-            <p className="text-xs text-[#0F766E] font-extrabold uppercase">
+          <div className="rounded-2xl bg-white text-[#102A43] p-3.5 border border-[#D5E8E4]">
+            <p className="text-[11px] text-[#0F766E] font-bold">
               {isBn ? 'হার্ট ও রক্তচাপ' : 'Heart & BP Care'}
             </p>
-            <p className="text-lg font-extrabold text-[#12304A] mt-0.5">
-              {isBn ? 'প্রেশার ও কার্ডিয়াক যন্ত্র' : 'BP & Cardiac Care'}
+            <p className="text-base font-extrabold text-[#102A43] mt-0.5">
+              {isBn ? 'প্রেশার ও হার্ট যন্ত্র' : 'BP & Cardiac Care'}
             </p>
-            <p className="text-[11px] text-[#475569] mt-0.5 font-medium">
-              {isBn ? 'বিপি মনিটর, SpO₂ ও পোর্টেবল ইসিজি' : 'BP cuffs, SpO₂ & single-lead ECG'}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-white/95 text-[#12304A] p-3.5 border border-white shadow-clinical-xs">
-            <p className="text-xs text-[#0F766E] font-extrabold uppercase">
-              {isBn ? 'বাংলাদেশ প্রেক্ষাপট' : 'Bangladesh Context'}
-            </p>
-            <p className="text-lg font-extrabold text-[#12304A] mt-0.5">
-              {isBn ? 'দাম (৳) ও আবহাওয়া টিপস' : 'BDT (৳) & Climate Tips'}
-            </p>
-            <p className="text-[11px] text-[#475569] mt-0.5 font-medium">
-              {isBn ? 'বর্ষার আর্দ্রতা, লোডশেডিং ও এনসিডি কর্নার' : 'Humidity, load-shedding & NCD corners'}
+            <p className="text-[11px] text-[#486581] mt-0.5">
+              {isBn ? 'প্রেশার মেশিন, অক্সিমিটার ও ইসিজি' : 'BP cuffs, SpO₂ & portable ECG'}
             </p>
           </div>
-          <div className="rounded-2xl bg-white/95 text-[#12304A] p-3.5 border border-white shadow-clinical-xs">
-            <p className="text-xs text-[#0F766E] font-extrabold uppercase">
-              {isBn ? 'ডিভাইস ও ভিডিও' : 'Devices & Videos'}
+          <div className="rounded-2xl bg-white text-[#102A43] p-3.5 border border-[#D5E8E4]">
+            <p className="text-[11px] text-[#0F766E] font-bold">
+              {isBn ? 'বাংলাদেশ টিপস' : 'Bangladesh Tips'}
             </p>
-            <p className="text-lg font-extrabold text-[#12304A] mt-0.5">
+            <p className="text-base font-extrabold text-[#102A43] mt-0.5">
+              {isBn ? 'দাম (৳) ও যত্ন' : 'BDT (৳) & Storage'}
+            </p>
+            <p className="text-[11px] text-[#486581] mt-0.5">
+              {isBn ? 'গরম, বর্ষা ও লোডশেডিংয়ে যত্ন' : 'Heat, humidity & power-cut care'}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white text-[#102A43] p-3.5 border border-[#D5E8E4]">
+            <p className="text-[11px] text-[#0F766E] font-bold">
+              {isBn ? 'ছবি ও ভিডিও' : 'Photos & Videos'}
+            </p>
+            <p className="text-base font-extrabold text-[#102A43] mt-0.5">
               {isBn ? `${HEALTH_DEVICES.length}টি যন্ত্র · ${totalVideos}টি ভিডিও` : `${HEALTH_DEVICES.length} Devices · ${totalVideos} Videos`}
             </p>
-            <p className="text-[11px] text-[#475569] mt-0.5 font-medium">
-              {isBn ? 'বাংলা ও ইংরেজি প্রদর্শনী' : 'Bangla & English demonstrations'}
+            <p className="text-[11px] text-[#486581] mt-0.5">
+              {isBn ? 'ধাপে ধাপে দেখানো হয়েছে' : 'Step-by-step demonstrations'}
             </p>
           </div>
         </div>

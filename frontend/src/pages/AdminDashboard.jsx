@@ -410,46 +410,93 @@ function AdminDashboard() {
         </div>
         )}
 
-        {/* Tab 1: Overview (KPI Summary & Notifications Only — Audit Logs live in Audit tab) */}
+        {/* Tab 1: Interactive Overview (Clickable KPI Cards + Visual Ratio Bar + Notifications) */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-2">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active patients</p>
-                <p className="text-3xl font-extrabold text-slate-900">{dashboardData.active_patients}</p>
-                <span className="text-xs text-emerald-600 font-medium">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard?tab=patients')}
+                className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-xs space-y-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active patients</p>
+                  <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <p className="text-3xl font-extrabold text-[#102A43] group-hover:text-[#0F766E] transition">{dashboardData.active_patients}</p>
+                <span className="text-xs text-emerald-700 font-medium">
                   ● Operational ({dashboardData.disabled_patients} disabled)
                 </span>
-              </div>
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-2">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending doctor reviews</p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard?tab=doctors')}
+                className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-amber-400 hover:shadow-sm shadow-xs space-y-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending doctor reviews</p>
+                  <span className="text-xs font-bold text-amber-700 group-hover:translate-x-0.5 transition">→</span>
+                </div>
                 <p className="text-3xl font-extrabold text-amber-600">{dashboardData.pending_doctors_count}</p>
                 <span className="text-xs text-slate-500">
                   {dashboardData.approved_doctors_count} approved · {dashboardData.info_requested_doctors_count} info requested
                 </span>
-              </div>
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-2">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{isBn ? 'সংরক্ষিত রেকর্ড' : 'Stored records'}</p>
-                <p className="text-3xl font-extrabold text-clinical-navy">{dashboardData.current_health_records}</p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard?tab=audits')}
+                className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-xs space-y-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{isBn ? 'সংরক্ষিত রেকর্ড' : 'Stored records'}</p>
+                  <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <p className="text-3xl font-extrabold text-[#102A43] group-hover:text-[#0F766E] transition">{dashboardData.current_health_records}</p>
                 <span className="text-xs text-slate-500">
                   {isBn ? 'পিমা আর্কাইভ' : 'Pima archive'}: {dashboardData.archived_pima_records} · {isBn ? 'ক্লিভল্যান্ড আর্কাইভ' : 'Cleveland'}: {dashboardData.archived_cleveland_records}
                 </span>
-              </div>
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active appointments</p>
-                <p className="text-2xl font-extrabold text-teal-700">{dashboardData.active_appointments_count}</p>
-                <span className="text-xs text-slate-500">Pending, confirmed, or reschedule requests</span>
-              </div>
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Reported notices</p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard?tab=coordination')}
+                className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-xs space-y-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active appointments</p>
+                  <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <p className="text-2xl font-extrabold text-[#0F766E]">{dashboardData.active_appointments_count}</p>
+                <span className="text-xs text-slate-500">Click to inspect coordination overview</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard?tab=notices')}
+                className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-rose-400 hover:shadow-sm shadow-xs space-y-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Reported notices</p>
+                  <span className="text-xs font-bold text-rose-600 group-hover:translate-x-0.5 transition">→</span>
+                </div>
                 <p className="text-2xl font-extrabold text-rose-600">{dashboardData.reported_notices_count}</p>
-                <span className="text-xs text-slate-500">Community-flagged health notices</span>
-              </div>
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Open blood requests</p>
-                <p className="text-2xl font-extrabold text-slate-900">{dashboardData.open_blood_requests_count}</p>
-                <span className="text-xs text-slate-500">Simulated blood network entries</span>
-              </div>
+                <span className="text-xs text-slate-500">Click to moderate flagged notices</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/admin/dashboard?tab=security')}
+                className="text-left group bg-white p-5 rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] hover:shadow-sm shadow-xs space-y-1.5 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Open blood requests</p>
+                  <span className="text-xs font-bold text-[#0F766E] group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <p className="text-2xl font-extrabold text-[#102A43]">{dashboardData.open_blood_requests_count}</p>
+                <span className="text-xs text-slate-500">Simulated blood network · Governance & Security</span>
+              </button>
             </div>
 
             <NotificationCenter compact />

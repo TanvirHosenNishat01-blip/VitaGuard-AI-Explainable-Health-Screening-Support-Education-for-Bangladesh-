@@ -12,6 +12,37 @@ VitaGuard AI is a bilingual (Bengali and English) screening-support, health-educ
 
 ---
 
+## 📸 Project Screenshots (Current UI)
+
+![VitaGuard AI lightweight Bengali homepage with informative navbar, Quick Start card, and non-diagnostic ethics notice](screenshots/current/home_hero.png)
+
+<details open>
+<summary><strong>Explore the interactive home workspace, DiaBD TreeSHAP output, model audit, home devices, awareness videos, and hospital directory</strong></summary>
+
+### Interactive Home Workspace & DiaBD Screening Output (Synthetic Elevated Profile)
+
+The home workspace includes a live South Asian BMI calculator and a 4-pathway tab explorer. On `/bangladesh`, running the built-in elevated synthetic demo profile with explicit consent renders the `0–100` screening index against the active **`51% (0.51)`** cutoff with local signed **TreeSHAP** feature explanations.
+
+| Interactive BMI & 4-Pathway Explorer | DiaBD Result (`0.51` Cutoff) & TreeSHAP |
+| --- | --- |
+| ![Interactive South Asian BMI calculator, 4-pathway tab switcher, and 3 clickable steps](screenshots/current/home_interactive.png) | ![Bengali DiaBD synthetic elevated result showing 81.1/100 score, 51% cutoff notice, and TreeSHAP bars](screenshots/current/diabd_result.png) |
+
+### Ethical Model Evaluation & Home Health Devices Guide
+
+| Model Transparency & Governance (`NOT SUBMITTED — NOT APPROVED`) | Bangladesh Home Health Devices Guide (`13` Devices · `28` Videos) |
+| --- | --- |
+| ![Lightweight Model Evaluation page with governance status badge, DiaBD age limitation note, and Production Freeze decision](screenshots/current/model_evaluation.png) | ![Lightweight Home Health Devices guide with Bangladesh glucose converter and South Asian BMI tools](screenshots/current/health_devices.png) |
+
+### Awareness Hub Videos & Bangladesh Hospital Directory
+
+| Awareness Hub (Bangla & International Health Videos) | Hospital Directory (`73` Branches · District Filters) |
+| --- | --- |
+| ![Awareness Hub showing categorized Bangla and international health education videos and search filters](screenshots/current/awareness_hub.png) | ![Hospital directory with city filters, search bar, hotline cards, and verification notice](screenshots/current/hospital_directory.png) |
+
+</details>
+
+---
+
 ## 🧭 Table of Contents
 
 1. [Project Overview & Main Objectives](#-1-project-overview--main-objectives)
@@ -254,13 +285,12 @@ In [`ML_Research/ML_Engineering_Optimization/`](ML_Research/ML_Engineering_Optim
 ## 💻 8. Frontend Architecture, Responsive Navigation & Bilingual Support
 
 - **Route-Level Code Splitting ([`frontend/src/App.jsx`](frontend/src/App.jsx)):** All 25 page/section components across the **38 route patterns** (`31` public content routes, `2` legacy redirects `/bangladesh-screen` and `/health-devices`, `5` role-protected routes, and `1` `*` fallback) are loaded on demand via `React.lazy` inside a single `<main id="main-content">` landmark with polite `role="status"` loading announcements.
-- **Responsive Device-Specific Navigation ([`frontend/src/components/Navbar.jsx`](frontend/src/components/Navbar.jsx)):**
-  - **Desktop ($\ge 1024\text{px}$):** Horizontal navigation header with role-scoped primary links and language/account controls.
-  - **Tablet & Mobile Drawer ($< 1024\text{px}$):** Scrollable slide-over navigation drawer with `Escape`-key dismissal, focus restoration to the trigger button, and mobile administrator access to AI Governance.
-  - **Mobile Quick Bar ($< 768\text{px}$):** Wrapped 5-item bottom quick-navigation bar preventing label clipping on narrow screens (`320px–414px`).
-  - **Verified Viewport Matrix:** Checked across **9 viewport widths (`320, 360, 390, 414, 768, 1024, 1280, 1440, 1920 px`)** across `76` public route-language pairs and `18` authenticated role-language views with zero document-level horizontal overflow ([`docs/FINAL_RELEASE_VERIFICATION.json`](docs/FINAL_RELEASE_VERIFICATION.json)).
+- **Responsive, Informative Role-Specific Navigation ([`frontend/src/components/Navbar.jsx`](frontend/src/components/Navbar.jsx)):**
+  - **Role-Scoped, Zero-Repetition Menus:** Guest (`8` clear items: *BD Screening*, *4 Risk Pathways*, *Find Hospitals*, *Videos & Guides*, *Health Articles*, *Home Devices*, *Blood (Demo)*, *Model Audit*), Patient (`7` role-only items: *My Dashboard*, *Check Risk*, *My Records*, *Appointments*, *Find Doctors*, *Care Messages*, *Profile & Privacy*), Doctor (`6` role-only items: *Doctor Home*, *Screening Queue*, *Appointments & Slots*, *Authorized Patients*, *Public Notices*, *Care Messages*), and Admin (`7` role-only items: *Admin Overview*, *Patient Accounts*, *BMDC Review*, *Appointments & Blood*, *Notice Moderation*, *Audit Logs*, *AI & Security*).
+  - **Lightweight Rural-Friendly Clinical Theme & Interactive Dashboards:** Calm mint-white headers (`#F0FDFA` → `#FFFFFF` → `#EFF6FF`) with high-legibility `#102A43` typography, an interactive [`Home.jsx`](frontend/src/pages/Home.jsx) workspace (live South Asian BMI slider calculator + interactive 4-pathway tab explorer + Quick Start cards), and click-through KPI overview tiles across [`Dashboard.jsx`](frontend/src/pages/Dashboard.jsx), [`DoctorDashboard.jsx`](frontend/src/pages/DoctorDashboard.jsx), and [`AdminDashboard.jsx`](frontend/src/pages/AdminDashboard.jsx).
+  - **Desktop ($\ge 1024\text{px}$), Tablet Drawer ($< 1024\text{px}$), and Mobile Quick Bar ($< 768\text{px}$):** Verified across **9 viewport widths (`320–1920 px`)** with zero document-level horizontal overflow ([`docs/FINAL_RELEASE_VERIFICATION.json`](docs/FINAL_RELEASE_VERIFICATION.json)).
 - **Bengali & English Localization ([`frontend/src/i18n.js`](frontend/src/i18n.js), [`frontend/src/context/LanguageContext.jsx`](frontend/src/context/LanguageContext.jsx)):**
-  - Contains **`262` matched English and `262` matched Bengali translation keys** (plus `13` matched keys in `frontend/src/locales/{en,bn}.json` and bilingual article/device catalogs), updating `document.documentElement.lang` (`en` / `bn`) dynamically.
+  - Contains **`267` matched English and `267` matched Bengali translation keys** (plus `13` matched keys in `frontend/src/locales/{en,bn}.json` and bilingual article/device/awareness catalogs), updating `document.documentElement.lang` (`en` / `bn`) dynamically.
 - **Progressive Disclosure & Accessibility Primitives:**
   - [`EvidenceDetails.jsx`](frontend/src/components/ui/EvidenceDetails.jsx) (`<details><summary>` keyboard-accessible scientific disclosures), [`SectionLinks.jsx`](frontend/src/components/ui/SectionLinks.jsx) (in-page jump links), [`LoadFeedback.jsx`](frontend/src/components/ui/LoadFeedback.jsx) (distinguishing loading, empty, and retryable error states), [`AccessibleModal.jsx`](frontend/src/components/ui/AccessibleModal.jsx) (focus trap, `Tab` wrap, `Escape` close, trigger focus restoration), and [`ClinicalInput.jsx`](frontend/src/components/ui/ClinicalInput.jsx) / [`ClinicalSelect.jsx`](frontend/src/components/ui/ClinicalSelect.jsx) (`aria-describedby` linking labels, units, hints, and validation messages).
 
@@ -345,12 +375,18 @@ All performance figures below come from local loopback benchmarks on synthetic f
 
 ## 🚀 13. Local Installation & Competition Demonstration Instructions
 
-### A. Standard Local Development Setup (`start-local.bat` or Manual)
+### A. Standard Local Development Setup (Cross-OS Double-Click or Manual)
 
-<details>
-<summary><b>Option 1: One-Click Windows Development Launch (`start-local.bat`)</b></summary>
+<details open>
+<summary><b>Option 1: Cross-OS Double-Click Local Launch (Windows · macOS · Linux)</b></summary>
 
-Double-click [`start-local.bat`](start-local.bat) from the repository root. It creates `backend\venv` (using Python 3.14), installs `backend\requirements.txt`, generates a local development `backend\.env` if absent, installs `frontend\node_modules` if absent, and starts the API on `http://127.0.0.1:8000` and Vite UI on `http://127.0.0.1:5173/`.
+| Operating System | File to Double-Click / Run | Behavior |
+|---|---|---|
+| **Windows** | [`start-local.bat`](start-local.bat) (double-click in File Explorer) | Parenthesis-safe CMD launcher; creates/reuses `backend\venv`, skips `pip install` when dependencies are already installed, auto-generates `backend\.env` with `VITAGUARD_APPLY_PHASE2_SCHEMA=1`, checks ports `8000`/`5173`, starts FastAPI + Vite, and opens `http://127.0.0.1:5173/`. |
+| **macOS** | [`start-local.command`](start-local.command) (double-click in Finder) | Native macOS executable launcher (LF line endings) that delegates to [`start-local.sh`](start-local.sh), sets up `backend/venv` & `.env` if absent, checks ports, opens `http://127.0.0.1:5173/` via `open`, and cleanly stops both servers on `Ctrl+C`. |
+| **Linux / WSL** | [`start-local.sh`](start-local.sh) (`./start-local.sh` or double-click in terminal) | Portable POSIX bash launcher (LF line endings via [`.gitattributes`](.gitattributes)); sets up `backend/venv` & `.env` if absent, starts API (`:8000`) + Vite (`:5173`), opens browser via `xdg-open`, and cleans up both processes on exit. |
+
+> **First-Time Registration & Privacy:** Registration ([`Register.jsx`](frontend/src/pages/Register.jsx)) separates **Required (`*`)** fields from collapsible **Optional** fields (profile photo, district, blood group, NID/DOB documents, blood donor simulation opt-in) so new users can sign up quickly and add optional details later from their dashboard.
 </details>
 
 <details>
@@ -387,8 +423,11 @@ For live stage or judge demonstrations, use [`start-demo-presentation.bat`](star
 
 ```text
 TriNexus-VitaGuard-AI/
-├── start-local.bat                # Local development launcher (ports 8000 / 5173)
+├── start-local.bat                # Windows double-click local launcher (ports 8000 / 5173)
+├── start-local.command            # macOS Finder double-click local launcher (ports 8000 / 5173)
+├── start-local.sh                 # Linux & macOS local launcher (ports 8000 / 5173)
 ├── start-demo-presentation.bat    # Isolated offline competition demo launcher (ports 8015 / 5175)
+├── .gitattributes                 # Enforces LF on .sh/.command and CRLF on .bat across OS clones
 ├── README.md                      # Comprehensive project, scientific & architecture reference
 ├── frontend/                      # React 18 + Vite 5 + Tailwind CSS application
 │   ├── src/
@@ -400,7 +439,7 @@ TriNexus-VitaGuard-AI/
 │   │   ├── services/              # Axios API client (api.js)
 │   │   ├── utils/                 # Validation schemas, role helpers & mediaUpload.js
 │   │   ├── App.jsx                # 38-pattern router with React.lazy code splitting & single main landmark
-│   │   └── i18n.js                # Bilingual dictionary (262 English & 262 Bengali keys)
+│   │   └── i18n.js                # Bilingual dictionary (267 English & 267 Bengali keys)
 │   └── package.json
 ├── backend/                       # FastAPI backend, SQLite database & active ML artifacts
 │   ├── app/

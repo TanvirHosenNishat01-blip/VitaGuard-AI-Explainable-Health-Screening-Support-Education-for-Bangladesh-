@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import PageTransition from './components/PageTransition';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -48,9 +49,11 @@ function Shell({ children }) {
             hideGlobalFooter ? 'pb-16 md:pb-0' : ''
           }`}
         >
-          <React.Suspense fallback={<p role="status" className="p-4">{document.documentElement.lang === 'bn' ? 'লোড হচ্ছে…' : 'Loading…'}</p>}>
-            {children}
-          </React.Suspense>
+          <PageTransition>
+            <React.Suspense fallback={<p role="status" className="p-4">{document.documentElement.lang === 'bn' ? 'লোড হচ্ছে…' : 'Loading…'}</p>}>
+              {children}
+            </React.Suspense>
+          </PageTransition>
         </main>
         {!hideGlobalFooter && <Footer />}
       </div>
