@@ -12,6 +12,35 @@ VitaGuard AI is a bilingual (Bengali and English) screening-support, health-educ
 
 ---
 
+## 📸 Project Screenshots
+
+![VitaGuard AI homepage with screening options and a Bengali–English language switch](screenshots/Project%20SS/Homepage.png)
+
+<details>
+<summary><strong>Explore the Bengali screening flow, model evaluation, and health resources</strong></summary>
+
+### DiaBD screening in Bengali
+
+The form collects health measurements and consent. The results screen shows the estimated risk, a caution about interpretation, and how each factor influenced the estimate.
+
+| Screening form | Example result and SHAP explanation |
+| --- | --- |
+| ![Bengali DiaBD form with age, waist size, blood pressure, and consent fields](screenshots/Project%20SS/DiaBD%20Screening%20Input.png) | ![Bengali DiaBD result with a risk estimate and a chart of contributing factors](screenshots/Project%20SS/DiaBD%20Screening%20Output.png) |
+
+### Model evaluation
+
+![Evaluation metrics and research limitations for the four pathways](screenshots/Project%20SS/Model%20Evaluation%20Top.png)
+
+### Health resources
+
+| Awareness Hub | Hospital directory |
+| --- | --- |
+| ![Health education videos in the Awareness Hub](screenshots/Project%20SS/Awareness%20Hub.png) | ![Hospital search filters and a notice about pending verification](screenshots/Project%20SS/Hospital%20Searching.png) |
+
+</details>
+
+---
+
 ## 🧭 Table of Contents
 
 1. [Project Overview & Main Objectives](#-1-project-overview--main-objectives)
