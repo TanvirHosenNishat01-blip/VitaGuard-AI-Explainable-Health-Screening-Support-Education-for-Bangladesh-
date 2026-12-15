@@ -345,12 +345,18 @@ All performance figures below come from local loopback benchmarks on synthetic f
 
 ## 🚀 13. Local Installation & Competition Demonstration Instructions
 
-### A. Standard Local Development Setup (`start-local.bat` or Manual)
+### A. Standard Local Development Setup (Cross-OS Double-Click or Manual)
 
-<details>
-<summary><b>Option 1: One-Click Windows Development Launch (`start-local.bat`)</b></summary>
+<details open>
+<summary><b>Option 1: Cross-OS Double-Click Local Launch (Windows · macOS · Linux)</b></summary>
 
-Double-click [`start-local.bat`](start-local.bat) from the repository root. It creates `backend\venv` (using Python 3.14), installs `backend\requirements.txt`, generates a local development `backend\.env` if absent, installs `frontend\node_modules` if absent, and starts the API on `http://127.0.0.1:8000` and Vite UI on `http://127.0.0.1:5173/`.
+| Operating System | File to Double-Click / Run | Behavior |
+|---|---|---|
+| **Windows** | [`start-local.bat`](start-local.bat) (double-click in File Explorer) | Parenthesis-safe CMD launcher; creates/reuses `backend\venv`, skips `pip install` when dependencies are already installed, auto-generates `backend\.env` with `VITAGUARD_APPLY_PHASE2_SCHEMA=1`, checks ports `8000`/`5173`, starts FastAPI + Vite, and opens `http://127.0.0.1:5173/`. |
+| **macOS** | [`start-local.command`](start-local.command) (double-click in Finder) | Native macOS executable launcher (LF line endings) that delegates to [`start-local.sh`](start-local.sh), sets up `backend/venv` & `.env` if absent, checks ports, opens `http://127.0.0.1:5173/` via `open`, and cleanly stops both servers on `Ctrl+C`. |
+| **Linux / WSL** | [`start-local.sh`](start-local.sh) (`./start-local.sh` or double-click in terminal) | Portable POSIX bash launcher (LF line endings via [`.gitattributes`](.gitattributes)); sets up `backend/venv` & `.env` if absent, starts API (`:8000`) + Vite (`:5173`), opens browser via `xdg-open`, and cleans up both processes on exit. |
+
+> **First-Time Registration & Privacy:** Registration ([`Register.jsx`](frontend/src/pages/Register.jsx)) separates **Required (`*`)** fields from collapsible **Optional** fields (profile photo, district, blood group, NID/DOB documents, blood donor simulation opt-in) so new users can sign up quickly and add optional details later from their dashboard.
 </details>
 
 <details>
@@ -387,8 +393,11 @@ For live stage or judge demonstrations, use [`start-demo-presentation.bat`](star
 
 ```text
 TriNexus-VitaGuard-AI/
-├── start-local.bat                # Local development launcher (ports 8000 / 5173)
+├── start-local.bat                # Windows double-click local launcher (ports 8000 / 5173)
+├── start-local.command            # macOS Finder double-click local launcher (ports 8000 / 5173)
+├── start-local.sh                 # Linux & macOS local launcher (ports 8000 / 5173)
 ├── start-demo-presentation.bat    # Isolated offline competition demo launcher (ports 8015 / 5175)
+├── .gitattributes                 # Enforces LF on .sh/.command and CRLF on .bat across OS clones
 ├── README.md                      # Comprehensive project, scientific & architecture reference
 ├── frontend/                      # React 18 + Vite 5 + Tailwind CSS application
 │   ├── src/

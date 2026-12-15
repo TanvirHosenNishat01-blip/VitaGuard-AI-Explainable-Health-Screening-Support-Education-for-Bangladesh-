@@ -73,11 +73,11 @@ export function EthicalAiSubNav({ isBn }) {
             aria-current={active ? 'page' : undefined}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
               active
-                ? 'bg-[#12304A] text-white shadow-clinical-xs'
-                : 'text-[#12304A] bg-[#F8FAFC] hover:bg-[#F0FDFA] hover:text-[#0F766E]'
+                ? 'bg-[#E6F6F4] text-[#0F766E] border border-[#99E2D8]'
+                : 'text-[#334E68] bg-[#F8FAFC] border border-transparent hover:bg-[#F0FDFA] hover:text-[#0F766E]'
             }`}
           >
-            <Icon className={`w-4 h-4 ${active ? 'text-[#2DD4BF]' : 'text-[#0D9488]'}`} />
+            <Icon className={`w-4 h-4 ${active ? 'text-[#0F766E]' : 'text-[#0D9488]'}`} />
             <span>{isBn ? item.bn : item.en}</span>
           </Link>
         );
@@ -517,45 +517,45 @@ function ModelEvaluation() {
       {/* Top Sub-Navigation Across the 3 Ethical AI Pages */}
       <EthicalAiSubNav isBn={isBn} />
 
-      {/* 1. HERO & ETHICAL VERDICT */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#0F2942] via-[#153B5E] to-[#0F766E] text-white p-6 sm:p-8 shadow-clinical-md space-y-4 border border-[#1E4970]">
+      {/* 1. LIGHTWEIGHT HERO & ETHICAL VERDICT */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#F0FDFA] via-[#FFFFFF] to-[#EFF6FF] text-[#102A43] p-5 sm:p-7 shadow-clinical-xs space-y-4 border border-[#CDE7E2]">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-[#99F6E4] text-xs font-bold uppercase tracking-wider">
-            <Scale className="w-4 h-4 text-[#5EEAD4]" />
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F6F4] border border-[#B2E5DD] text-[#0F766E] text-xs font-bold">
+            <Scale className="w-4 h-4 text-[#0D9488]" />
             <span>
               {isBn
-                ? 'এথিক্যাল হেলথ এআই · স্বচ্ছ মডেল মূল্যায়ন ও অডিট কেন্দ্র'
-                : 'Ethical Health AI · Transparent Model Evaluation & Audit Center'}
+                ? 'স্বচ্ছ মডেল মূল্যায়ন ও নৈতিক স্বাস্থ্য এআই'
+                : 'Transparent Model Evaluation & Ethical Health AI'}
             </span>
           </span>
-          <span className="px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-xs font-mono font-extrabold shadow-2xs">
+          <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-mono font-bold">
             {data?.governance_status || 'NOT CLINICAL VALIDATION · SCREENING ONLY'}
           </span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white drop-shadow-2xs">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102A43]">
           {isBn
-            ? 'মডেল মূল্যায়ন ও নৈতিক স্বাস্থ্য এআই স্বচ্ছতা প্রতিবেদন'
-            : 'Model Evaluation & Ethical Health AI Transparency Report'}
+            ? 'মডেল কীভাবে কাজ করে ও এর সীমাবদ্ধতা'
+            : 'How Our Models Perform — And Where Their Limits Are'}
         </h1>
 
-        <p className="text-sm sm:text-base text-white/90 max-w-4xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[#334E68] max-w-3xl leading-relaxed">
           {isBn
-            ? 'একটি বিশ্বস্ত স্বাস্থ্য এআই শুধু চমকপ্রদ অ্যাকুরেসি দেখায় না—বরং মডেলটি কোথায় ভুল করে, কাদের ওপর প্রশিক্ষিত, কোন ডেটা লিকেজ বাতিল করা হয়েছে এবং কেন এটি চিকিৎসকের বিকল্প নয় তা অকপটে প্রকাশ করে।'
-            : 'Trustworthy medical AI does not hide behind a single accuracy number. It discloses missed cases, false alarms, confidence intervals, cohort mismatches, and quarantined data-leakage artifacts so patients and clinicians are never misled.'}
+            ? 'আমরা শুধু বড় সংখ্যা দেখাই না—মডেল কোথায় ভুল করতে পারে, কাদের তথ্যে তৈরি, এবং কেন ডাক্তার ও ল্যাব পরীক্ষার বিকল্প নয়, সব খোলাখুলি দেখানো হয়েছে।'
+            : 'Instead of hiding behind one accuracy number, we openly show missed cases, false alarms, dataset limits, and quarantined leakage artifacts so nobody is misled.'}
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
           <DiaBDAgeEvidence isBn={isBn} />
-          <div className="rounded-xl bg-white border border-[#99F6E4] p-4 text-xs sm:text-sm text-[#12304A] space-y-1 shadow-clinical-xs">
+          <div className="rounded-2xl bg-white border border-[#B2E5DD] p-4 text-xs sm:text-sm text-[#102A43] space-y-1">
             <p className="font-extrabold text-[#0F766E]">
               {isBn
-                ? 'সর্বশেষ প্রি-রেজিস্টার্ড গবেষণা সিদ্ধান্ত (Production Freeze):'
+                ? 'সর্বশেষ গবেষণা সিদ্ধান্ত (মডেল অপরিবর্তিত):'
                 : 'Latest Pre-Registered Research Conclusion (Production Freeze):'}
             </p>
-            <p className="text-[#334155] leading-relaxed">
+            <p className="text-[#334E68] leading-relaxed">
               {isBn
-                ? 'কোনো পরীক্ষামূলক মডেল রিকল না কমিয়ে প্রি-রেজিস্টার্ড উন্নতির মানদণ্ড অতিক্রম করতে পারেনি। তাই প্রোডাকশন মডেল অপরিবর্তিত রাখা হয়েছে এবং ভবিষ্যৎ উন্নয়নের জন্য যথাযথ অনুমোদিত ও প্রতিনিধিত্বশীল বাংলাদেশি ক্লিনিক্যাল ডেটা প্রয়োজন।'
+                ? 'কোনো পরীক্ষামূলক মডেল রোগী শনাক্ত করার হার না কমিয়ে উন্নত হতে পারেনি। তাই চালু মডেল অপরিবর্তিত রাখা হয়েছে—ভবিষ্যতে অনুমোদিত বাংলাদেশি ক্লিনিক্যাল ডেটা প্রয়োজন।'
                 : 'No experimental candidate cleared the pre-registered improvement bar without sacrificing sensitivity. Production artifacts remain frozen; true clinical advancement requires ethically approved, representative Bangladesh longitudinal data.'}
             </p>
           </div>

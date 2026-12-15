@@ -159,10 +159,10 @@ function Navbar() {
             className="flex items-center min-w-0 gap-1.5 sm:gap-3 rounded-xl p-1 -ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             <div
-              className="w-10 h-10 bg-[#12304A] rounded-xl flex items-center justify-center text-white shadow-clinical-xs shrink-0"
+              className="w-10 h-10 bg-[#0F766E] rounded-xl flex items-center justify-center text-white shadow-clinical-xs shrink-0"
               aria-hidden="true"
             >
-              <Activity className="w-5 h-5 text-[#2DD4BF]" />
+              <Activity className="w-5 h-5 text-[#CCFBF1]" />
             </div>
             <div className="min-w-0">
               <div className="text-sm sm:text-lg font-extrabold text-[#12304A] leading-tight tracking-tight">
@@ -211,8 +211,8 @@ function Navbar() {
                 aria-pressed={lang === 'bn'}
                 className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg font-bengali transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   lang === 'bn'
-                    ? 'bg-[#12304A] text-white font-bold shadow-clinical-xs'
-                    : 'text-[#64748B] hover:text-[#12304A]'
+                    ? 'bg-[#0F766E] text-white font-bold shadow-clinical-xs'
+                    : 'text-[#475569] hover:text-[#0F766E]'
                 }`}
               >
                 বাংলা
@@ -223,8 +223,8 @@ function Navbar() {
                 aria-pressed={lang === 'en'}
                 className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   lang === 'en'
-                    ? 'bg-[#12304A] text-white font-bold shadow-clinical-xs'
-                    : 'text-[#64748B] hover:text-[#12304A]'
+                    ? 'bg-[#0F766E] text-white font-bold shadow-clinical-xs'
+                    : 'text-[#475569] hover:text-[#0F766E]'
                 }`}
               >
                 EN
@@ -253,7 +253,7 @@ function Navbar() {
               ) : (
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-[#12304A] hover:bg-[#1E4668] text-white text-xs font-bold rounded-xl shadow-clinical-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold rounded-xl shadow-clinical-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('signIn')}</span>
@@ -294,14 +294,14 @@ function Navbar() {
                     aria-current={active ? 'page' : undefined}
                     className={`inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                       active
-                        ? 'bg-[#12304A] text-white shadow-clinical-xs'
-                        : 'text-[#12304A] hover:bg-white hover:text-[#0D9488]'
+                        ? 'bg-[#E6F6F4] text-[#0F766E] border border-[#99E2D8] font-bold'
+                        : 'text-[#334E68] border border-transparent hover:bg-white hover:text-[#0F766E]'
                     }`}
                   >
                     {Icon && (
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
-                          active ? 'text-[#2DD4BF]' : 'text-[#64748B]'
+                          active ? 'text-[#0F766E]' : 'text-[#64748B]'
                         }`}
                         aria-hidden="true"
                       />

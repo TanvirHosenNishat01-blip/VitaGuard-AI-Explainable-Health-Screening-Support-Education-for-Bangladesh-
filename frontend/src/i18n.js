@@ -466,7 +466,7 @@ const STRINGS = {
 };
 
 Object.assign(STRINGS.en, {
-  brandSub: "TriNexus · Clinical Decision Support",
+  brandSub: "TriNexus · Health Screening & Guide",
   skipToContent: "Skip to main content",
   openMenu: "Open navigation menu",
   closeMenu: "Close navigation menu",
@@ -501,7 +501,7 @@ Object.assign(STRINGS.en, {
 });
 
 Object.assign(STRINGS.bn, {
-  brandSub: "ট্রাইনেক্সাস · ক্লিনিক্যাল ডিসিশন সাপোর্ট",
+  brandSub: "ট্রাইনেক্সাস · প্রাথমিক স্বাস্থ্য যাচাই ও গাইড",
   skipToContent: "মূল বিষয়বস্তুতে যান",
   openMenu: "মেনু খুলুন",
   closeMenu: "মেনু বন্ধ করুন",

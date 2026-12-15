@@ -157,21 +157,21 @@ function Home() {
 
   return (
     <div className="bg-[#F6FAF9] text-[#102A43]">
-      {/* CALM, WELCOMING HERO */}
-      <section className="bg-gradient-to-br from-[#10324E] via-[#134B5F] to-[#0F766E] text-white border-b border-[#0E4A5C]">
-        <PageContainer className="py-10 sm:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-[#CCFBF1] text-xs font-bold tracking-wide">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+      {/* CALM, LIGHTWEIGHT HERO */}
+      <section className="bg-gradient-to-br from-[#F0FDFA] via-[#FFFFFF] to-[#EFF6FF] text-[#102A43] border-b border-[#D5E8E4]">
+        <PageContainer className="py-8 sm:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E6F6F4] border border-[#B2E5DD] text-[#0F766E] text-xs font-bold tracking-wide">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-[#0D9488]" aria-hidden="true" />
                 <span>{c.eyebrow}</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#102A43]">
                 {c.heroTitle}
               </h1>
 
-              <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-[#334E68] leading-relaxed max-w-2xl">
                 {c.heroLead}
               </p>
 
@@ -188,7 +188,7 @@ function Home() {
                 <button
                   type="button"
                   onClick={() => navigate(isLoggedIn ? getDashboardPath() : '/assessment')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/10 hover:bg-white/20 border border-white/25 transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm sm:text-base text-[#0F766E] bg-white hover:bg-[#F0FDFA] border border-[#B2E5DD] shadow-clinical-xs transition cursor-pointer"
                 >
                   <span>{isLoggedIn ? c.dashboardCta : c.secondaryCta}</span>
                 </button>
