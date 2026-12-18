@@ -6,9 +6,10 @@ from pydantic import BaseModel
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from app.auth import get_current_user, get_optional_user
+from app.auth import get_current_user, oauth2_scheme
 from app.database.database import get_db
 from app.models.models import AuditLog, HealthNotice, NoticeReply, NoticeReport, User
+from app.services.display_time import format_bangladesh_time
 from app.services.notify import notify
 from app.services.user_media import has_avatar
 
@@ -34,7 +35,22 @@ class ReportPayload(BaseModel):
 def _approved_doctor(user: Optional[User]) -> bool:
     if not user or (user.role or "").lower() != "doctor":
         return False
+    if user.is_active == 0:
+        return False
     return (user.verification_status or "").lower() == "approved"
+
+
+def _optional_notice_viewer(
+    token: Optional[str] = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> Optional[User]:
+    """Allow public guest viewing even if a browser holds a stale or expired token."""
+    if not token:
+        return None
+    try:
+        return get_current_user(token=token, db=db)
+    except HTTPException:
+        return None
 
 
 def _plain(value: str, limit: int) -> str:
@@ -59,7 +75,7 @@ def _reply_row(row: NoticeReply) -> dict:
         "author_name": row.author_name,
         "author_role": row.author_role,
         "content": row.content,
-        "date": row.created_at.strftime("%b %d, %Y") if row.created_at else "Recent",
+        "date": format_bangladesh_time(row.created_at, "%b %d, %Y"),
     }
 
 
@@ -75,7 +91,7 @@ def _can_reply(user: Optional[User], notice: HealthNotice) -> bool:
 @router.get("/notices")
 def list_notices(
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: Optional[User] = Depends(_optional_notice_viewer),
 ):
     rows = (
         db.query(HealthNotice)
@@ -83,28 +99,47 @@ def list_notices(
         .order_by(HealthNotice.id.desc())
         .all()
     )
+    if not rows:
+        return {"notices": []}
+
+    notice_ids = [row.id for row in rows]
+    doctor_ids = list({row.doctor_id for row in rows if row.doctor_id})
+
+    doctor_by_id = {}
+    if doctor_ids:
+        doctors = db.query(User).filter(User.id.in_(doctor_ids)).all()
+        doctor_by_id = {doc.id: doc for doc in doctors}
+
+    reply_rows = (
+        db.query(NoticeReply)
+        .filter(
+            NoticeReply.notice_id.in_(notice_ids),
+            or_(NoticeReply.is_hidden == 0, NoticeReply.is_hidden.is_(None)),
+        )
+        .order_by(NoticeReply.id.asc())
+        .all()
+    )
+    replies_by_notice: dict[int, list[NoticeReply]] = {}
+    for item in reply_rows:
+        replies_by_notice.setdefault(item.notice_id, []).append(item)
+
     notices = []
     for row in rows:
-        replies = (
-            db.query(NoticeReply)
-            .filter(
-                NoticeReply.notice_id == row.id,
-                or_(NoticeReply.is_hidden == 0, NoticeReply.is_hidden.is_(None)),
-            )
-            .order_by(NoticeReply.id.asc())
-            .all()
-        )
+        doc = doctor_by_id.get(row.doctor_id)
+        doc_approved = _approved_doctor(doc)
         notices.append({
             "id": row.id,
             "doctor_id": row.doctor_id,
-            "doctor_has_avatar": has_avatar(row.doctor_id) if row.doctor_id else False,
+            "doctor_has_avatar": has_avatar(row.doctor_id) if (row.doctor_id and doc_approved) else False,
+            "doctor_specialty": (doc.specialty or "").strip() if doc_approved else None,
+            "doctor_workplace": (doc.workplace or "").strip() if doc_approved else None,
             "title": row.title,
             "category": row.category,
             "content": row.content,
             "doctor_name": row.doctor_name,
-            "date": row.created_at.strftime("%b %d, %Y") if row.created_at else "Recent",
+            "date": format_bangladesh_time(row.created_at, "%b %d, %Y"),
             "can_reply": _can_reply(current_user, row),
-            "replies": [_reply_row(item) for item in replies],
+            "replies": [_reply_row(item) for item in replies_by_notice.get(row.id, [])],
         })
     return {"notices": notices}
 

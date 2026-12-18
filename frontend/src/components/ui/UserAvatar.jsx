@@ -74,10 +74,10 @@ function UserAvatar({
       return undefined;
     }
 
-    const endpoint = hasToken
-      ? `/api/media/users/${numericId}/avatar`
-      : `/api/media/public/doctors/${numericId}/avatar`;
-    const cacheKey = `${numericId}:${hasToken ? 'auth' : 'pub'}:${version}`;
+    const endpoint = isPublicDoctor
+      ? `/api/media/public/doctors/${numericId}/avatar`
+      : `/api/media/users/${numericId}/avatar`;
+    const cacheKey = `${numericId}:${isPublicDoctor ? 'pub' : 'auth'}:${version}`;
 
     if (avatarBlobCache.has(cacheKey)) {
       setSrc(avatarBlobCache.get(cacheKey));

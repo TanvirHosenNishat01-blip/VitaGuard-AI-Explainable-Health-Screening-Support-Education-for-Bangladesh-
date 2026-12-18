@@ -222,7 +222,11 @@ function DoctorDashboard() {
       });
       setArticleTitle('');
       setArticleContent('');
-      setNoticeMessage('Published. Patients can reply on the Health Notice page.');
+      setNoticeMessage(
+        isBn
+          ? 'প্রকাশিত হয়েছে। লগইন ছাড়াই সবাই এখন মূল পাতা ও "ডাক্তারের নোটিশ" পাতায় এটি পড়তে পারবেন।'
+          : 'Published. Everyone can now read this notice without signing in on the main page and Doctor Notices.'
+      );
       loadNotices();
     } catch (err) {
       setNoticeMessage(err.response?.data?.detail || 'Notice was not published.');
@@ -951,15 +955,17 @@ function DoctorDashboard() {
               {/* Published Articles List */}
               <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                 <h3 className="text-sm font-bold text-slate-900">
-                  Your health notices ({articles.filter((item) => item.doctorId === myId).length})
+                  Your health notices ({articles.filter((item) => item.doctorId === (myId || user?.id)).length})
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Patient replies show here. Answer on the same notice. This is public, so do not discuss one person’s report.
+                  {isBn
+                    ? 'আপনার প্রকাশিত নোটিশগুলো লগইন ছাড়াই মূল পাতা ও ডাক্তারের নোটিশ পাতায় সবার জন্য উন্মুক্ত থাকে। রোগীর উত্তর এখানে দেখাবে।'
+                    : 'Your published notices appear publicly without login on the main page and Doctor Notices. Patient replies show here.'}
                 </p>
 
                 <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
                   {articles
-                    .filter((item) => item.doctorId === myId)
+                    .filter((item) => item.doctorId === (myId || user?.id))
                     .map((item) => (
                       <div key={item.id} className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 space-y-2">
                         <div className="flex justify-between items-center text-[10px]">

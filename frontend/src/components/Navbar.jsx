@@ -62,6 +62,7 @@ const ROLE_NAV_CONFIG = {
     { to: '/bangladesh', key: 'navBdScreen', icon: Globe },
     { to: '/assessment', key: 'navPathways', icon: Stethoscope, matchPrefix: ['/assessment', '/predict'] },
     { to: '/hospitals', key: 'navHospitals', icon: Building2 },
+    { to: '/notices', key: 'navPublicNotices', icon: Bell },
     { to: '/awareness', key: 'navAwareness', icon: BookOpen },
     { to: '/knowledge', key: 'navKnowledge', icon: FileText, matchPrefix: ['/knowledge'] },
     { to: '/devices', key: 'navDevices', icon: Cpu },

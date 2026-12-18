@@ -1,17 +1,20 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
   ArrowRight,
+  Bell,
   BookOpen,
   Building2,
   Calculator,
   Compass,
   HeartPulse,
   Lock,
+  MessageSquare,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
+import API from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { getDashboardPath } from '../utils/roles';
@@ -21,6 +24,8 @@ import MedicalButton from '../components/ui/MedicalButton';
 import StatusBadge from '../components/ui/StatusBadge';
 import AlertBanner from '../components/ui/AlertBanner';
 import EvidenceDetails from '../components/ui/EvidenceDetails';
+import UserAvatar from '../components/ui/UserAvatar';
+import { formatSpecialtyLabel } from '../constants/specialties';
 
 const COPY = {
   en: {
@@ -222,6 +227,25 @@ function Home() {
   const [heightCm, setHeightCm] = useState(165);
   const [activePathwayId, setActivePathwayId] = useState('diabd');
 
+  // Public doctor-authored health notices (visible without login on the main page)
+  const [publicNotices, setPublicNotices] = useState([]);
+  const [noticesStatus, setNoticesStatus] = useState('loading');
+  const [noticesAttempt, setNoticesAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setNoticesStatus('loading');
+    API.get('/api/notices', { signal: controller.signal })
+      .then(({ data }) => {
+        setPublicNotices(Array.isArray(data?.notices) ? data.notices : []);
+        setNoticesStatus('ready');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setNoticesStatus('error');
+      });
+    return () => controller.abort();
+  }, [noticesAttempt]);
+
   const bmiData = useMemo(() => {
     const h = heightCm / 100;
     const bmi = h > 0 ? weightKg / (h * h) : 0;
@@ -342,6 +366,24 @@ function Home() {
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/notices"
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#DCE7E5] bg-[#F8FBFA] hover:bg-white transition"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Bell className="w-5 h-5 text-[#0F766E] shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#102A43] truncate">
+                        {isBn ? 'ডাক্তারদের স্বাস্থ্য নোটিশ' : 'Doctor Health Notices'}
+                      </p>
+                      <p className="text-xs text-[#475569]">
+                        {isBn ? 'লগইন ছাড়াই চিকিৎসকের প্রকাশিত স্বাস্থ্য নিবন্ধ পড়ুন' : 'Read doctor-published health articles without login'}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
                 </Link>
 
                 <Link
@@ -572,6 +614,150 @@ function Home() {
               </button>
             ))}
           </div>
+        </section>
+
+        {/* PUBLIC DOCTOR HEALTH NOTICES (VISIBLE WITHOUT LOGIN) */}
+        <section className="space-y-4" aria-labelledby="home-doctor-notices-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0F766E]">
+                <Bell className="w-4 h-4" aria-hidden="true" />
+                <span>{isBn ? 'লগইন ছাড়াই উন্মুক্ত · জনস্বাস্থ্য সচেতনতা' : 'Open Without Sign-In · Public Health Insights'}</span>
+              </span>
+              <h2 id="home-doctor-notices-heading" className="text-lg sm:text-xl font-extrabold text-[#102A43]">
+                {isBn ? 'ডাক্তারদের প্রকাশিত স্বাস্থ্য নোটিশ ও নিবন্ধ' : 'Latest Doctor Health Notices & Articles'}
+              </h2>
+            </div>
+            <Link
+              to="/notices"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E6F6F4] hover:bg-[#CCFBF1] border border-[#B2E5DD] text-[#0F766E] text-xs font-bold transition"
+            >
+              <span>
+                {isBn
+                  ? `সব নোটিশ দেখুন${publicNotices.length > 0 ? ` (${publicNotices.length})` : ''}`
+                  : `View all notices${publicNotices.length > 0 ? ` (${publicNotices.length})` : ''}`}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {noticesStatus === 'loading' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" role="status">
+              {[0, 1, 2].map((idx) => (
+                <div key={idx} className="bg-white rounded-2xl border border-[#DCE7E5] p-5 space-y-3 animate-pulse">
+                  <div className="h-4 w-24 bg-slate-200 rounded" />
+                  <div className="h-5 w-3/4 bg-slate-200 rounded" />
+                  <div className="h-12 w-full bg-slate-100 rounded" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {noticesStatus === 'error' && (
+            <div className="bg-white rounded-2xl border border-[#DCE7E5] p-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm text-[#475569]">
+                {isBn
+                  ? 'ডাক্তারদের স্বাস্থ্য নোটিশ লোড করা যায়নি। আবার চেষ্টা করুন বা নোটিশ পাতায় যান।'
+                  : 'Could not load doctor health notices right now. Retry or open the Doctor Notices page.'}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNoticesAttempt((n) => n + 1)}
+                  className="px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-bold text-[#102A43] hover:bg-slate-50 cursor-pointer"
+                >
+                  {isBn ? 'আবার চেষ্টা করুন' : 'Retry'}
+                </button>
+                <Link
+                  to="/notices"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-bold hover:bg-[#115E59]"
+                >
+                  {isBn ? 'নোটিশ পাতা খুলুন' : 'Open Notices'}
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {noticesStatus === 'ready' && publicNotices.length === 0 && (
+            <div className="bg-white rounded-2xl border border-[#DCE7E5] p-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-[#475569]">
+                {isBn
+                  ? 'অনুমোদিত চিকিৎসক কোনো স্বাস্থ্য নোটিশ প্রকাশ করলে তা লগইন ছাড়াই এখানে ও উপরের "ডাক্তারের নোটিশ" মেনুতে দেখা যাবে।'
+                  : 'Once an admin-reviewed doctor publishes a health notice, it will appear right here and under Doctor Notices without requiring sign-in.'}
+              </p>
+              <Link
+                to="/notices"
+                className="text-xs font-bold text-[#0F766E] hover:underline shrink-0"
+              >
+                {isBn ? 'নোটিশ পাতা দেখুন →' : 'Visit Doctor Notices →'}
+              </Link>
+            </div>
+          )}
+
+          {noticesStatus === 'ready' && publicNotices.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {publicNotices.slice(0, 3).map((item) => (
+                <article
+                  key={item.id}
+                  className="bg-white rounded-2xl border border-[#DCE7E5] hover:border-[#0D9488] p-5 shadow-clinical-xs flex flex-col justify-between gap-3 transition"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#E6F6F4] text-[#0F766E] border border-[#B2E5DD] font-bold truncate">
+                        {item.category}
+                      </span>
+                      <span className="text-[#64748B] font-mono shrink-0">{item.date}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-[#102A43] leading-snug line-clamp-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#475569] leading-relaxed line-clamp-3">
+                      {item.content}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#E2ECEA] space-y-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <UserAvatar
+                        userId={item.doctor_id}
+                        name={item.doctor_name}
+                        hasAvatar={Boolean(item.doctor_has_avatar)}
+                        isPublicDoctor
+                        size="xs"
+                        rounded
+                        tone="teal"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#102A43] truncate">{item.doctor_name}</p>
+                        {item.doctor_specialty && (
+                          <p className="text-[11px] text-[#0F766E] truncate">
+                            {formatSpecialtyLabel(item.doctor_specialty, isBn)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="inline-flex items-center gap-1 text-[#64748B]">
+                        <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {(item.replies || []).length}{' '}
+                          {isBn ? 'টি উত্তর' : (item.replies || []).length === 1 ? 'reply' : 'replies'}
+                        </span>
+                      </span>
+                      <Link
+                        to="/notices"
+                        className="inline-flex items-center gap-1 font-bold text-[#0F766E] hover:underline"
+                      >
+                        <span>{isBn ? 'সম্পূর্ণ পড়ুন' : 'Read full notice'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* PROGRESSIVE DISCLOSURE: ETHICS, TRANSPARENCY & FAQ (NO WALL OF TEXT) */}
