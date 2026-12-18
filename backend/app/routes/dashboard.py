@@ -29,6 +29,11 @@ def get_patient_dashboard(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated"
         )
+    if (current_user.role or "").lower() != "patient" or getattr(current_user, "is_active", 1) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Active patient account required"
+        )
 
     user_id = current_user.id
     measurements = []
@@ -412,7 +417,7 @@ def assign_clinical_guideline(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user)
 ):
-    if not current_user or current_user.role.lower() not in ["doctor", "admin"]:
+    if not current_user or current_user.role.lower() not in ["doctor", "admin"] or getattr(current_user, "is_active", 1) == 0:
         raise HTTPException(status_code=403, detail="Doctor access required")
     if current_user.role.lower() == "doctor" and (current_user.verification_status or "") != "approved":
         raise HTTPException(status_code=403, detail="Your doctor account is waiting for admin review.")
@@ -523,7 +528,7 @@ def resubmit_doctor_verification(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user),
 ):
-    if not current_user or (current_user.role or "").lower() != "doctor":
+    if not current_user or (current_user.role or "").lower() != "doctor" or getattr(current_user, "is_active", 1) == 0:
         raise HTTPException(status_code=403, detail="Doctor account required.")
     if (current_user.verification_status or "").lower() == "approved":
         raise HTTPException(status_code=400, detail="Your doctor account has already passed admin review.")
@@ -606,7 +611,7 @@ def review_doctor(
         f"যাচাই {decision}",
         "Open your doctor dashboard to read the review status. Approval is not a government seal.",
         "রিভিউয়ের অবস্থা দেখতে ডাক্তার ড্যাশবোর্ড খুলুন। অনুমোদন সরকারি সিল নয়।",
-        "/doctor/dashboard?tab=profile",
+        "/doctor/dashboard",
     )
     db.commit()
     return {"message": f"Doctor marked {decision}.", "independently_verified": False}
@@ -616,7 +621,7 @@ def get_doctor_records(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user)
 ):
-    if not current_user or current_user.role.lower() not in ["doctor", "admin"]:
+    if not current_user or current_user.role.lower() not in ["doctor", "admin"] or getattr(current_user, "is_active", 1) == 0:
         raise HTTPException(status_code=403, detail="Doctor access required")
     latest_review = None
     if current_user.role.lower() == "doctor":

@@ -247,6 +247,13 @@ def login_user(payload: LoginPayload, db: Session = Depends(get_db)):
             detail="Invalid credentials",
         )
 
+    if getattr(user, "is_active", 1) == 0:
+        add_audit(db, user.id, "LOGIN_FAILED", "Disabled account sign-in blocked")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account has been disabled. Contact an administrator if you need assistance.",
+        )
+
     if user.role and user.role.lower() == "admin":
         try:
             assert_admin_totp(user, payload.authenticator_code or payload.totp_code)
@@ -328,6 +335,12 @@ def google_auth(payload: GoogleAuthPayload, db: Session = Depends(get_db)):
             db.commit()
             db.refresh(user)
     if user:
+        if getattr(user, "is_active", 1) == 0:
+            add_audit(db, user.id, "LOGIN_FAILED", "Disabled Google account sign-in blocked")
+            raise HTTPException(
+                status_code=403,
+                detail="This account has been disabled. Contact an administrator if you need assistance.",
+            )
         if (user.role or "").lower() == "admin":
             raise HTTPException(status_code=403, detail="Administrator accounts use the authenticator sign-in.")
         add_audit(db, user.id, "LOGIN_SUCCESS", "Google sign-in")

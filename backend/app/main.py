@@ -24,11 +24,13 @@ def _load_local_env():
 
 _load_local_env()
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
+from sqlalchemy.orm import Session
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.database.database import engine, Base
+from app.database.database import engine, Base, get_db
 import app.models.models
 from app.routes.auth import router as auth_router
 from app.routes.dashboard import router as dashboard_router
@@ -101,3 +103,25 @@ app.include_router(media_router, prefix="/api")
 @app.get("/")
 def read_root():
     return {"message": "VitaGuard AI API is running"}
+
+
+@app.get("/api/health")
+def health_check(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        bind = db.get_bind()
+        tables = set(inspect(bind).get_table_names())
+        expected_core = set(Base.metadata.tables.keys())
+        core_ready = expected_core.issubset(tables)
+        from app.services.phase2 import phase2_ready
+
+        return {
+            "status": "ok" if core_ready else "degraded",
+            "database": "connected",
+            "dialect": bind.dialect.name,
+            "core_tables_ready": core_ready,
+            "core_table_count": len(expected_core & tables),
+            "phase2_ready": phase2_ready(db),
+        }
+    except Exception:
+        raise HTTPException(status_code=503, detail="Database connection unavailable")

@@ -31,6 +31,8 @@ def authorized_patient_ids(db: Session, doctor_id: int) -> set:
 def doctor_can_access_patient(db: Session, doctor, patient_id: int) -> bool:
     if not doctor or (doctor.role or "").lower() != "doctor":
         return False
+    if getattr(doctor, "is_active", 1) == 0:
+        return False
     if (doctor.verification_status or "") != "approved":
         return False
     if patient_id is None:

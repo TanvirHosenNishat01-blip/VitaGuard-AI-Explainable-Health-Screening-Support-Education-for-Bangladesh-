@@ -56,6 +56,8 @@ def plain_text(value: str, limit: int) -> str:
 def pair_can_coordinate(db: Session, patient, doctor) -> bool:
     if not patient or not doctor:
         return False
+    if getattr(patient, "is_active", 1) == 0 or getattr(doctor, "is_active", 1) == 0:
+        return False
     if (patient.role or "").lower() != "patient" or (doctor.role or "").lower() != "doctor":
         return False
     return doctor_can_access_patient(db, doctor, patient.id)

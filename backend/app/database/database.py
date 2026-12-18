@@ -109,6 +109,10 @@ def ensure_user_and_blood_columns():
         if notice_rows and "is_hidden" not in {row[1] for row in notice_rows}:
             conn.execute(text("ALTER TABLE health_notices ADD COLUMN is_hidden INTEGER DEFAULT 0"))
 
+        reply_rows = conn.execute(text("PRAGMA table_info(health_notice_replies)")).fetchall()
+        if reply_rows and "is_hidden" not in {row[1] for row in reply_rows}:
+            conn.execute(text("ALTER TABLE health_notice_replies ADD COLUMN is_hidden INTEGER DEFAULT 0"))
+
         blood_rows = conn.execute(text("PRAGMA table_info(blood_requests)")).fetchall()
         if not blood_rows:
             return
